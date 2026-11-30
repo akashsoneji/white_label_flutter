@@ -3,10 +3,10 @@
 
 import 'package:flutter/material.dart';
 import 'clients/base_config.dart';
-import 'clients/vantage/config.dart';
+import 'clients/proactive/config.dart';
 
 enum Flavor {
-  vantage,
+  proactive,
 }
 
 class FlavorConfig {
@@ -95,7 +95,7 @@ class FlavorConfig {
  this.useNewDepositWithdrawFlow = false,
  }) : appTitle = title;
 
-  static FlavorConfig get instance => _instance ?? activate(Flavor.vantage);
+  static FlavorConfig get instance => _instance ?? activate(Flavor.proactive);
 
   static void reset() {
     _instance = null;
@@ -111,20 +111,21 @@ class FlavorConfig {
     final normalized = name.trim().toLowerCase();
     final flavor = Flavor.values.firstWhere(
       (value) => value.name == normalized,
-      orElse: () => Flavor.vantage,
+      orElse: () => Flavor.proactive,
     );
     return activate(flavor);
   }
 
   static FlavorConfig _configFor(Flavor flavor) {
     switch (flavor) {
-      case Flavor.vantage:
-        const config = VantageConfig();
-        return config.toFlavorConfig(Flavor.vantage, 'vantage');
+      case Flavor.proactive:
+        const config = ProactiveConfig();
+        return config.toFlavorConfig(Flavor.proactive, 'proactive');
     }
   }
 
-  static FlavorConfig get vantage => activate(Flavor.vantage);
+  static bool isProactive() => _instance?.flavor == Flavor.proactive;
+  static FlavorConfig get proactive => activate(Flavor.proactive);
 
   static bool isVantage() => usesVantageUi();
 
@@ -133,7 +134,7 @@ class FlavorConfig {
     if (explicitParent == 'vantage') return true;
     if (explicitParent.isNotEmpty && explicitParent != 'vantage') return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.vantage.name).toLowerCase();
+    final name = (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
     return const <String>{'vantage', 'baazex', 'gtxprime', 'iquote', 'pipze', 'proactive', 'riyadex', 'telifox', 'tenax'}.contains(name);
   }
 
@@ -144,7 +145,7 @@ class FlavorConfig {
     if (explicitParent == 'celestial') return true;
     if (explicitParent.isNotEmpty && explicitParent != 'celestial') return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.vantage.name).toLowerCase();
+    final name = (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
     return const <String>{'celestial', 'kantara', 'moneygenius', 'starfx'}.contains(name);
   }
 
@@ -153,7 +154,7 @@ class FlavorConfig {
     if (explicitParent == 'iquote') return true;
     if (explicitParent.isNotEmpty && explicitParent != 'iquote') return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.vantage.name).toLowerCase();
+    final name = (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
     return const <String>{'iquote', 'skyriss'}.contains(name);
   }
 

@@ -8,6 +8,7 @@ import 'package:crm_app/flavor_config.dart';
 import 'package:crm_app/routes/app_pages.dart';
 import 'package:crm_app/screens/auth/view_models/auth_view_model.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:crm_app/widgets/otp_modal.dart';
@@ -53,8 +54,11 @@ class _VantageCreateAccountScreenState
   final LanguageService _languageService = Get.find<LanguageService>();
   bool _enableBiometricAfterRegister = false;
 
-  // Apple 5.1.1(v): Proactive must not require a phone number at signup.
+  // Apple 5.1.1(v): Proactive must not require a phone number at signup on
+  // iOS. Android (and every other platform) keeps the phone mandatory.
   bool get _isPhoneOptional =>
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.iOS &&
       FlavorConfig.instance.flavor.name.toLowerCase() == 'proactive';
 
   @override
