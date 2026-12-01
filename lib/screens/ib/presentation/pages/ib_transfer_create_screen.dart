@@ -327,11 +327,9 @@ class _IbTransferCreateScreenState extends State<IbTransferCreateScreen> {
               _buildLabel(
                 data?.availableBalance != null
                     ? TranslationUtils.trArgs(
-                        'ib_transfer_amount_usd_with_available',
-                        {
-                          'amount': data!.availableBalance!.toStringAsFixed(2),
-                        },
-                      )
+                      'ib_transfer_amount_usd_with_available',
+                      {'amount': data!.availableBalance!.toStringAsFixed(2)},
+                    )
                     : TranslationUtils.tr('ib_transfer_amount_usd'),
               ),
               Row(
@@ -347,10 +345,10 @@ class _IbTransferCreateScreenState extends State<IbTransferCreateScreen> {
                           final entered = double.tryParse(value);
                           if (entered != null &&
                               entered > data!.availableBalance!) {
-                            _amountController.text =
-                                data.availableBalance!.toStringAsFixed(2);
-                            _amountController.selection =
-                                TextSelection.fromPosition(
+                            _amountController.text = data.availableBalance!
+                                .toStringAsFixed(2);
+                            _amountController
+                                .selection = TextSelection.fromPosition(
                               TextPosition(
                                 offset: _amountController.text.length,
                               ),
@@ -401,10 +399,10 @@ class _IbTransferCreateScreenState extends State<IbTransferCreateScreen> {
                     SizedBox(width: 10.w),
                     GestureDetector(
                       onTap: () {
-                        _amountController.text =
-                            data!.availableBalance!.toStringAsFixed(2);
-                        _amountController.selection =
-                            TextSelection.fromPosition(
+                        _amountController.text = data!.availableBalance!
+                            .toStringAsFixed(2);
+                        _amountController
+                            .selection = TextSelection.fromPosition(
                           TextPosition(offset: _amountController.text.length),
                         );
                       },
@@ -418,7 +416,9 @@ class _IbTransferCreateScreenState extends State<IbTransferCreateScreen> {
                           borderRadius: BorderRadius.circular(10.r),
                         ),
                         child: Text(
-                          'MAX',
+                          TranslationUtils.tr(
+                            'internal_transfer_screen_max',
+                          ).toUpperCase(),
                           style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w400,
@@ -480,7 +480,9 @@ class _IbTransferCreateScreenState extends State<IbTransferCreateScreen> {
                           ),
                         )
                         : Text(
-                          TranslationUtils.tr('id_upload_screen_submit_request'),
+                          TranslationUtils.tr(
+                            'id_upload_screen_submit_request',
+                          ),
                           style: TextStyle(
                             color: AppColors.onColoredBackground,
                             fontSize: 17.sp,

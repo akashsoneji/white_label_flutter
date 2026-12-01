@@ -9,7 +9,6 @@ import 'package:crm_app/screens/trading/view_models/chart_socket_controller.dart
 import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:crm_app/services/stream_websocket_service.dart';
 
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -27,6 +26,8 @@ import 'package:crm_app/services/websocket_endpoint_helper.dart';
 import 'package:crm_app/services/unified_websocket_service.dart';
 import 'package:crm_app/services/market_watch_v2_service.dart';
 import 'package:crm_app/services/symbol_details_cache_service.dart';
+import 'package:crm_app/services/language_service.dart';
+
 class InstrumentsController extends GetxController with WidgetsBindingObserver {
   final RxList<ListElement> allInstruments = <ListElement>[].obs;
   final RxList<ListElement> instruments = <ListElement>[].obs;
@@ -54,7 +55,8 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
     final p1 = _pendingPriceUpdates[normalized] ?? _pendingPriceUpdates[symbol];
     if (p1 != null && p1.bid > 0) return p1;
 
-    final p2 = _priceBySymbol[normalized]?.value ?? _priceBySymbol[symbol]?.value;
+    final p2 =
+        _priceBySymbol[normalized]?.value ?? _priceBySymbol[symbol]?.value;
     if (p2 != null && p2.bid > 0) return p2;
 
     for (final entry in _priceBySymbol.entries) {
@@ -70,16 +72,18 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
   ListElement? findInstrument(String symbol) {
     if (symbol.isEmpty) return null;
     final cleanSym = symbol.trim().toUpperCase();
-    final cleanWithoutDot = cleanSym.contains('.')
-        ? cleanSym.substring(0, cleanSym.indexOf('.'))
-        : cleanSym;
+    final cleanWithoutDot =
+        cleanSym.contains('.')
+            ? cleanSym.substring(0, cleanSym.indexOf('.'))
+            : cleanSym;
 
     ListElement? match;
     for (final e in instruments) {
       final eUpper = e.symbol.toUpperCase();
       if (eUpper == cleanSym ||
           eUpper == cleanWithoutDot ||
-          (eUpper.contains('.') && eUpper.substring(0, eUpper.indexOf('.')) == cleanWithoutDot)) {
+          (eUpper.contains('.') &&
+              eUpper.substring(0, eUpper.indexOf('.')) == cleanWithoutDot)) {
         match = e;
         break;
       }
@@ -90,7 +94,8 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
         final eUpper = e.symbol.toUpperCase();
         if (eUpper == cleanSym ||
             eUpper == cleanWithoutDot ||
-            (eUpper.contains('.') && eUpper.substring(0, eUpper.indexOf('.')) == cleanWithoutDot)) {
+            (eUpper.contains('.') &&
+                eUpper.substring(0, eUpper.indexOf('.')) == cleanWithoutDot)) {
           match = e;
           break;
         }
@@ -174,7 +179,9 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
     if (_pendingPriceUpdates.isEmpty) return;
     if (_priceFlushTimer?.isActive ?? false) return;
     _priceFlushTimer = Timer(
-      flushSoon ? const Duration(milliseconds: 30) : const Duration(milliseconds: 120),
+      flushSoon
+          ? const Duration(milliseconds: 30)
+          : const Duration(milliseconds: 120),
       _flushPendingPrices,
     );
   }
@@ -216,6 +223,7 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
 
   // Connection management
   final RxBool isConnected = false.obs;
+
   /// True while initial REST hydrate + v2 subscribe runs ([startMarketWatchV2Only]).
   /// Start as true so the very first Instruments frame cannot flash the empty
   /// state before the post-frame hydrate begins.
@@ -292,21 +300,15 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
                 account.tradingServer.toUpperCase());
 
         if (accountChanged) {
-          print(
-            '═══════════════════════════════════════════════════════════',
-          );
-          print(
-            '🔄 ACCOUNT CHANGED - InstrumentsController',
-          );
+          print('═══════════════════════════════════════════════════════════');
+          print('🔄 ACCOUNT CHANGED - InstrumentsController');
           print(
             '   From: ${_lastAccount?.metaAccountNumber ?? "N/A"} (${_lastAccount?.tradingServer ?? "N/A"})',
           );
           print(
             '   To:   ${account.metaAccountNumber} (${account.tradingServer})',
           );
-          print(
-            '═══════════════════════════════════════════════════════════',
-          );
+          print('═══════════════════════════════════════════════════════════');
 
           // Update last account
           _lastAccount = account;
@@ -613,7 +615,10 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       final incomingFavs = <ListElement>[];
       for (final s in symbols) {
         if (s.datafeedSymbol.isNotEmpty) {
-          SymbolDetailsCacheService.registerDatafeedSymbol(s.displaySymbol, s.datafeedSymbol);
+          SymbolDetailsCacheService.registerDatafeedSymbol(
+            s.displaySymbol,
+            s.datafeedSymbol,
+          );
         }
         final current = priceRx(s.displaySymbol).value;
         final elem = ListElement(
@@ -638,8 +643,10 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       }
 
       allInstruments.assignAll(incomingAll);
-      instruments.assignAll(incomingFavs.isNotEmpty ? incomingFavs : incomingAll.take(20).toList());
-      
+      instruments.assignAll(
+        incomingFavs.isNotEmpty ? incomingFavs : incomingAll.take(20).toList(),
+      );
+
       for (final it in incomingAll) {
         _applyPriceUpdate(it);
       }
@@ -710,7 +717,9 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       return;
     }
 
-    if (decodedData is List && decodedData.isNotEmpty && decodedData[0] is Map) {
+    if (decodedData is List &&
+        decodedData.isNotEmpty &&
+        decodedData[0] is Map) {
       for (final item in decodedData) {
         if (item is! Map) continue;
         final row = _legacyListRowFromTickMap(Map<dynamic, dynamic>.from(item));
@@ -732,19 +741,11 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
 
   // Method to stop WebSocket when screen is hidden
   void stopWebSocket() {
-    print(
-      '═══════════════════════════════════════════════════════════',
-    );
-    print(
-      '🛑 STOPPING WEBSOCKET - InstrumentsController',
-    );
-    print(
-      '   Account: ${_currentAccountNumber ?? "N/A"}',
-    );
-    print(
-      '═══════════════════════════════════════════════════════════',
-    );
-    
+    print('═══════════════════════════════════════════════════════════');
+    print('🛑 STOPPING WEBSOCKET - InstrumentsController');
+    print('   Account: ${_currentAccountNumber ?? "N/A"}');
+    print('═══════════════════════════════════════════════════════════');
+
     // Cancel unified subscription FIRST to stop data flow
     if (_unifiedMwSub != null) {
       print('   Cancelling unified WebSocket subscription...');
@@ -766,9 +767,7 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
     // Disconnect direct WebSocket if using it
     _disconnectWebSocket();
 
-    print(
-      '✅ WebSocket stopped and data flow blocked',
-    );
+    print('✅ WebSocket stopped and data flow blocked');
   }
 
   void _initializeWebSocket() async {
@@ -909,9 +908,12 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
   void getSocketdata() async {
     // Legacy unified `/ws/marketwatch` auth payload — disabled. Use marketwatchv2 instead.
     _socketDataDebounceTimer?.cancel();
-    _socketDataDebounceTimer = Timer(const Duration(milliseconds: 120), () async {
-      await startMarketWatchV2Only();
-    });
+    _socketDataDebounceTimer = Timer(
+      const Duration(milliseconds: 120),
+      () async {
+        await startMarketWatchV2Only();
+      },
+    );
   }
 
   void updateFromJson(dynamic message) {
@@ -1107,33 +1109,21 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
     // ✅ FIX: During reconnection, always use merge logic to preserve prices
     if (_isInitialSnapshot && incomingItems.isNotEmpty && !_isReconnecting) {
       // This is the FIRST initial snapshot (not a reconnection) - replace all
-      print(
-        '═══════════════════════════════════════════════════════════',
-      );
-      print(
-        '📊 INITIAL SNAPSHOT RECEIVED',
-      );
-      print(
-        '   Account: ${_currentAccountNumber ?? "N/A"}',
-      );
-      print(
-        '   Symbols count: ${incomingItems.length}',
-      );
+      print('═══════════════════════════════════════════════════════════');
+      print('📊 INITIAL SNAPSHOT RECEIVED');
+      print('   Account: ${_currentAccountNumber ?? "N/A"}');
+      print('   Symbols count: ${incomingItems.length}');
       print(
         '   Sample symbols: ${incomingItems.take(5).map((e) => e.symbol).join(", ")}${incomingItems.length > 5 ? "..." : ""}',
       );
-      print(
-        '═══════════════════════════════════════════════════════════',
-      );
-      
+      print('═══════════════════════════════════════════════════════════');
+
       // ✅ FIX: Reset clearing flag BEFORE assigning data (allows data processing)
       if (_isClearingData) {
         _isClearingData = false;
-        print(
-          '✅ Clearing flag reset - data processing enabled',
-        );
+        print('✅ Clearing flag reset - data processing enabled');
       }
-      
+
       // ✅ COMPLETE REBUILD: Clear first, then assign new data
       allInstruments.clear();
       allInstruments.assignAll(incomingItems);
@@ -1143,7 +1133,7 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       for (final it in incomingItems) {
         _applyPriceUpdate(it);
       }
-      
+
       print(
         '✅ Instruments list INSTANTIATED: ${allInstruments.length} total instruments',
       );
@@ -1219,7 +1209,7 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
         final actualSymbol = allInstruments[existingIndex].symbol;
         newItem = newItem.copyWith(symbol: actualSymbol);
       }
-      
+
       _applyPriceUpdate(newItem);
 
       if (existingIndex != -1) {
@@ -1522,7 +1512,8 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
         // skip the resubscribe — the server is happily pushing.
         final nowMs = DateTime.now().millisecondsSinceEpoch;
         final sinceLastTick = nowMs - _lastTickEpochMs;
-        if (isConnected.value && sinceLastTick < _idleKeepAliveInterval.inMilliseconds) {
+        if (isConnected.value &&
+            sinceLastTick < _idleKeepAliveInterval.inMilliseconds) {
           return;
         }
         // Otherwise, force a soft re-subscribe (no full reconnect).
@@ -1794,9 +1785,10 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
     if (Get.isRegistered<TradingController>()) {
       final trading = Get.find<TradingController>();
       needed.addAll(
-        [...trading.marketPositions, ...trading.pendingPositions].map(
-          (p) => MarketWatchV2Service.normalizeSymbol(p.symbol),
-        ),
+        [
+          ...trading.marketPositions,
+          ...trading.pendingPositions,
+        ].map((p) => MarketWatchV2Service.normalizeSymbol(p.symbol)),
       );
     }
     if (Get.isRegistered<ChartSocketController>()) {
@@ -1856,8 +1848,7 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
     _streamControlSub = Get.find<StreamWebSocketService>().control.listen((
       frame,
     ) {
-      if (frame['type'] != 'error' ||
-          frame['code'] != 'SYMBOL_NOT_AVAILABLE') {
+      if (frame['type'] != 'error' || frame['code'] != 'SYMBOL_NOT_AVAILABLE') {
         return;
       }
       final account = _currentAccountNumber;
@@ -1942,7 +1933,7 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       final loaded = await _loadMarketWatchFromServer();
       if (!loaded) {
         CustomToastService.showError(
-          message: 'Unable to load watchlist. Please try again.',
+          message: TranslationUtils.tr('watchlist_load_failed'),
         );
         return false;
       }
@@ -2002,7 +1993,7 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       message:
           message.isNotEmpty
               ? message
-              : 'Unable to update watchlist. Please try again.',
+              : TranslationUtils.tr('watchlist_update_failed'),
     );
     return false;
   }
@@ -2011,14 +2002,16 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
   /// server default (first 3 live symbols, or XAUUSD/EURUSD/GBPUSD).
   Future<bool> resetMarketWatch() async {
     final previous = _normalizedFavorites();
-    final response = await ApiService.delete(endpoint: ApiConstants.marketWatch);
+    final response = await ApiService.delete(
+      endpoint: ApiConstants.marketWatch,
+    );
     if (!response.success) {
       final message = response.message ?? '';
       CustomToastService.showError(
         message:
             message.isNotEmpty
                 ? message
-                : 'Unable to reset watchlist. Please try again.',
+                : TranslationUtils.tr('watchlist_reset_failed'),
       );
       return false;
     }
@@ -2062,9 +2055,10 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       final kept =
           favorites
               .where(
-                (s) => !_pendingFavoriteRemovals.contains(
-                  MarketWatchV2Service.normalizeSymbol(s),
-                ),
+                (s) =>
+                    !_pendingFavoriteRemovals.contains(
+                      MarketWatchV2Service.normalizeSymbol(s),
+                    ),
               )
               .toList();
       final keptKeys = kept.map(MarketWatchV2Service.normalizeSymbol).toSet();
@@ -2072,7 +2066,7 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
         ...kept,
         ..._pendingFavoriteAdds.where((s) => !keptKeys.contains(s)),
       ]);
-      
+
       final names = await FavoritesStorageService.instance.getFavoriteNames();
       favoriteNames.assignAll(names);
       // print('📱 Loaded ${favorites.length} favorite instruments: $favorites');
@@ -2130,10 +2124,14 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
             .firstWhereOrNull((e) => e.symbol == instrumentSymbol)
             ?.name;
     if (adding && resolvedName != null) {
-      final names = Map<String, String>.from(favoriteNames)
-        ..[instrumentSymbol] = resolvedName
-        ..[SymbolDetailsCacheService.resolveDatafeedSymbolSync(symbol, null)] =
-            resolvedName;
+      final names =
+          Map<String, String>.from(favoriteNames)
+            ..[instrumentSymbol] = resolvedName
+            ..[SymbolDetailsCacheService.resolveDatafeedSymbolSync(
+                  symbol,
+                  null,
+                )] =
+                resolvedName;
       await FavoritesStorageService.instance.saveFavoriteNames(names);
       favoriteNames.assignAll(names);
     }
@@ -2281,7 +2279,10 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       newIndex -= 1;
     }
     final length = favoriteInstruments.length;
-    if (oldIndex < 0 || oldIndex >= length || newIndex < 0 || newIndex >= length) {
+    if (oldIndex < 0 ||
+        oldIndex >= length ||
+        newIndex < 0 ||
+        newIndex >= length) {
       return;
     }
     final reordered = List<String>.from(favoriteInstruments);
@@ -2300,7 +2301,10 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       newIndex -= 1;
     }
     final length = instruments.length;
-    if (oldIndex < 0 || oldIndex >= length || newIndex < 0 || newIndex >= length) {
+    if (oldIndex < 0 ||
+        oldIndex >= length ||
+        newIndex < 0 ||
+        newIndex >= length) {
       return;
     }
 
@@ -2471,30 +2475,21 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
       return;
     }
 
-    _isClearingData = true; // Set flag to prevent duplicate clearing and block data processing
-    
-    print(
-      '═══════════════════════════════════════════════════════════',
-    );
-    print(
-      "🗑️ CLEARING INSTRUMENTS DATA - COMPLETE RESET",
-    );
-    print(
-      "   Account: ${_currentAccountNumber ?? "N/A"}",
-    );
+    _isClearingData =
+        true; // Set flag to prevent duplicate clearing and block data processing
+
+    print('═══════════════════════════════════════════════════════════');
+    print("🗑️ CLEARING INSTRUMENTS DATA - COMPLETE RESET");
+    print("   Account: ${_currentAccountNumber ?? "N/A"}");
     print(
       "   Before clear: Total=${allInstruments.length}, Filtered=${instruments.length}",
     );
-    print(
-      '═══════════════════════════════════════════════════════════',
-    );
-    
+    print('═══════════════════════════════════════════════════════════');
+
     // ✅ FIX: Cancel unified subscription FIRST to stop old data flow
     // This is critical when called from AccountController (dashboard switch)
     if (_unifiedMwSub != null) {
-      print(
-        '   Cancelling unified WebSocket subscription to stop old data...',
-      );
+      print('   Cancelling unified WebSocket subscription to stop old data...');
       _unifiedMwSub?.cancel();
       _unifiedMwSub = null;
       isConnected.value = false;
@@ -2528,10 +2523,10 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
     print(
       "   After clear: Total=${allInstruments.length}, Filtered=${instruments.length}",
     );
-    
+
     // ✅ Force UI update to show cleared state
     update();
-    
+
     // Note: _isClearingData flag will be reset when initial snapshot arrives
     // This prevents old data from being processed while clearing
   }
@@ -2603,7 +2598,9 @@ class InstrumentsController extends GetxController with WidgetsBindingObserver {
     }
 
     if (!isConnected.value) {
-      print('⚠️ InstrumentsController: Not connected, initializing marketwatchv2');
+      print(
+        '⚠️ InstrumentsController: Not connected, initializing marketwatchv2',
+      );
       clearInstrumentsData();
       await startMarketWatchV2Only();
       return;
@@ -2632,7 +2629,7 @@ class InstrumentPrice {
   final int digits;
   final double spreadDiff;
   final double dayLow;
-final double dayHigh;
+  final double dayHigh;
   final int tickAtMs;
 
   const InstrumentPrice({
@@ -2645,8 +2642,14 @@ final double dayHigh;
     this.tickAtMs = 0,
   });
 
-  factory InstrumentPrice.empty() =>
-      const InstrumentPrice(bid: 0.0, ask: 0.0, digits: 5, spreadDiff: 0.0, dayLow: 0.0, dayHigh: 0.0);
+  factory InstrumentPrice.empty() => const InstrumentPrice(
+    bid: 0.0,
+    ask: 0.0,
+    digits: 5,
+    spreadDiff: 0.0,
+    dayLow: 0.0,
+    dayHigh: 0.0,
+  );
 
   InstrumentPrice copyWith({
     double? bid,

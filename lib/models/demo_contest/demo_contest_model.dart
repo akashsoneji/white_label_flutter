@@ -7,21 +7,13 @@
 /// share the same shapes.
 library;
 
+import 'package:crm_app/services/language_service.dart';
+
 import 'contest_participant_model.dart';
 
-enum ContestStatus {
-  upcoming,
-  active,
-  ended,
-}
+enum ContestStatus { upcoming, active, ended }
 
-enum ContestEntryStatus {
-  notJoined,
-  registered,
-  running,
-  finished,
-  winner,
-}
+enum ContestEntryStatus { notJoined, registered, running, finished, winner }
 
 /// One prize bucket for a contest. A contest usually has multiple
 /// tiers (1st, 2nd, 3rd, top-10, best newcomer, etc.).
@@ -43,7 +35,14 @@ class ContestPrize {
       final rMin = json['rank_min']?.toString() ?? '';
       final rMax = json['rank_max']?.toString() ?? '';
       if (rMin.isNotEmpty && rMin == rMax) {
-        labelText = rMin == '1' ? '1st' : rMin == '2' ? '2nd' : rMin == '3' ? '3rd' : '${rMin}th';
+        labelText =
+            rMin == '1'
+                ? '1st'
+                : rMin == '2'
+                ? '2nd'
+                : rMin == '3'
+                ? '3rd'
+                : '${rMin}th';
       } else if (rMin.isNotEmpty) {
         labelText = '$rMin - $rMax';
       }
@@ -51,7 +50,10 @@ class ContestPrize {
 
     return ContestPrize(
       label: labelText,
-      amount: (json['amount'] as num?)?.toDouble() ?? (json['prize_amount'] as num?)?.toDouble() ?? 0,
+      amount:
+          (json['amount'] as num?)?.toDouble() ??
+          (json['prize_amount'] as num?)?.toDouble() ??
+          0,
       currency: json['currency']?.toString() ?? 'USD',
       extra: json['extra']?.toString() ?? json['prize_type']?.toString(),
     );
@@ -79,7 +81,8 @@ class DemoContest {
   final String title;
   final String subtitle;
   final String description;
-  final String bannerEmoji; // glyph used in the hero card (no image asset required)
+  final String
+  bannerEmoji; // glyph used in the hero card (no image asset required)
 
   /// Starting virtual balance for each contest MT5 account, e.g. 10000.
   final double startingBalance;
@@ -160,8 +163,10 @@ class DemoContest {
 
   double get filledPercent {
     if (maxParticipants <= 0) return 0;
-    return (joinedParticipants.toDouble() / maxParticipants.toDouble())
-        .clamp(0.0, 1.0);
+    return (joinedParticipants.toDouble() / maxParticipants.toDouble()).clamp(
+      0.0,
+      1.0,
+    );
   }
 
   bool get isLive {
@@ -173,52 +178,102 @@ class DemoContest {
   bool get hasEnded => DateTime.now().isAfter(endsAt);
 
   factory DemoContest.fromJson(Map<String, dynamic> json) {
-    final contestJson = json['contest'] is Map ? json['contest'] as Map<String, dynamic> : json;
+    final contestJson =
+        json['contest'] is Map ? json['contest'] as Map<String, dynamic> : json;
 
-    final rawRules = (contestJson['rules'] as List? ?? [])
-        .whereType<Map>()
-        .map((e) => ContestRule.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
+    final rawRules =
+        (contestJson['rules'] as List? ?? [])
+            .whereType<Map>()
+            .map((e) => ContestRule.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
 
     if (rawRules.isEmpty) {
       final leverage = contestJson['trading_max_leverage']?.toString();
       final duration = contestJson['trading_min_trade_duration_seconds'];
       final maxPositions = contestJson['trading_max_open_positions'];
-      final allowedInstruments = contestJson['trading_allowed_instruments']?.toString();
+      final allowedInstruments =
+          contestJson['trading_allowed_instruments']?.toString();
       final maxLots = contestJson['trading_max_lots_per_trade'];
       final tz = contestJson['timezone']?.toString();
 
       if (leverage != null && leverage.isNotEmpty) {
-        rawRules.add(ContestRule(title: 'Max Leverage', description: leverage));
+        rawRules.add(
+          ContestRule(
+            title: TranslationUtils.tr('dc_max_leverage'),
+            description: leverage,
+          ),
+        );
       }
       if (duration != null) {
-        final durationMin = (duration is num) ? (duration / 60).round() : duration;
-        rawRules.add(ContestRule(title: 'Min Trade Duration', description: '$durationMin min'));
+        final durationMin =
+            (duration is num) ? (duration / 60).round() : duration;
+        rawRules.add(
+          ContestRule(
+            title: TranslationUtils.tr('dc_min_trade_duration'),
+            description:
+                '$durationMin ${TranslationUtils.tr('dc_minutes_short')}',
+          ),
+        );
       }
       if (maxPositions != null) {
-        rawRules.add(ContestRule(title: 'Max Open Positions', description: '$maxPositions'));
+        rawRules.add(
+          ContestRule(
+            title: TranslationUtils.tr('dc_max_open_positions'),
+            description: '$maxPositions',
+          ),
+        );
       }
       if (allowedInstruments != null && allowedInstruments.isNotEmpty) {
-        rawRules.add(ContestRule(
-          title: 'Allowed Instruments',
-          description: allowedInstruments.toLowerCase() == 'all' ? 'All Instruments' : allowedInstruments,
-        ));
+        rawRules.add(
+          ContestRule(
+            title: TranslationUtils.tr('dc_allowed_instruments'),
+            description:
+                allowedInstruments.toLowerCase() == 'all'
+                    ? TranslationUtils.tr('dc_all_instruments')
+                    : allowedInstruments,
+          ),
+        );
       }
       if (maxLots != null) {
-        final lotsNum = (maxLots is num) ? maxLots : double.tryParse(maxLots.toString());
-        final lotsStr = lotsNum != null ? (lotsNum == lotsNum.toInt() ? '${lotsNum.toInt()}' : '$lotsNum') : '$maxLots';
-        rawRules.add(ContestRule(title: 'Max Lots Per Trade', description: lotsStr));
+        final lotsNum =
+            (maxLots is num) ? maxLots : double.tryParse(maxLots.toString());
+        final lotsStr =
+            lotsNum != null
+                ? (lotsNum == lotsNum.toInt()
+                    ? '${lotsNum.toInt()}'
+                    : '$lotsNum')
+                : '$maxLots';
+        rawRules.add(
+          ContestRule(
+            title: TranslationUtils.tr('dc_max_lots_per_trade'),
+            description: lotsStr,
+          ),
+        );
       }
       if (tz != null && tz.isNotEmpty) {
-        rawRules.add(ContestRule(title: 'Timezone', description: tz));
+        rawRules.add(
+          ContestRule(
+            title: TranslationUtils.tr('dc_timezone'),
+            description: tz,
+          ),
+        );
       }
     }
 
     return DemoContest(
       id: contestJson['id']?.toString() ?? '',
-      title: contestJson['name']?.toString() ?? contestJson['title']?.toString() ?? '',
-      subtitle: contestJson['tagline']?.toString() ?? contestJson['subtitle']?.toString() ?? '',
-      description: contestJson['terms_content']?.toString() ?? contestJson['description']?.toString() ?? '',
+      title:
+          contestJson['name']?.toString() ??
+          contestJson['title']?.toString() ??
+          '',
+      subtitle:
+          contestJson['tagline']?.toString() ??
+          contestJson['subtitle']?.toString() ??
+          '',
+      description:
+          contestJson['terms_content']?.toString() ??
+          contestJson['description']?.toString() ??
+          '',
       bannerEmoji: contestJson['bannerEmoji']?.toString() ?? '🏆',
       startingBalance:
           (contestJson['starting_balance'] as num?)?.toDouble() ?? 10000,
@@ -226,25 +281,44 @@ class DemoContest {
       maxParticipants: (contestJson['max_participants'] as num?)?.toInt() ?? 0,
       joinedParticipants:
           (contestJson['joined_participants'] as num?)?.toInt() ??
-          (contestJson['pool']?['total_participants'] as num?)?.toInt() ?? 0,
-      startsAt: DateTime.tryParse(contestJson['start_date']?.toString() ?? contestJson['starts_at']?.toString() ?? '') ??
+          (contestJson['pool']?['total_participants'] as num?)?.toInt() ??
+          0,
+      startsAt:
+          DateTime.tryParse(
+            contestJson['start_date']?.toString() ??
+                contestJson['starts_at']?.toString() ??
+                '',
+          ) ??
           DateTime.now(),
-      endsAt: DateTime.tryParse(contestJson['end_date']?.toString() ?? contestJson['ends_at']?.toString() ?? '') ??
+      endsAt:
+          DateTime.tryParse(
+            contestJson['end_date']?.toString() ??
+                contestJson['ends_at']?.toString() ??
+                '',
+          ) ??
           DateTime.now().add(const Duration(days: 7)),
       status: ContestStatus.values.firstWhere(
         (s) => s.name == (contestJson['status']?.toString() ?? 'upcoming'),
         orElse: () => ContestStatus.upcoming,
       ),
-      entryFee: (contestJson['enrollment_fee'] as num?)?.toDouble() ?? (contestJson['entry_fee'] as num?)?.toDouble() ?? 0,
-      prizes: (contestJson['prizes'] as List? ?? [])
-          .whereType<Map>()
-          .map((e) => ContestPrize.fromJson(Map<String, dynamic>.from(e)))
-          .toList(),
+      entryFee:
+          (contestJson['enrollment_fee'] as num?)?.toDouble() ??
+          (contestJson['entry_fee'] as num?)?.toDouble() ??
+          0,
+      prizes:
+          (contestJson['prizes'] as List? ?? [])
+              .whereType<Map>()
+              .map((e) => ContestPrize.fromJson(Map<String, dynamic>.from(e)))
+              .toList(),
       rules: rawRules,
-      requirements: (contestJson['requirements'] as List? ?? [])
-          .map((e) => e.toString())
-          .toList(),
-      acceptingEntries: json['registration_open'] as bool? ?? contestJson['accepting_entries'] as bool? ?? false,
+      requirements:
+          (contestJson['requirements'] as List? ?? [])
+              .map((e) => e.toString())
+              .toList(),
+      acceptingEntries:
+          json['registration_open'] as bool? ??
+          contestJson['accepting_entries'] as bool? ??
+          false,
       isEnrolled: json['is_enrolled'] as bool? ?? false,
       daysLeft: (json['days_left'] as num?)?.toInt() ?? 0,
       myEnrollmentsCount: (json['my_enrollments_count'] as num?)?.toInt() ?? 0,
@@ -258,7 +332,10 @@ class DemoContest {
       enrollmentStepsEnabled: contestJson['enrollment_steps_enabled'] == true,
       termsEnabled: contestJson['terms_enabled'] == true,
       pool: contestJson['pool'] as Map<String, dynamic>?,
-      participant: json['participant'] != null ? ContestParticipantModel.fromJson(json['participant']) : null,
+      participant:
+          json['participant'] != null
+              ? ContestParticipantModel.fromJson(json['participant'])
+              : null,
     );
   }
 }

@@ -242,9 +242,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
               child: Row(
                 children: [
                   // Back button
-                  AppBackButton(
-                    onPressed: () => _navigateToTrade(),
-                  ),
+                  AppBackButton(onPressed: () => _navigateToTrade()),
                   SizedBox(width: 12.w),
                   // Symbol and description
                   Expanded(
@@ -345,7 +343,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                         SizedBox(height: 8.h),
                         // Done status
                         Text(
-                          'DONE',
+                          TranslationUtils.tr('navigation_done').toUpperCase(),
                           textAlign: TextAlign.center,
                           style: AppTextStyles.bodyText.copyWith(
                             fontSize: 16.sp,

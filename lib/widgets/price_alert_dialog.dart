@@ -125,11 +125,14 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'New Price Alert',
+                    TranslationUtils.tr('price_alert_dialog_new_price_alert'),
                     style: AppTextStyles.heading.copyWith(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.isDarkMode ? Colors.white : AppColors.textPrimary,
+                      color:
+                          AppColors.isDarkMode
+                              ? Colors.white
+                              : AppColors.textPrimary,
                     ),
                   ),
                   TextButton.icon(
@@ -199,9 +202,12 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            'Price',
+                            TranslationUtils.tr('price_alert_price'),
                             style: AppTextStyles.labelOnTradeQuantity.copyWith(
-                              color: AppColors.isDarkMode ? Colors.white : AppColors.icongrey,
+                              color:
+                                  AppColors.isDarkMode
+                                      ? Colors.white
+                                      : AppColors.icongrey,
                             ),
                           ),
                           TextField(
@@ -210,9 +216,13 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                               decimal: true,
                             ),
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.labelOnTradeQuantityDigit.copyWith(
-                              color: AppColors.isDarkMode ? Colors.white : AppColors.textPrimary,
-                            ),
+                            style: AppTextStyles.labelOnTradeQuantityDigit
+                                .copyWith(
+                                  color:
+                                      AppColors.isDarkMode
+                                          ? Colors.white
+                                          : AppColors.textPrimary,
+                                ),
                             decoration: InputDecoration(
                               filled: false,
                               fillColor: Colors.transparent,
@@ -308,9 +318,12 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
 
               // Condition selection using Radio Buttons
               Text(
-                "Condition",
+                TranslationUtils.tr('price_alert_dialog_condition'),
                 style: AppTextStyles.labelOnTradePriceAlertGrey.copyWith(
-                  color: AppColors.isDarkMode ? Colors.white : AppColors.tradeTextCenterColor,
+                  color:
+                      AppColors.isDarkMode
+                          ? Colors.white
+                          : AppColors.tradeTextCenterColor,
                 ),
               ),
               SizedBox(height: 4.h),
@@ -319,20 +332,28 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                   Expanded(
                     child: RadioListTile<String>(
                       title: Text(
-                        'Above',
-                        style: AppTextStyles.labelOnTradePriceAlertBlack.copyWith(
-                          color: AppColors.isDarkMode ? Colors.white : AppColors.textPrimary,
-                        ),
+                        TranslationUtils.tr('price_alerts_above'),
+                        style: AppTextStyles.labelOnTradePriceAlertBlack
+                            .copyWith(
+                              color:
+                                  AppColors.isDarkMode
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
+                            ),
                       ),
                       value: 'above',
                       groupValue: _selectedCondition,
                       contentPadding: EdgeInsets.zero,
                       activeColor: AppColors.primary,
-                      fillColor: WidgetStateProperty.resolveWith<Color>((states) {
+                      fillColor: WidgetStateProperty.resolveWith<Color>((
+                        states,
+                      ) {
                         if (states.contains(WidgetState.selected)) {
                           return AppColors.primary;
                         }
-                        return AppColors.isDarkMode ? Colors.white.withOpacity(0.54) : Colors.black.withOpacity(0.54);
+                        return AppColors.isDarkMode
+                            ? Colors.white.withOpacity(0.54)
+                            : Colors.black.withOpacity(0.54);
                       }),
                       onChanged: (value) {
                         if (value != null) {
@@ -346,20 +367,28 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                   Expanded(
                     child: RadioListTile<String>(
                       title: Text(
-                        'Below',
-                        style: AppTextStyles.labelOnTradePriceAlertBlack.copyWith(
-                          color: AppColors.isDarkMode ? Colors.white : AppColors.textPrimary,
-                        ),
+                        TranslationUtils.tr('price_alerts_below'),
+                        style: AppTextStyles.labelOnTradePriceAlertBlack
+                            .copyWith(
+                              color:
+                                  AppColors.isDarkMode
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
+                            ),
                       ),
                       value: 'below',
                       groupValue: _selectedCondition,
                       contentPadding: EdgeInsets.zero,
                       activeColor: AppColors.primary,
-                      fillColor: WidgetStateProperty.resolveWith<Color>((states) {
+                      fillColor: WidgetStateProperty.resolveWith<Color>((
+                        states,
+                      ) {
                         if (states.contains(WidgetState.selected)) {
                           return AppColors.primary;
                         }
-                        return AppColors.isDarkMode ? Colors.white.withOpacity(0.54) : Colors.black.withOpacity(0.54);
+                        return AppColors.isDarkMode
+                            ? Colors.white.withOpacity(0.54)
+                            : Colors.black.withOpacity(0.54);
                       }),
                       onChanged: (value) {
                         if (value != null) {
@@ -378,9 +407,12 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Current bid price",
+                    TranslationUtils.tr('price_alert_dialog_current_bid_price'),
                     style: AppTextStyles.labelOnTradePriceAlertGrey.copyWith(
-                      color: AppColors.isDarkMode ? Colors.white : AppColors.tradeTextCenterColor,
+                      color:
+                          AppColors.isDarkMode
+                              ? Colors.white
+                              : AppColors.tradeTextCenterColor,
                     ),
                   ),
                   Text(
@@ -389,7 +421,10 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                       decimals: _decimalDigits,
                     ),
                     style: AppTextStyles.labelOnTradePriceAlertBlack.copyWith(
-                      color: AppColors.isDarkMode ? Colors.white : AppColors.textPrimary,
+                      color:
+                          AppColors.isDarkMode
+                              ? Colors.white
+                              : AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -418,7 +453,7 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                                 ? SizedBox(
                                   height: 20.h,
                                   width: 20.w,
-                                  child:   CircularProgressIndicator(
+                                  child: CircularProgressIndicator(
                                     strokeWidth: 2,
                                     valueColor: AlwaysStoppedAnimation<Color>(
                                       AppColors.whiteColor,
@@ -426,8 +461,10 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
                                   ),
                                 )
                                 : Text(
-                                  'Set Alert',
-                                  style: AppTextStyles.bodyText.copyWith(color: AppColors.whiteColor),
+                                  TranslationUtils.tr('price_alert_set_alert'),
+                                  style: AppTextStyles.bodyText.copyWith(
+                                    color: AppColors.whiteColor,
+                                  ),
                                 ),
                       ),
                     ),
@@ -491,8 +528,14 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
         Navigator.pop(context);
         if (Get.isRegistered<AppNotificationController>()) {
           Get.find<AppNotificationController>().showSuccess(
-            message:
-                'Price alert set successfully! You will be notified when ${widget.symbol} reaches \$${PrecisionHelper.formatPrice(price, decimals: _decimalDigits)}.',
+            message: TranslationUtils.trArgs(
+              'price_alert_dialog_set_success_notify',
+              {
+                'symbol': widget.symbol,
+                'price':
+                    '\$${PrecisionHelper.formatPrice(price, decimals: _decimalDigits)}',
+              },
+            ),
           );
         }
       }
@@ -500,7 +543,9 @@ class _PriceAlertDialogState extends State<PriceAlertDialog> {
       if (mounted) {
         if (Get.isRegistered<AppNotificationController>()) {
           Get.find<AppNotificationController>().showError(
-            message: 'Error setting price alert: $e',
+            message: TranslationUtils.trArgs('price_alert_error_setting', {
+              'error': '$e',
+            }),
           );
         }
       }

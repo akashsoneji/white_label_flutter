@@ -122,7 +122,9 @@ class CongratulationsDialog extends StatelessWidget {
 
                   // Headers
                   Text(
-                    'Congratulations!',
+                    TranslationUtils.tr(
+                      'congratulations_dialog_congratulations',
+                    ),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 22.sp,
                       fontWeight: FontWeight.w700,
@@ -132,7 +134,9 @@ class CongratulationsDialog extends StatelessWidget {
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    'You have successfully created a trading account.',
+                    TranslationUtils.tr(
+                      'congratulations_dialog_you_have_successfully_created_trading_account',
+                    ),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 13.sp,
                       color: AppColors.textGrey,
@@ -173,7 +177,7 @@ class CongratulationsDialog extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Account Number',
+                                TranslationUtils.tr('wallet_account_number'),
                                 style: AppTextStyles.bodyText.copyWith(
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.w500,
@@ -246,7 +250,9 @@ class CongratulationsDialog extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Server Name',
+                                TranslationUtils.tr(
+                                  'congratulations_dialog_server_name',
+                                ),
                                 style: AppTextStyles.bodyText.copyWith(
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.w500,
@@ -337,7 +343,9 @@ class CongratulationsDialog extends StatelessWidget {
                         });
                       },
                       child: Text(
-                        'Make Deposit',
+                        TranslationUtils.tr(
+                          'congratulations_dialog_make_deposit',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           color: AppColors.pureWhite,
                           fontSize: 15.sp,
@@ -353,7 +361,9 @@ class CongratulationsDialog extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 8.w),
                     child: Text(
-                      'Please remember your password. Your real Account ID & Password have been sent to your email. You can always change your password in account settings.',
+                      TranslationUtils.tr(
+                        'congratulations_dialog_please_remember_your_password_your_real',
+                      ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 11.sp,
                         color: AppColors.textGreyLight,
@@ -370,7 +380,9 @@ class CongratulationsDialog extends StatelessWidget {
                   GestureDetector(
                     onTap: _refreshAccountsAndNavigateBack,
                     child: Text(
-                      'See account list',
+                      TranslationUtils.tr(
+                        'congratulations_dialog_see_account_list',
+                      ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
@@ -418,9 +430,18 @@ class _BonusCodeNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color color, IconData icon) = switch (outcome) {
-      BonusCodeOutcome.credited => (AppColors.success, Icons.card_giftcard_rounded),
-      BonusCodeOutcome.pending => (AppColors.primary, Icons.info_outline_rounded),
-      BonusCodeOutcome.notApplied => (AppColors.warning, Icons.warning_amber_rounded),
+      BonusCodeOutcome.credited => (
+        AppColors.success,
+        Icons.card_giftcard_rounded,
+      ),
+      BonusCodeOutcome.pending => (
+        AppColors.primary,
+        Icons.info_outline_rounded,
+      ),
+      BonusCodeOutcome.notApplied => (
+        AppColors.warning,
+        Icons.warning_amber_rounded,
+      ),
     };
     return Container(
       key: const Key('congratulations_bonus_code_note'),

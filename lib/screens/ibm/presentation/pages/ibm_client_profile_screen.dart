@@ -358,11 +358,10 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                         tabs:
                             _tabNames
                                 .map(
-                                  (name) =>
-                                      Tab(
-                                        height: 32.h,
-                                        child: Text(_tabLabel(name)),
-                                      ),
+                                  (name) => Tab(
+                                    height: 32.h,
+                                    child: Text(_tabLabel(name)),
+                                  ),
                                 )
                                 .toList(),
                       ),
@@ -796,9 +795,7 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                       child: _buildMetricCard(
                         title: TranslationUtils.tr('ib_nav_clients'),
                         value: '$clientsOwn / $clientsTotal',
-                        subtitle: TranslationUtils.tr(
-                          'ibm_own_whole_branch',
-                        ),
+                        subtitle: TranslationUtils.tr('ibm_own_whole_branch'),
                         icon: Icons.group,
                       ),
                     ),
@@ -807,9 +804,7 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                       child: _buildMetricCard(
                         title: TranslationUtils.tr('ibm_sub_ibs'),
                         value: '$subIbs',
-                        subtitle: TranslationUtils.tr(
-                          'ibm_working_under_them',
-                        ),
+                        subtitle: TranslationUtils.tr('ibm_working_under_them'),
                         icon: Icons.account_tree,
                       ),
                     ),
@@ -824,9 +819,7 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                           'transaction_history_deposits',
                         ),
                         value: '\$${branchDeposits.toStringAsFixed(2)}',
-                        subtitle: TranslationUtils.tr(
-                          'ibm_branch_this_period',
-                        ),
+                        subtitle: TranslationUtils.tr('ibm_branch_this_period'),
                         icon: Icons.arrow_downward,
                       ),
                     ),
@@ -837,9 +830,7 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                           'transaction_history_withdrawals',
                         ),
                         value: '\$${branchWithdrawals.toStringAsFixed(2)}',
-                        subtitle: TranslationUtils.tr(
-                          'ibm_branch_this_period',
-                        ),
+                        subtitle: TranslationUtils.tr('ibm_branch_this_period'),
                         icon: Icons.arrow_upward,
                       ),
                     ),
@@ -878,9 +869,7 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                       child: _buildMetricCard(
                         title: TranslationUtils.tr('chart_label_lots'),
                         value: branchLots.toStringAsFixed(2),
-                        subtitle: TranslationUtils.tr(
-                          'ibm_branch_this_period',
-                        ),
+                        subtitle: TranslationUtils.tr('ibm_branch_this_period'),
                         icon: Icons.show_chart,
                       ),
                     ),
@@ -997,7 +986,10 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                         title: TranslationUtils.tr('ibm_paid_out'),
                         value:
                             '\$${_parseDouble(wallet['paid_out'] ?? wallet['lifetime_paid']).toStringAsFixed(2)}',
-                        subtitle: 'settled',
+                        subtitle:
+                            TranslationUtils.tr(
+                              'copy_trading_settled',
+                            ).toLowerCase(),
                         icon: Icons.check_circle,
                         color: Colors.green,
                       ),
@@ -1019,7 +1011,7 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
             ),
           ] else ...[
             Text(
-              'OVERVIEW',
+              TranslationUtils.tr('general_overview').toUpperCase(),
               style: TextStyle(
                 color: AppColors.textGrey,
                 fontSize: 10.sp,
@@ -1052,7 +1044,9 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                             'transaction_history_deposits',
                           ),
                           value: '$curr ${dep.toStringAsFixed(2)}',
-                          subtitle: TranslationUtils.tr('ibm_this_period_lower'),
+                          subtitle: TranslationUtils.tr(
+                            'ibm_this_period_lower',
+                          ),
                           icon: Icons.arrow_downward,
                           color: Colors.green,
                         ),
@@ -1064,7 +1058,9 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                             'transaction_history_withdrawals',
                           ),
                           value: '$curr ${withdr.toStringAsFixed(2)}',
-                          subtitle: TranslationUtils.tr('ibm_this_period_lower'),
+                          subtitle: TranslationUtils.tr(
+                            'ibm_this_period_lower',
+                          ),
                           icon: Icons.arrow_upward,
                           color: Colors.red,
                         ),
@@ -1104,7 +1100,9 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                         child: _buildMetricCard(
                           title: TranslationUtils.tr('chart_label_lots'),
                           value: lots.toStringAsFixed(2),
-                          subtitle: TranslationUtils.tr('ibm_this_period_lower'),
+                          subtitle: TranslationUtils.tr(
+                            'ibm_this_period_lower',
+                          ),
                           icon: Icons.bar_chart,
                         ),
                       ),
@@ -1244,11 +1242,10 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
             }).toList(),
           ],
 
-
           if (history.isNotEmpty) ...[
             SizedBox(height: 24.h),
             Text(
-              'HISTORY',
+              TranslationUtils.tr('general_history').toUpperCase(),
               style: TextStyle(
                 color: AppColors.textGrey,
                 fontSize: 10.sp,
@@ -1526,7 +1523,7 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Text(
-              'On',
+              TranslationUtils.tr('ibm_status_on'),
               style: TextStyle(
                 color: Colors.green,
                 fontSize: 10.sp,
@@ -1951,9 +1948,9 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
     if (email.isNotEmpty) subtitleParts.add(email);
     if (plan.isNotEmpty) subtitleParts.add(plan);
     if (via.isNotEmpty) {
-      subtitleParts.add(TranslationUtils.trArgs('ibm_via_source', {
-        'source': via,
-      }));
+      subtitleParts.add(
+        TranslationUtils.trArgs('ibm_via_source', {'source': via}),
+      );
     }
 
     final canOpen = partnerId > 0 && partnerId != widget.clientId;
@@ -2013,7 +2010,9 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                                         () => _togglePersonExpansion(partnerId),
                                     behavior: HitTestBehavior.opaque,
                                     child: Padding(
-                                      padding: EdgeInsetsDirectional.only(end: 2.w),
+                                      padding: EdgeInsetsDirectional.only(
+                                        end: 2.w,
+                                      ),
                                       child: Icon(
                                         isExpanded
                                             ? Icons.expand_more
@@ -2186,7 +2185,11 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
     Widget expandArea;
     if (isLoadingChildren) {
       expandArea = Padding(
-        padding: EdgeInsetsDirectional.only(start: (level) * 12.w, top: 4.h, bottom: 8.h),
+        padding: EdgeInsetsDirectional.only(
+          start: (level) * 12.w,
+          top: 4.h,
+          bottom: 8.h,
+        ),
         child: Row(
           children: [
             SizedBox(
@@ -2209,7 +2212,11 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
       expandArea = const SizedBox.shrink();
     } else if (children.isEmpty) {
       expandArea = Padding(
-        padding: EdgeInsetsDirectional.only(start: (level) * 12.w, top: 4.h, bottom: 8.h),
+        padding: EdgeInsetsDirectional.only(
+          start: (level) * 12.w,
+          top: 4.h,
+          bottom: 8.h,
+        ),
         child: Text(
           TranslationUtils.tr('ibm_no_downline'),
           style: TextStyle(color: AppColors.textGrey, fontSize: 12.sp),
@@ -2446,9 +2453,10 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          TranslationUtils.trArgs('ibm_your_own_clients_amount', {
-                            'amount': ownClients,
-                          }),
+                          TranslationUtils.trArgs(
+                            'ibm_your_own_clients_amount',
+                            {'amount': ownClients},
+                          ),
                           style: TextStyle(
                             fontSize: 10.sp,
                             color: AppColors.textGrey,
@@ -2665,7 +2673,9 @@ class _IbmClientProfileScreenState extends State<IbmClientProfileScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            TranslationUtils.tr('ibm_rebate_by_instrument_type'),
+                            TranslationUtils.tr(
+                              'ibm_rebate_by_instrument_type',
+                            ),
                             style: TextStyle(
                               fontSize: 10.sp,
                               color: AppColors.textGrey,

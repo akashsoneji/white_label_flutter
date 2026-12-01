@@ -26,7 +26,7 @@ class SettingScreen extends StatelessWidget {
         backgroundColor: AppColors.backgroundLight,
         elevation: 0,
         title: Text(
-          'App Settings',
+          languageService.tr('more_app_settings'),
           style: AppTextStyles.heading,
         ),
         leading: const AppBackButton(),
@@ -103,23 +103,24 @@ class _CardGroup extends StatelessWidget {
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
       ),
       child: Column(
-        children: children.asMap().entries.map((entry) {
-          int idx = entry.key;
-          Widget val = entry.value;
-          if (idx == children.length - 1) return val;
-          return Column(
-            children: [
-              val,
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w),
-                child: Divider(
-                  height: 1,
-                  color: AppColors.icongrey.withValues(alpha: 0.14),
-                ),
-              ),
-            ],
-          );
-        }).toList(),
+        children:
+            children.asMap().entries.map((entry) {
+              int idx = entry.key;
+              Widget val = entry.value;
+              if (idx == children.length - 1) return val;
+              return Column(
+                children: [
+                  val,
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    child: Divider(
+                      height: 1,
+                      color: AppColors.icongrey.withValues(alpha: 0.14),
+                    ),
+                  ),
+                ],
+              );
+            }).toList(),
       ),
     );
   }
@@ -156,7 +157,11 @@ class _ThemeModeIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<ThemeService>()) {
-      return Icon(Icons.contrast_rounded, size: 17.sp, color: AppColors.primary);
+      return Icon(
+        Icons.contrast_rounded,
+        size: 17.sp,
+        color: AppColors.primary,
+      );
     }
     final themeService = Get.find<ThemeService>();
     return Obx(

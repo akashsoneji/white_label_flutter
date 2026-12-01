@@ -348,7 +348,8 @@ class _Header extends StatelessWidget {
               double? profit;
               if (active != null && Get.isRegistered<DashboardController>()) {
                 final dashCtrl = Get.find<DashboardController>();
-                profit = dashCtrl.accountInfoMap[active.metaAccountNumber]?.profit;
+                profit =
+                    dashCtrl.accountInfoMap[active.metaAccountNumber]?.profit;
               }
 
               return Container(
@@ -407,7 +408,8 @@ class _Header extends StatelessWidget {
                           vertical: 2.h,
                         ),
                         decoration: BoxDecoration(
-                          color: (profit >= 0 ? Colors.green : Colors.red).withValues(alpha: 0.18),
+                          color: (profit >= 0 ? Colors.green : Colors.red)
+                              .withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(4.r),
                         ),
                         child: Text(
@@ -570,12 +572,15 @@ class _BottomBar extends StatelessWidget {
         }
         CustomToastService.showSuccess(
           title: Get.find<LanguageService>().tr('common_success'),
-          message: Get.find<LanguageService>().tr('iquote_positions_closed_success'),
+          message: Get.find<LanguageService>().tr(
+            'iquote_positions_closed_success',
+          ),
         );
       } catch (e) {
         CustomToastService.showError(
           title: Get.find<LanguageService>().tr('trading_error'),
-          message: '${Get.find<LanguageService>().tr('iquote_failed_close_positions')}: $e',
+          message:
+              '${Get.find<LanguageService>().tr('iquote_failed_close_positions')}: $e',
         );
       }
     }
@@ -657,7 +662,9 @@ class _BottomBar extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'ORDERS',
+                                  TranslationUtils.tr(
+                                    'meta_trade_orders',
+                                  ).toUpperCase(),
                                   style: TextStyle(
                                     fontSize: 10.sp,
                                     color: palette.axisText,
@@ -680,7 +687,9 @@ class _BottomBar extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  TranslationUtils.tr('iquote_chart_volume_lot_upper'),
+                                  TranslationUtils.tr(
+                                    'iquote_chart_volume_lot_upper',
+                                  ),
                                   style: TextStyle(
                                     fontSize: 10.sp,
                                     color: palette.axisText,
@@ -774,104 +783,111 @@ class _BottomBar extends StatelessWidget {
                     child: Directionality(
                       textDirection: TextDirection.ltr,
                       child: Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap:
-                                    () => _handleOrderTap(context, side: 'buy'),
-                                child: Container(
-                                  height: 44.h,
-                                  decoration: BoxDecoration(
-                                    color: _kBullColor,
-                                    borderRadius: BorderRadius.only(
-                                      topLeft: Radius.circular(6.r),
-                                      bottomLeft: Radius.circular(6.r),
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap:
+                                      () =>
+                                          _handleOrderTap(context, side: 'buy'),
+                                  child: Container(
+                                    height: 44.h,
+                                    decoration: BoxDecoration(
+                                      color: _kBullColor,
+                                      borderRadius: BorderRadius.only(
+                                        topLeft: Radius.circular(6.r),
+                                        bottomLeft: Radius.circular(6.r),
+                                      ),
                                     ),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        TranslationUtils.tr('general_buy'),
-                                        style: TextStyle(
-                                          color: Colors.white.withOpacity(0.85),
-                                          fontSize: 10.sp,
-                                          fontWeight: FontWeight.w400,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          TranslationUtils.tr('general_buy'),
+                                          style: TextStyle(
+                                            color: Colors.white.withOpacity(
+                                              0.85,
+                                            ),
+                                            fontSize: 10.sp,
+                                            fontWeight: FontWeight.w400,
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(height: 1.h),
-                                      Text(
-                                        ask != null && ask > 0
-                                            ? ask.toStringAsFixed(d)
-                                            : '—',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
+                                        SizedBox(height: 1.h),
+                                        Text(
+                                          ask != null && ask > 0
+                                              ? ask.toStringAsFixed(d)
+                                              : '—',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            SizedBox(width: 1.w),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap:
-                                    () =>
-                                        _handleOrderTap(context, side: 'sell'),
-                                child: Container(
-                                  height: 44.h,
-                                  decoration: BoxDecoration(
-                                    color: _kBearColor,
-                                    borderRadius: BorderRadius.only(
-                                      topRight: Radius.circular(6.r),
-                                      bottomRight: Radius.circular(6.r),
+                              SizedBox(width: 1.w),
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap:
+                                      () => _handleOrderTap(
+                                        context,
+                                        side: 'sell',
+                                      ),
+                                  child: Container(
+                                    height: 44.h,
+                                    decoration: BoxDecoration(
+                                      color: _kBearColor,
+                                      borderRadius: BorderRadius.only(
+                                        topRight: Radius.circular(6.r),
+                                        bottomRight: Radius.circular(6.r),
+                                      ),
                                     ),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        TranslationUtils.tr('general_sell'),
-                                        style: TextStyle(
-                                          color: Colors.white.withOpacity(0.85),
-                                          fontSize: 10.sp,
-                                          fontWeight: FontWeight.w400,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          TranslationUtils.tr('general_sell'),
+                                          style: TextStyle(
+                                            color: Colors.white.withOpacity(
+                                              0.85,
+                                            ),
+                                            fontSize: 10.sp,
+                                            fontWeight: FontWeight.w400,
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(height: 1.h),
-                                      Text(
-                                        bid != null && bid > 0
-                                            ? bid.toStringAsFixed(d)
-                                            : '—',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
+                                        SizedBox(height: 1.h),
+                                        Text(
+                                          bid != null && bid > 0
+                                              ? bid.toStringAsFixed(d)
+                                              : '—',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        Positioned(
-                          top: 3.h,
-                          child: Obx(
-                            () => _SpreadBadge(spread: ctrl.lastSpread.value),
+                            ],
                           ),
-                        ),
-                      ],
+                          Positioned(
+                            top: 3.h,
+                            child: Obx(
+                              () => _SpreadBadge(spread: ctrl.lastSpread.value),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -1206,16 +1222,13 @@ class _NewOrderSheetState extends State<_NewOrderSheet> {
 
     final activePrice =
         widget.side == 'buy'
-            ? (widget.ctrl.lastAsk.value ??
-                widget.ctrl.lastBid.value ??
-                0.0)
-            : (widget.ctrl.lastBid.value ??
-                widget.ctrl.lastAsk.value ??
-                0.0);
+            ? (widget.ctrl.lastAsk.value ?? widget.ctrl.lastBid.value ?? 0.0)
+            : (widget.ctrl.lastBid.value ?? widget.ctrl.lastAsk.value ?? 0.0);
     final digits = widget.ctrl.priceDigits.value;
     if (activePrice > 0) {
-      final double entryPrice = (_tab == 1 && _price > 0) ? _price : activePrice;
-      
+      final double entryPrice =
+          (_tab == 1 && _price > 0) ? _price : activePrice;
+
       final double offset;
       if (digits <= 2 && entryPrice > 5000) {
         offset = 100.0;
@@ -1308,321 +1321,273 @@ class _NewOrderSheetState extends State<_NewOrderSheet> {
               ),
               SizedBox(height: 12.h),
               // Market / Limit tabs (Limit/Local hidden)
-            Container(
-              decoration: BoxDecoration(
-                color: palette.inactiveTabBg,
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: palette.inactiveTabBorder),
-              ),
-              child: Row(
-                children: [
-                  _TabButton(
-                    label: Get.find<LanguageService>().tr('iquote_tab_market'),
-                    active: _tab == 0,
-                    palette: palette,
-                    onTap: () => setState(() => _tab = 0),
-                  ),
-                  _TabButton(
-                    label: Get.find<LanguageService>().tr('iquote_tab_pending'),
-                    active: _tab == 1,
-                    palette: palette,
-                    onTap: () => setState(() => _tab = 1),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 16.h),
-            Text(
-              TranslationUtils.tr('iquote_chart_volume_lot'),
-              style: TextStyle(color: fieldText, fontSize: 13.sp),
-            ),
-            SizedBox(height: 8.h),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w),
-              decoration: BoxDecoration(
-                color: palette.sheetFieldBg,
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        final currentVol =
-                            double.tryParse(_volumeCtl.text) ?? 1.0;
-                        final nextVol = (currentVol - 0.01).clamp(0.01, 99.0);
-                        _volumeCtl.text = nextVol.toStringAsFixed(2);
-                      });
-                    },
-                    icon: Icon(Icons.remove, color: AppColors.textPrimary),
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: _volumeCtl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+              Container(
+                decoration: BoxDecoration(
+                  color: palette.inactiveTabBg,
+                  borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(color: palette.inactiveTabBorder),
+                ),
+                child: Row(
+                  children: [
+                    _TabButton(
+                      label: Get.find<LanguageService>().tr(
+                        'iquote_tab_market',
                       ),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        isCollapsed: true,
-                      ),
-                      onChanged: (val) {
-                        setState(() {});
-                      },
+                      active: _tab == 0,
+                      palette: palette,
+                      onTap: () => setState(() => _tab = 0),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        final currentVol =
-                            double.tryParse(_volumeCtl.text) ?? 1.0;
-                        final nextVol = (currentVol + 0.01).clamp(0.01, 99.0);
-                        _volumeCtl.text = nextVol.toStringAsFixed(2);
-                      });
-                    },
-                    icon: Icon(Icons.add, color: AppColors.textPrimary),
-                  ),
-                ],
+                    _TabButton(
+                      label: Get.find<LanguageService>().tr(
+                        'iquote_tab_pending',
+                      ),
+                      active: _tab == 1,
+                      palette: palette,
+                      onTap: () => setState(() => _tab = 1),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(height: 8.h),
-            Row(
-              children:
-                  _lots
-                      .map(
-                        (lot) => Expanded(
-                          child: Padding(
-                            padding: EdgeInsetsDirectional.only(end: 6.w),
-                            child: GestureDetector(
-                              onTap:
-                                  () => setState(
-                                    () =>
-                                        _volumeCtl.text = lot.toStringAsFixed(
-                                          2,
-                                        ),
-                                  ),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 10.h),
-                                decoration: BoxDecoration(
-                                  color:
-                                      (lot == _volume)
-                                          ? AppColors.primary
-                                          : palette.sheetFieldBg,
-                                  borderRadius: BorderRadius.circular(8.r),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  lot.toStringAsFixed(2),
-                                  style: TextStyle(
+              SizedBox(height: 16.h),
+              Text(
+                TranslationUtils.tr('iquote_chart_volume_lot'),
+                style: TextStyle(color: fieldText, fontSize: 13.sp),
+              ),
+              SizedBox(height: 8.h),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                decoration: BoxDecoration(
+                  color: palette.sheetFieldBg,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          final currentVol =
+                              double.tryParse(_volumeCtl.text) ?? 1.0;
+                          final nextVol = (currentVol - 0.01).clamp(0.01, 99.0);
+                          _volumeCtl.text = nextVol.toStringAsFixed(2);
+                        });
+                      },
+                      icon: Icon(Icons.remove, color: AppColors.textPrimary),
+                    ),
+                    Expanded(
+                      child: TextField(
+                        controller: _volumeCtl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          isCollapsed: true,
+                        ),
+                        onChanged: (val) {
+                          setState(() {});
+                        },
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          final currentVol =
+                              double.tryParse(_volumeCtl.text) ?? 1.0;
+                          final nextVol = (currentVol + 0.01).clamp(0.01, 99.0);
+                          _volumeCtl.text = nextVol.toStringAsFixed(2);
+                        });
+                      },
+                      icon: Icon(Icons.add, color: AppColors.textPrimary),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Row(
+                children:
+                    _lots
+                        .map(
+                          (lot) => Expanded(
+                            child: Padding(
+                              padding: EdgeInsetsDirectional.only(end: 6.w),
+                              child: GestureDetector(
+                                onTap:
+                                    () => setState(
+                                      () =>
+                                          _volumeCtl.text = lot.toStringAsFixed(
+                                            2,
+                                          ),
+                                    ),
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(vertical: 10.h),
+                                  decoration: BoxDecoration(
                                     color:
                                         (lot == _volume)
-                                            ? AppColors.whiteColor
-                                            : AppColors.textPrimary,
-                                    fontSize: 13.sp,
-                                    fontWeight: FontWeight.w500,
+                                            ? AppColors.primary
+                                            : palette.sheetFieldBg,
+                                    borderRadius: BorderRadius.circular(8.r),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    lot.toStringAsFixed(2),
+                                    style: TextStyle(
+                                      color:
+                                          (lot == _volume)
+                                              ? AppColors.whiteColor
+                                              : AppColors.textPrimary,
+                                      fontSize: 13.sp,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      )
-                      .toList(),
-            ),
-            SizedBox(height: 14.h),
-            if (_tab == 1) ...[
-              // ── Order-type picker (taps open a bottom-sheet list) ──
-              InkWell(
-                onTap: () async {
-                  final picked = await showModalBottomSheet<String>(
-                    context: context,
-                    backgroundColor: palette.sheetBg,
-                    isScrollControlled: true,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.vertical(top: Radius.circular(16.r)),
-                    ),
-                    builder: (_) => _OrderTypePickerSheet(
-                      options: _pendingOrderTypes,
-                      selected: _orderType,
-                      labelFor: _labelForOrderType,
-                      palette: palette,
-                    ),
-                  );
-                  if (picked != null && picked != _orderType) {
-                    _onOrderTypeChanged(picked);
-                  }
-                },
-                borderRadius: BorderRadius.circular(10.r),
-                child: Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
-                  decoration: BoxDecoration(
-                    color: palette.sheetFieldBg,
-                    borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(color: palette.sheetFieldBorder),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.list_alt,
-                          size: 18.sp, color: AppColors.textPrimary),
-                      SizedBox(width: 10.w),
-                      Text(
-                        TranslationUtils.tr('order_type'),
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
+                        )
+                        .toList(),
+              ),
+              SizedBox(height: 14.h),
+              if (_tab == 1) ...[
+                // ── Order-type picker (taps open a bottom-sheet list) ──
+                InkWell(
+                  onTap: () async {
+                    final picked = await showModalBottomSheet<String>(
+                      context: context,
+                      backgroundColor: palette.sheetBg,
+                      isScrollControlled: true,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(16.r),
                         ),
                       ),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: Text(
-                          _labelForOrderType(_orderType),
-                          overflow: TextOverflow.ellipsis,
+                      builder:
+                          (_) => _OrderTypePickerSheet(
+                            options: _pendingOrderTypes,
+                            selected: _orderType,
+                            labelFor: _labelForOrderType,
+                            palette: palette,
+                          ),
+                    );
+                    if (picked != null && picked != _orderType) {
+                      _onOrderTypeChanged(picked);
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 14.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.sheetFieldBg,
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(color: palette.sheetFieldBorder),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.list_alt,
+                          size: 18.sp,
+                          color: AppColors.textPrimary,
+                        ),
+                        SizedBox(width: 10.w),
+                        Text(
+                          TranslationUtils.tr('order_type'),
                           style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ),
-                      Icon(Icons.keyboard_arrow_down,
-                          color: AppColors.textPrimary),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 10.h),
-              if (_isStopLimit) ...[
-                // ── Stop-limit: two prices (Trigger + Limit), Vantage-style ──
-                Text(
-                  TranslationUtils.tr(
-                    'iquote_chart_when_price_is_trigger_price',
-                  ),
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: 6.h),
-                Obx(
-                  () => _Field(
-                    label: Get.find<LanguageService>().tr('iquote_trigger_price'),
-                    controller: _triggerCtl,
-                    palette: palette,
-                    digits: widget.ctrl.priceDigits.value,
-                    prefix: IconButton(
-                      onPressed: () {
-                        setState(() {
-                          final step = 1 / math.pow(10, d);
-                          final p = _trigger - step;
-                          _triggerCtl.text = p.toStringAsFixed(d);
-                        });
-                      },
-                      icon: Icon(Icons.remove, color: AppColors.textPrimary),
-                    ),
-                    suffix: IconButton(
-                      onPressed: () {
-                        setState(() {
-                          final step = 1 / math.pow(10, d);
-                          final p = _trigger + step;
-                          _triggerCtl.text = p.toStringAsFixed(d);
-                        });
-                      },
-                      icon: Icon(Icons.add, color: AppColors.textPrimary),
+                        SizedBox(width: 8.w),
+                        Expanded(
+                          child: Text(
+                            _labelForOrderType(_orderType),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.keyboard_arrow_down,
+                          color: AppColors.textPrimary,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                SizedBox(height: 12.h),
-                Text(
-                  TranslationUtils.tr('iquote_chart_when_price_is_limit_price'),
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: 6.h),
-                Obx(
-                  () => _Field(
-                    label: Get.find<LanguageService>().tr('iquote_limit_price'),
-                    controller: _priceCtl,
-                    palette: palette,
-                    digits: widget.ctrl.priceDigits.value,
-                    prefix: IconButton(
-                      onPressed: () {
-                        setState(() {
-                          final step = 1 / math.pow(10, d);
-                          final p = _price - step;
-                          _priceCtl.text = p.toStringAsFixed(d);
-                        });
-                      },
-                      icon: Icon(Icons.remove, color: AppColors.textPrimary),
+                SizedBox(height: 10.h),
+                if (_isStopLimit) ...[
+                  // ── Stop-limit: two prices (Trigger + Limit), Vantage-style ──
+                  Text(
+                    TranslationUtils.tr(
+                      'iquote_chart_when_price_is_trigger_price',
                     ),
-                    suffix: IconButton(
-                      onPressed: () {
-                        setState(() {
-                          final step = 1 / math.pow(10, d);
-                          final p = _price + step;
-                          _priceCtl.text = p.toStringAsFixed(d);
-                        });
-                      },
-                      icon: Icon(Icons.add, color: AppColors.textPrimary),
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-                // Cross-validation: buy → trigger must be above ask,
-                // sell → trigger must be below bid. Mirrors Vantage.
-                Obx(() {
-                  final ask = widget.ctrl.lastAsk.value ?? 0.0;
-                  final bid = widget.ctrl.lastBid.value ?? 0.0;
-                  final dd = widget.ctrl.priceDigits.value;
-                  String? error;
-                  if (_orderType == 'buy_stop_limit') {
-                    if (ask > 0 && _trigger <= ask) {
-                      error = TranslationUtils.trArgs(
-                        'iquote_chart_trigger_price_should_be_above',
-                        {'price': ask.toStringAsFixed(dd)},
-                      );
-                    }
-                  } else if (_orderType == 'sell_stop_limit') {
-                    if (bid > 0 && _trigger >= bid) {
-                      error = TranslationUtils.trArgs(
-                        'iquote_chart_trigger_price_should_be_below',
-                        {'price': bid.toStringAsFixed(dd)},
-                      );
-                    }
-                  }
-                  if (error == null) return const SizedBox.shrink();
-                  return Padding(
-                    padding: EdgeInsets.only(top: 8.h),
-                    child: Text(
-                      error,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: _kBearColor,
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  );
-                }),
-              ] else
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 0.w, vertical: 4.h),
-                  child: Obx(
+                  SizedBox(height: 6.h),
+                  Obx(
                     () => _Field(
-                      label: Get.find<LanguageService>().tr('iquote_order_price'),
+                      label: Get.find<LanguageService>().tr(
+                        'iquote_trigger_price',
+                      ),
+                      controller: _triggerCtl,
+                      palette: palette,
+                      digits: widget.ctrl.priceDigits.value,
+                      prefix: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            final step = 1 / math.pow(10, d);
+                            final p = _trigger - step;
+                            _triggerCtl.text = p.toStringAsFixed(d);
+                          });
+                        },
+                        icon: Icon(Icons.remove, color: AppColors.textPrimary),
+                      ),
+                      suffix: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            final step = 1 / math.pow(10, d);
+                            final p = _trigger + step;
+                            _triggerCtl.text = p.toStringAsFixed(d);
+                          });
+                        },
+                        icon: Icon(Icons.add, color: AppColors.textPrimary),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  Text(
+                    TranslationUtils.tr(
+                      'iquote_chart_when_price_is_limit_price',
+                    ),
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  Obx(
+                    () => _Field(
+                      label: Get.find<LanguageService>().tr(
+                        'iquote_limit_price',
+                      ),
                       controller: _priceCtl,
                       palette: palette,
                       digits: widget.ctrl.priceDigits.value,
@@ -1648,214 +1613,302 @@ class _NewOrderSheetState extends State<_NewOrderSheet> {
                       ),
                     ),
                   ),
-                ),
-            ],
-            // TP SL HIDDEN
-            Row(
-              children: [
-                Text(
-                  'TP/SL',
-                  style: TextStyle(color: palette.axisText, fontSize: 13.sp),
-                ),
-                SizedBox(width: 6.w),
-                Icon(Icons.help_outline, size: 14.sp, color: palette.axisText),
-                const Spacer(),
-                Switch(
-                  value: _tpSlEnabled,
-                  activeColor: _kBullColor,
-                  onChanged: (v) {
-                    setState(() {
-                      _tpSlEnabled = v;
-                      if (v) {
-                        // Force a fresh auto-fill on the next update.
-                        _lastAutoTp = null;
-                        _lastAutoSl = null;
-                        _updateTpSlFromMarketPrice();
+                  // Cross-validation: buy → trigger must be above ask,
+                  // sell → trigger must be below bid. Mirrors Vantage.
+                  Obx(() {
+                    final ask = widget.ctrl.lastAsk.value ?? 0.0;
+                    final bid = widget.ctrl.lastBid.value ?? 0.0;
+                    final dd = widget.ctrl.priceDigits.value;
+                    String? error;
+                    if (_orderType == 'buy_stop_limit') {
+                      if (ask > 0 && _trigger <= ask) {
+                        error = TranslationUtils.trArgs(
+                          'iquote_chart_trigger_price_should_be_above',
+                          {'price': ask.toStringAsFixed(dd)},
+                        );
                       }
-                    });
-                  },
-                ),
-              ],
-            ),
-            if (_tpSlEnabled) ...[
-              Row(
-                children: [
-                  Expanded(
+                    } else if (_orderType == 'sell_stop_limit') {
+                      if (bid > 0 && _trigger >= bid) {
+                        error = TranslationUtils.trArgs(
+                          'iquote_chart_trigger_price_should_be_below',
+                          {'price': bid.toStringAsFixed(dd)},
+                        );
+                      }
+                    }
+                    if (error == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: EdgeInsets.only(top: 8.h),
+                      child: Text(
+                        error,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: _kBearColor,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    );
+                  }),
+                ] else
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 0.w,
+                      vertical: 4.h,
+                    ),
                     child: Obx(
                       () => _Field(
-                        label: Get.find<LanguageService>().tr('pending_order_take_profit_label'),
-                        controller: _tpCtl,
-                        focusNode: _tpFocusNode,
+                        label: Get.find<LanguageService>().tr(
+                          'iquote_order_price',
+                        ),
+                        controller: _priceCtl,
                         palette: palette,
                         digits: widget.ctrl.priceDigits.value,
+                        prefix: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              final step = 1 / math.pow(10, d);
+                              final p = _price - step;
+                              _priceCtl.text = p.toStringAsFixed(d);
+                            });
+                          },
+                          icon: Icon(
+                            Icons.remove,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        suffix: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              final step = 1 / math.pow(10, d);
+                              final p = _price + step;
+                              _priceCtl.text = p.toStringAsFixed(d);
+                            });
+                          },
+                          icon: Icon(Icons.add, color: AppColors.textPrimary),
+                        ),
                       ),
                     ),
                   ),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Obx(
-                      () => _Field(
-                        label: Get.find<LanguageService>().tr('pending_order_stop_loss_label'),
-                        controller: _slCtl,
-                        focusNode: _slFocusNode,
-                        palette: palette,
-                        digits: widget.ctrl.priceDigits.value,
-                      ),
-                    ),
+              ],
+              // TP SL HIDDEN
+              Row(
+                children: [
+                  Text(
+                    'TP/SL',
+                    style: TextStyle(color: palette.axisText, fontSize: 13.sp),
+                  ),
+                  SizedBox(width: 6.w),
+                  Icon(
+                    Icons.help_outline,
+                    size: 14.sp,
+                    color: palette.axisText,
+                  ),
+                  const Spacer(),
+                  Switch(
+                    value: _tpSlEnabled,
+                    activeColor: _kBullColor,
+                    onChanged: (v) {
+                      setState(() {
+                        _tpSlEnabled = v;
+                        if (v) {
+                          // Force a fresh auto-fill on the next update.
+                          _lastAutoTp = null;
+                          _lastAutoSl = null;
+                          _updateTpSlFromMarketPrice();
+                        }
+                      });
+                    },
                   ),
                 ],
               ),
-              SizedBox(height: 12.h),
-            ],
-            if (_tab == 0) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Flexible(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 48.h,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: color,
-                          foregroundColor: AppColors.pureWhite,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.r),
+              if (_tpSlEnabled) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Obx(
+                        () => _Field(
+                          label: Get.find<LanguageService>().tr(
+                            'pending_order_take_profit_label',
                           ),
+                          controller: _tpCtl,
+                          focusNode: _tpFocusNode,
+                          palette: palette,
+                          digits: widget.ctrl.priceDigits.value,
                         ),
-                        onPressed: widget.ctrl.isLoading.value
-                            ? null
-                            : () => _submit(side),
-                        child: Obx(() {
-                          if (widget.ctrl.isLoading.value) {
-                            return SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                color: AppColors.textPrimary,
-                                strokeWidth: 2,
-                              ),
-                            );
-                          }
-                          final px =
-                              widget.ctrl.lastAsk.value ??
-                              widget.ctrl.lastBid.value ??
-                              0;
-                          final sideLabel = side == 'buy'
-                              ? TranslationUtils.tr('general_buy')
-                              : TranslationUtils.tr('general_sell');
-                          final kindLabel = TranslationUtils.tr(
-                            'iquote_tab_market',
-                          );
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                '$sideLabel $kindLabel',
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Obx(
+                        () => _Field(
+                          label: Get.find<LanguageService>().tr(
+                            'pending_order_stop_loss_label',
+                          ),
+                          controller: _slCtl,
+                          focusNode: _slFocusNode,
+                          palette: palette,
+                          digits: widget.ctrl.priceDigits.value,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+              ],
+              if (_tab == 0) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Flexible(
+                      flex: 2,
+                      child: SizedBox(
+                        height: 48.h,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: color,
+                            foregroundColor: AppColors.pureWhite,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                          ),
+                          onPressed:
+                              widget.ctrl.isLoading.value
+                                  ? null
+                                  : () => _submit(side),
+                          child: Obx(() {
+                            if (widget.ctrl.isLoading.value) {
+                              return SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  color: AppColors.textPrimary,
+                                  strokeWidth: 2,
                                 ),
-                              ),
-                              if (px > 0) ...[
-                                SizedBox(width: 6.w),
+                              );
+                            }
+                            final px =
+                                widget.ctrl.lastAsk.value ??
+                                widget.ctrl.lastBid.value ??
+                                0;
+                            final sideLabel =
+                                side == 'buy'
+                                    ? TranslationUtils.tr('general_buy')
+                                    : TranslationUtils.tr('general_sell');
+                            final kindLabel = TranslationUtils.tr(
+                              'iquote_tab_market',
+                            );
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
                                 Text(
-                                  px.toStringAsFixed(d),
+                                  '$sideLabel $kindLabel',
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                              ],
-                              SizedBox(width: 6.w),
-                              Icon(Icons.trending_up, size: 16.sp),
-                            ],
-                          );
-                        }),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ] else ...[
-              // ── Place pending order (single button, side+kind from dropdown) ──
-              Builder(
-                builder: (context) {
-                  final isBuyOrder =
-                      _orderType == 'buy_limit' ||
-                      _orderType == 'buy_stop' ||
-                      _orderType == 'buy_stop_limit';
-                  final btnColor = isBuyOrder ? _kBullColor : _kBearColor;
-                  final sideForSubmit = isBuyOrder ? 'buy' : 'sell';
-                  return SizedBox(
-                    height: 48.h,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: btnColor,
-                        foregroundColor: AppColors.pureWhite,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                      ),
-                      onPressed: widget.ctrl.isLoading.value
-                          ? null
-                          : () => _submit(sideForSubmit),
-                      child:
-                          widget.ctrl.isLoading.value
-                              ? SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  color: btnColor,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                              : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 240),
-                                    transitionBuilder: (child, anim) =>
-                                        FadeTransition(
-                                      opacity: anim,
-                                      child: ScaleTransition(
-                                        scale: Tween<double>(
-                                          begin: 0.92,
-                                          end: 1.0,
-                                        ).animate(
-                                          CurvedAnimation(
-                                            parent: anim,
-                                            curve: Curves.easeOutCubic,
-                                          ),
-                                        ),
-                                        child: child,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      TranslationUtils.trArgs(
-                                        'iquote_chart_place_order_type',
-                                        {
-                                          'type': _labelForOrderType(
-                                            _orderType,
-                                          ),
-                                        },
-                                      ),
-                                      key: ValueKey(_orderType),
-                                      style: TextStyle(
-                                        fontSize: 14.sp,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                if (px > 0) ...[
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    px.toStringAsFixed(d),
+                                    style: TextStyle(
+                                      fontSize: 13.sp,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ],
-                              ),
+                                SizedBox(width: 6.w),
+                                Icon(Icons.trending_up, size: 16.sp),
+                              ],
+                            );
+                          }),
+                        ),
+                      ),
                     ),
-                  );
-                },
-              ),
+                  ],
+                ),
+              ] else ...[
+                // ── Place pending order (single button, side+kind from dropdown) ──
+                Builder(
+                  builder: (context) {
+                    final isBuyOrder =
+                        _orderType == 'buy_limit' ||
+                        _orderType == 'buy_stop' ||
+                        _orderType == 'buy_stop_limit';
+                    final btnColor = isBuyOrder ? _kBullColor : _kBearColor;
+                    final sideForSubmit = isBuyOrder ? 'buy' : 'sell';
+                    return SizedBox(
+                      height: 48.h,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: btnColor,
+                          foregroundColor: AppColors.pureWhite,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+                        ),
+                        onPressed:
+                            widget.ctrl.isLoading.value
+                                ? null
+                                : () => _submit(sideForSubmit),
+                        child:
+                            widget.ctrl.isLoading.value
+                                ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    color: btnColor,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    AnimatedSwitcher(
+                                      duration: const Duration(
+                                        milliseconds: 240,
+                                      ),
+                                      transitionBuilder:
+                                          (child, anim) => FadeTransition(
+                                            opacity: anim,
+                                            child: ScaleTransition(
+                                              scale: Tween<double>(
+                                                begin: 0.92,
+                                                end: 1.0,
+                                              ).animate(
+                                                CurvedAnimation(
+                                                  parent: anim,
+                                                  curve: Curves.easeOutCubic,
+                                                ),
+                                              ),
+                                              child: child,
+                                            ),
+                                          ),
+                                      child: Text(
+                                        TranslationUtils.trArgs(
+                                          'iquote_chart_place_order_type',
+                                          {
+                                            'type': _labelForOrderType(
+                                              _orderType,
+                                            ),
+                                          },
+                                        ),
+                                        key: ValueKey(_orderType),
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ],
-          ],
-        ),
+          ),
         ),
       ),
     );
@@ -1873,9 +1926,10 @@ class _NewOrderSheetState extends State<_NewOrderSheet> {
     final digits = widget.ctrl.priceDigits.value;
     // Stop-limit sends the Trigger Price as `price` and the Limit Price as
     // `stopLimitPrice`; every other kind sends the single Order Price.
-    final price = !isPendingTab
-        ? ''
-        : (_isStopLimit ? _triggerCtl.text.trim() : _priceCtl.text.trim());
+    final price =
+        !isPendingTab
+            ? ''
+            : (_isStopLimit ? _triggerCtl.text.trim() : _priceCtl.text.trim());
     final stopLimitPrice =
         (isPendingTab && _isStopLimit) ? _priceCtl.text.trim() : null;
 
@@ -1883,31 +1937,26 @@ class _NewOrderSheetState extends State<_NewOrderSheet> {
     // (e.g. 0.001 → "0.001", 0.10 → "0.10") — never collapse to 2 decimals.
     final volStr = _volume.toString();
     final dotIdx = volStr.indexOf('.');
-    final actualDecimals =
-        dotIdx == -1 ? 0 : volStr.length - dotIdx - 1;
+    final actualDecimals = dotIdx == -1 ? 0 : volStr.length - dotIdx - 1;
     final volDecimals = actualDecimals < 2 ? 2 : actualDecimals;
     final formattedVolume = _volume.toStringAsFixed(volDecimals);
 
     // Format TP/SL to the live priceDigits — same precision the backend
     // expects (matches Vantage's _placePendingOrder wiring).
-    final String? formattedTp = (_tpSlEnabled && _tpCtl.text.trim().isNotEmpty)
-        ? PrecisionHelper.formatPrice(
-            PrecisionHelper.parseDouble(
-              _tpCtl.text.trim(),
+    final String? formattedTp =
+        (_tpSlEnabled && _tpCtl.text.trim().isNotEmpty)
+            ? PrecisionHelper.formatPrice(
+              PrecisionHelper.parseDouble(_tpCtl.text.trim(), decimals: digits),
               decimals: digits,
-            ),
-            decimals: digits,
-          )
-        : null;
-    final String? formattedSl = (_tpSlEnabled && _slCtl.text.trim().isNotEmpty)
-        ? PrecisionHelper.formatPrice(
-            PrecisionHelper.parseDouble(
-              _slCtl.text.trim(),
+            )
+            : null;
+    final String? formattedSl =
+        (_tpSlEnabled && _slCtl.text.trim().isNotEmpty)
+            ? PrecisionHelper.formatPrice(
+              PrecisionHelper.parseDouble(_slCtl.text.trim(), decimals: digits),
               decimals: digits,
-            ),
-            decimals: digits,
-          )
-        : null;
+            )
+            : null;
 
     // Map the user-selected dropdown value to the wire orderKind the
     // controller's _orderType helper understands. The dropdown now controls
@@ -1915,7 +1964,8 @@ class _NewOrderSheetState extends State<_NewOrderSheet> {
     String orderKind;
     if (!isPendingTab) {
       orderKind = 'market';
-    } else if (_orderType == 'buy_stop_limit' || _orderType == 'sell_stop_limit') {
+    } else if (_orderType == 'buy_stop_limit' ||
+        _orderType == 'sell_stop_limit') {
       orderKind = 'stop_limit';
     } else if (_orderType == 'buy_stop' || _orderType == 'sell_stop') {
       orderKind = 'stop';
@@ -2010,9 +2060,10 @@ class _Field extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: digits == null
-          ? null
-          : [_DecimalDigitsFormatter(maxFractionDigits: digits!)],
+      inputFormatters:
+          digits == null
+              ? null
+              : [_DecimalDigitsFormatter(maxFractionDigits: digits!)],
       style: TextStyle(color: AppColors.textPrimary, fontSize: 14.sp),
       textAlign:
           prefix != null
@@ -2177,7 +2228,10 @@ class _FavoritesWatchlistSheetState extends State<_FavoritesWatchlistSheet> {
   static String _stripSuffix(String s) =>
       s.contains('.') ? s.substring(0, s.lastIndexOf('.')) : s;
 
-  Future<void> _removeFromFavorites(String sym, InstrumentsController ic) async {
+  Future<void> _removeFromFavorites(
+    String sym,
+    InstrumentsController ic,
+  ) async {
     final removed = await ic.removeFromFavorites(sym);
     if (!removed || !mounted) return;
     setState(() => _lastRemoved = sym);
@@ -2187,10 +2241,9 @@ class _FavoritesWatchlistSheetState extends State<_FavoritesWatchlistSheet> {
       SnackBar(
         backgroundColor: const Color(0xFF1F2937),
         content: Text(
-          TranslationUtils.trArgs(
-            'iquote_chart_removed_from_favorites',
-            {'symbol': sym},
-          ),
+          TranslationUtils.trArgs('iquote_chart_removed_from_favorites', {
+            'symbol': sym,
+          }),
           style: TextStyle(color: Colors.white, fontSize: 13.sp),
         ),
         duration: const Duration(seconds: 3),
@@ -2317,7 +2370,9 @@ class _FavoritesWatchlistSheetState extends State<_FavoritesWatchlistSheet> {
                     vertical: 12.h,
                   ),
                   border: InputBorder.none,
-                  hintText: Get.find<LanguageService>().tr('iquote_search_symbols'),
+                  hintText: Get.find<LanguageService>().tr(
+                    'iquote_search_symbols',
+                  ),
                   hintStyle: TextStyle(
                     color: palette.axisText,
                     fontSize: 13.sp,
@@ -2812,7 +2867,9 @@ class IQuoteFullscreenChartScreen extends StatelessWidget {
         elevation: 0,
         leading: AppBackButton(onPressed: () => Get.back()),
         title: Text(
-          '${symbol.removeSuffix().toUpperCase()} Chart',
+          TranslationUtils.trArgs('iquote_chart_symbol_title', {
+            'symbol': symbol.removeSuffix().toUpperCase(),
+          }),
           style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 16.sp,
@@ -2824,9 +2881,10 @@ class IQuoteFullscreenChartScreen extends StatelessWidget {
         // Candle chart: never mirror the price/time axes.
         child: Directionality(
           textDirection: TextDirection.ltr,
-          child: AppTenaxChart.isSupported
-              ? AppTenaxChart(symbol: symbol)
-              : ChartInAppWebView(symbol: symbol, url: chartUrl),
+          child:
+              AppTenaxChart.isSupported
+                  ? AppTenaxChart(symbol: symbol)
+                  : ChartInAppWebView(symbol: symbol, url: chartUrl),
         ),
       ),
     );
@@ -2860,21 +2918,22 @@ class _FlagIcon extends StatelessWidget {
             child: SvgPicture.asset(
               flagPath,
               fit: BoxFit.cover,
-              placeholderBuilder: (_) => Center(
-                child: Text(
-                  clean.isNotEmpty ? clean[0].toUpperCase() : '?',
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+              placeholderBuilder:
+                  (_) => Center(
+                    child: Text(
+                      clean.isNotEmpty ? clean[0].toUpperCase() : '?',
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
-                ),
-              ),
             ),
           ),
         ),
       ),
-);
+    );
   }
 }
 
@@ -2936,57 +2995,64 @@ class _OrderTypePickerSheet extends StatelessWidget {
                 ),
               ),
             ),
-            ...options.map((opt) => InkWell(
-                  onTap: () => Navigator.of(context).pop(opt),
-                  child: Padding(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-                    child: Row(
-                      children: [
-                        Icon(
-                          opt == selected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
-                          color: opt == selected
-                              ? AppColors.primary
-                              : AppColors.textGrey,
-                          size: 20.sp,
-                        ),
-                        SizedBox(width: 14.w),
-                        Expanded(
-                          child: Text(
-                            labelFor(opt),
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 15.sp,
-                              fontWeight: opt == selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        if (opt.contains('stop_limit'))
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 8.w, vertical: 2.h),
-                            decoration: BoxDecoration(
-                              color:
-                                  AppColors.primary.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(4.r),
-                            ),
-                            child: Text(
-                              TranslationUtils.tr('iquote_chart_2_prices'),
-                              style: TextStyle(
-                                color: AppColors.primary,
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+            ...options.map(
+              (opt) => InkWell(
+                onTap: () => Navigator.of(context).pop(opt),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 14.h,
                   ),
-                )),
+                  child: Row(
+                    children: [
+                      Icon(
+                        opt == selected
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        color:
+                            opt == selected
+                                ? AppColors.primary
+                                : AppColors.textGrey,
+                        size: 20.sp,
+                      ),
+                      SizedBox(width: 14.w),
+                      Expanded(
+                        child: Text(
+                          labelFor(opt),
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 15.sp,
+                            fontWeight:
+                                opt == selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      if (opt.contains('stop_limit'))
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 2.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(4.r),
+                          ),
+                          child: Text(
+                            TranslationUtils.tr('iquote_chart_2_prices'),
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             SizedBox(height: 8.h),
           ],
         ),

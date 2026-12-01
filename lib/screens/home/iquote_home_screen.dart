@@ -43,7 +43,11 @@ class IquoteHomeScreen extends StatefulWidget {
       final ibmController = Get.put(IbmController());
       await ibmController.checkSystemAndNavigate();
     } catch (e) {
-      CustomToastService.showError(message: Get.find<LanguageService>().tr('common_ib_status_error_with_msg').replaceAll('{error}', '$e'));
+      CustomToastService.showError(
+        message: Get.find<LanguageService>()
+            .tr('common_ib_status_error_with_msg')
+            .replaceAll('{error}', '$e'),
+      );
     }
   }
 
@@ -86,7 +90,6 @@ class _IquoteHomeScreenState extends State<IquoteHomeScreen> {
     final textPrimary = AppColors.textPrimary;
     final textSecondary = AppColors.textSecondary;
     final isDark = AppColors.isDarkMode;
-
 
     return Scaffold(
       backgroundColor: bgDark,
@@ -172,7 +175,9 @@ class _IquoteHomeScreenState extends State<IquoteHomeScreen> {
                   decoration: BoxDecoration(
                     color: isDark ? cardBg : Colors.white,
                     borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(color: AppColors.border.withOpacity(0.08)),
+                    border: Border.all(
+                      color: AppColors.border.withOpacity(0.08),
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
@@ -210,97 +215,116 @@ class _IquoteHomeScreenState extends State<IquoteHomeScreen> {
                         ),
                         // Obx: enabled-modules arrive after this landing screen
                         // builds, so the IB / Tickets shortcuts must rebuild.
-                        child: Obx(() => GridView.count(
-                          padding: EdgeInsets.zero,
-                          crossAxisCount: 4,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: 8.h,
-                          crossAxisSpacing: 8.w,
-                          childAspectRatio: ResponsiveGrid.aspectRatio(0.88),
-                          children: [
-                            // 1. Demo
-                            _buildShortcutItem(
-                              icon: Icons.play_circle_outline,
-                              label: Get.find<LanguageService>().tr('common_demo'),
-                              color: Colors.orangeAccent,
-                              textColor: textPrimary,
-                              onTap:
-                                  () => Get.toNamed(
-                                    AppPages.CHOOSE_ACCOUNT,
-                                    arguments: {'isDemo': true},
-                                  ),
-                            ),
-                            // 2. Real
-                            _buildShortcutItem(
-                              icon: Icons.account_balance_wallet_outlined,
-                              label: Get.find<LanguageService>().tr('common_real'),
-                              color: Colors.greenAccent,
-                              textColor: textPrimary,
-                              onTap: () => Get.toNamed(AppPages.CHOOSE_ACCOUNT),
-                            ),
-                            // 3. IB
-                            if (EnabledModulesService.flags.ib)
+                        child: Obx(
+                          () => GridView.count(
+                            padding: EdgeInsets.zero,
+                            crossAxisCount: 4,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            mainAxisSpacing: 8.h,
+                            crossAxisSpacing: 8.w,
+                            childAspectRatio: ResponsiveGrid.aspectRatio(0.88),
+                            children: [
+                              // 1. Demo
                               _buildShortcutItem(
-                                icon: Icons.business_center_outlined,
-                                label: 'IB',
-                                color: Colors.purpleAccent,
+                                icon: Icons.play_circle_outline,
+                                label: Get.find<LanguageService>().tr(
+                                  'common_demo',
+                                ),
+                                color: Colors.orangeAccent,
+                                textColor: textPrimary,
+                                onTap:
+                                    () => Get.toNamed(
+                                      AppPages.CHOOSE_ACCOUNT,
+                                      arguments: {'isDemo': true},
+                                    ),
+                              ),
+                              // 2. Real
+                              _buildShortcutItem(
+                                icon: Icons.account_balance_wallet_outlined,
+                                label: Get.find<LanguageService>().tr(
+                                  'common_real',
+                                ),
+                                color: Colors.greenAccent,
+                                textColor: textPrimary,
+                                onTap:
+                                    () => Get.toNamed(AppPages.CHOOSE_ACCOUNT),
+                              ),
+                              // 3. IB
+                              if (EnabledModulesService.flags.ib)
+                                _buildShortcutItem(
+                                  icon: Icons.business_center_outlined,
+                                  label: 'IB',
+                                  color: Colors.purpleAccent,
+                                  textColor: textPrimary,
+                                  isHot: true,
+                                  onTap: IquoteHomeScreen.handleSwitchToIB,
+                                ),
+                              // 4. PAMM
+                              _buildShortcutItem(
+                                icon: Icons.pie_chart_outline,
+                                label: 'PAMM',
+                                color: Colors.pinkAccent,
                                 textColor: textPrimary,
                                 isHot: true,
-                                onTap: IquoteHomeScreen.handleSwitchToIB,
+                                onTap: () => Get.toNamed(AppPages.PMAM_MAIN),
                               ),
-                            // 4. PAMM
-                            _buildShortcutItem(
-                              icon: Icons.pie_chart_outline,
-                              label: 'PAMM',
-                              color: Colors.pinkAccent,
-                              textColor: textPrimary,
-                              isHot: true,
-                              onTap: () => Get.toNamed(AppPages.PMAM_MAIN),
-                            ),
-                            // 5. Scratchcard
-                            _buildShortcutItem(
-                              icon: Icons.confirmation_number_outlined,
-                              label: Get.find<LanguageService>().tr('iquote_scratchcard'),
-                              color: Colors.amber,
-                              textColor: textPrimary,
-                              onTap:
-                                  () => Get.to(() => const PromotionalScreen()),
-                            ),
-                            // 6. Support Ticket
-                            if (EnabledModulesService.flags.helpdesk)
+                              // 5. Scratchcard
                               _buildShortcutItem(
-                                icon: Icons.support_agent_outlined,
-                                label: Get.find<LanguageService>().tr('iquote_support_ticket'),
-                                color: Colors.tealAccent,
+                                icon: Icons.confirmation_number_outlined,
+                                label: Get.find<LanguageService>().tr(
+                                  'iquote_scratchcard',
+                                ),
+                                color: Colors.amber,
                                 textColor: textPrimary,
-                                onTap: () => Get.toNamed(AppPages.TICKET_LIST),
+                                onTap:
+                                    () =>
+                                        Get.to(() => const PromotionalScreen()),
                               ),
-                            // 7. Deposit
-                            _buildShortcutItem(
-                              icon: Icons.add_circle_outline,
-                              label: Get.find<LanguageService>().tr('common_deposit'),
-                              color: Colors.blueAccent,
-                              textColor: textPrimary,
-                              onTap:
-                                  () => Get.to(
-                                    () => FinanceFlowSwitch.deposit(
-                                      accountNumber: '',
-                                      legacy:
-                                          () => PaymentMethodsScreen(accountNumber: ''),
-                                    ),
+                              // 6. Support Ticket
+                              if (EnabledModulesService.flags.helpdesk)
+                                _buildShortcutItem(
+                                  icon: Icons.support_agent_outlined,
+                                  label: Get.find<LanguageService>().tr(
+                                    'iquote_support_ticket',
                                   ),
-                            ),
-                            // 8. Withdrawal
-                            _buildShortcutItem(
-                              icon: Icons.remove_circle_outline,
-                              label: Get.find<LanguageService>().tr('general_withdrawal'),
-                              color: Colors.lightBlue,
-                              textColor: textPrimary,
-                              onTap: () => Get.toNamed(AppPages.WITHDRAWAL),
-                            ),
-                          ],
-                        )),
+                                  color: Colors.tealAccent,
+                                  textColor: textPrimary,
+                                  onTap:
+                                      () => Get.toNamed(AppPages.TICKET_LIST),
+                                ),
+                              // 7. Deposit
+                              _buildShortcutItem(
+                                icon: Icons.add_circle_outline,
+                                label: Get.find<LanguageService>().tr(
+                                  'common_deposit',
+                                ),
+                                color: Colors.blueAccent,
+                                textColor: textPrimary,
+                                onTap:
+                                    () => Get.to(
+                                      () => FinanceFlowSwitch.deposit(
+                                        accountNumber: '',
+                                        legacy:
+                                            () => PaymentMethodsScreen(
+                                              accountNumber: '',
+                                            ),
+                                      ),
+                                    ),
+                              ),
+                              // 8. Withdrawal
+                              _buildShortcutItem(
+                                icon: Icons.remove_circle_outline,
+                                label: Get.find<LanguageService>().tr(
+                                  'general_withdrawal',
+                                ),
+                                color: Colors.lightBlue,
+                                textColor: textPrimary,
+                                onTap: () => Get.toNamed(AppPages.WITHDRAWAL),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -314,7 +338,9 @@ class _IquoteHomeScreenState extends State<IquoteHomeScreen> {
                   decoration: BoxDecoration(
                     color: isDark ? cardBg : Colors.white,
                     borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(color: AppColors.border.withOpacity(0.08)),
+                    border: Border.all(
+                      color: AppColors.border.withOpacity(0.08),
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
@@ -441,7 +467,14 @@ class _IquoteHomeScreenState extends State<IquoteHomeScreen> {
                   final removed = await _ic.removeFromFavorites(item.symbol);
                   if (removed) {
                     CustomToastService.showSuccess(
-                      message: '${SymbolDetailsCacheService.displaySymbolOf(item.symbol)} removed from favorites',
+                      message: TranslationUtils.trArgs(
+                        'iquote_chart_removed_from_favorites',
+                        {
+                          'symbol': SymbolDetailsCacheService.displaySymbolOf(
+                            item.symbol,
+                          ),
+                        },
+                      ),
                     );
                   }
                 },
@@ -478,9 +511,7 @@ class _IquoteHomeScreenState extends State<IquoteHomeScreen> {
     bool isHot = false,
   }) {
     final isDark = AppColors.isDarkMode;
-    final iconBg = isDark
-        ? color.withOpacity(0.15)
-        : color.withOpacity(0.10);
+    final iconBg = isDark ? color.withOpacity(0.15) : color.withOpacity(0.10);
 
     return InkWell(
       onTap: onTap,
@@ -502,13 +533,7 @@ class _IquoteHomeScreenState extends State<IquoteHomeScreen> {
                     width: 0.8,
                   ),
                 ),
-                child: Center(
-                  child: Icon(
-                    icon,
-                    color: color,
-                    size: 20.r,
-                  ),
-                ),
+                child: Center(child: Icon(icon, color: color, size: 20.r)),
               ),
               if (isHot)
                 PositionedDirectional(
@@ -676,7 +701,10 @@ class _LiveTickerCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4.h),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 6.w,
+                      vertical: 2.h,
+                    ),
                     decoration: BoxDecoration(
                       color: changeBg,
                       borderRadius: BorderRadius.circular(4.r),
@@ -727,11 +755,12 @@ class _HomeFlagIcon extends StatelessWidget {
             child: SvgPicture.asset(
               flagPath,
               fit: BoxFit.cover,
-              placeholderBuilder: (_) => Icon(
-                Icons.monetization_on_outlined,
-                size: 14.r,
-                color: AppColors.primary,
-              ),
+              placeholderBuilder:
+                  (_) => Icon(
+                    Icons.monetization_on_outlined,
+                    size: 14.r,
+                    color: AppColors.primary,
+                  ),
             ),
           ),
         ),
@@ -764,9 +793,10 @@ class _PromoCarouselState extends State<_PromoCarousel> {
   @override
   void initState() {
     super.initState();
-    _bannerController = Get.isRegistered<BannerController>()
-        ? Get.find<BannerController>()
-        : Get.put(BannerController(), permanent: true);
+    _bannerController =
+        Get.isRegistered<BannerController>()
+            ? Get.find<BannerController>()
+            : Get.put(BannerController(), permanent: true);
 
     _timer = Timer.periodic(const Duration(seconds: 4), (timer) {
       if (_pageController.hasClients) {
@@ -791,7 +821,7 @@ class _PromoCarouselState extends State<_PromoCarousel> {
   }
 
   @override
-Widget build(BuildContext context) {
+  Widget build(BuildContext context) {
     return Obx(() {
       // Render API banners only — when the API returns an empty list the
       // carousel section is hidden entirely (no static fallback slides).
@@ -834,38 +864,45 @@ Widget build(BuildContext context) {
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(16.r),
-                        child: imageUrl.isNotEmpty
-                            ? Image.network(
-                                imageUrl,
-                                fit: BoxFit.fill,
-                                width: double.infinity,
-                                height: double.infinity,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    _buildBannerFallback(banner),
-                                loadingBuilder:
-                                    (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return Container(
-                                    color: widget.isDark
-                                        ? const Color(0xFF2C344E)
-                                        : AppColors.primary
-                                            .withValues(alpha: 0.06),
-                                    alignment: Alignment.center,
-                                    child: SizedBox(
-                                      width: 24.w,
-                                      height: 24.w,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                          AppColors.primary,
+                        child:
+                            imageUrl.isNotEmpty
+                                ? Image.network(
+                                  imageUrl,
+                                  fit: BoxFit.fill,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  errorBuilder:
+                                      (context, error, stackTrace) =>
+                                          _buildBannerFallback(banner),
+                                  loadingBuilder: (
+                                    context,
+                                    child,
+                                    loadingProgress,
+                                  ) {
+                                    if (loadingProgress == null) return child;
+                                    return Container(
+                                      color:
+                                          widget.isDark
+                                              ? const Color(0xFF2C344E)
+                                              : AppColors.primary.withValues(
+                                                alpha: 0.06,
+                                              ),
+                                      alignment: Alignment.center,
+                                      child: SizedBox(
+                                        width: 24.w,
+                                        height: 24.w,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                AppColors.primary,
+                                              ),
                                         ),
                                       ),
-                                    ),
-                                  );
-                                },
-                              )
-                            : _buildBannerFallback(banner),
+                                    );
+                                  },
+                                )
+                                : _buildBannerFallback(banner),
                       ),
                     ),
                   );
@@ -885,9 +922,10 @@ Widget build(BuildContext context) {
                       width: _currentPage == idx ? 14.w : 5.w,
                       height: 4.h,
                       decoration: BoxDecoration(
-                        color: _currentPage == idx
-                            ? AppColors.primary
-                            : AppColors.primary.withValues(alpha: 0.35),
+                        color:
+                            _currentPage == idx
+                                ? AppColors.primary
+                                : AppColors.primary.withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(2.r),
                       ),
                     ),
@@ -902,9 +940,10 @@ Widget build(BuildContext context) {
 
   Widget _buildBannerFallback(dynamic banner) {
     return Container(
-      color: widget.isDark
-          ? const Color(0xFF2C344E)
-          : AppColors.primary.withValues(alpha: 0.06),
+      color:
+          widget.isDark
+              ? const Color(0xFF2C344E)
+              : AppColors.primary.withValues(alpha: 0.06),
       alignment: Alignment.center,
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(

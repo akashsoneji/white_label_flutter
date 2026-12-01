@@ -106,7 +106,9 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                     ),
                     SizedBox(height: 18.h),
                     Text(
-                      TranslationUtils.tr('pmam_manager_detail_screen_invest_now'),
+                      TranslationUtils.tr(
+                        'pmam_manager_detail_screen_invest_now',
+                      ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w700,
@@ -118,7 +120,9 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                     // Plan Selection Dropdown
                     if (_manager.plans.length > 1) ...[
                       Text(
-                        TranslationUtils.tr('pmam_fund_manager_view_select_plan'),
+                        TranslationUtils.tr(
+                          'pmam_fund_manager_view_select_plan',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
@@ -130,7 +134,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                         value: _selectedPlan,
                         hint: TranslationUtils.tr('pmam_select_a_plan'),
                         sheetTitle: TranslationUtils.tr(
-                            'pmam_fund_manager_view_select_plan'),
+                          'pmam_fund_manager_view_select_plan',
+                        ),
                         valueEquals: (a, b) => a.id == b.id,
                         options:
                             _manager.plans
@@ -157,7 +162,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
 
                     Text(
                       TranslationUtils.tr(
-                          'pmam_manager_detail_screen_select_trading_account'),
+                        'pmam_manager_detail_screen_select_trading_account',
+                      ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
@@ -181,7 +187,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                         value: _selectedAccount,
                         hint: TranslationUtils.tr('pmam_choose_an_account'),
                         sheetTitle: TranslationUtils.tr(
-                            'pmam_manager_detail_screen_select_trading_account'),
+                          'pmam_manager_detail_screen_select_trading_account',
+                        ),
                         valueEquals: (a, b) => a['id'] == b['id'],
                         options:
                             _ctrl.eligibleAccounts.map((acc) {
@@ -200,9 +207,9 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                               return AppSelectOption<Map<String, dynamic>>(
                                 value: acc,
                                 title:
-                                    '$accNo — Balance: \$${bal.toStringAsFixed(2)}',
+                                    '$accNo — ${TranslationUtils.tr('general_balance')}: \$${bal.toStringAsFixed(2)}',
                                 subtitle:
-                                    'Available: \$${availBal.toStringAsFixed(2)}',
+                                    '${TranslationUtils.tr('ibm_available')}: \$${availBal.toStringAsFixed(2)}',
                               );
                             }).toList(),
                         onChanged: (val) {
@@ -228,7 +235,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                               children: [
                                 Text(
                                   TranslationUtils.tr(
-                                      'pmam_min_investment_colon'),
+                                    'pmam_min_investment_colon',
+                                  ),
                                   style: AppTextStyles.bodyText.copyWith(
                                     fontSize: 12.sp,
                                     color: AppColors.textGrey,
@@ -252,7 +260,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                                 children: [
                                   Text(
                                     TranslationUtils.tr(
-                                        'pmam_your_balance_colon'),
+                                      'pmam_your_balance_colon',
+                                    ),
                                     style: AppTextStyles.bodyText.copyWith(
                                       fontSize: 12.sp,
                                       color: AppColors.textGrey,
@@ -281,7 +290,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                         padding: EdgeInsets.only(top: 8.h),
                         child: Text(
                           TranslationUtils.tr(
-                              'pmam_fund_manager_view_insufficient_balance_for_this_plan'),
+                            'pmam_fund_manager_view_insufficient_balance_for_this_plan',
+                          ),
                           style: AppTextStyles.bodyText.copyWith(
                             fontSize: 11.sp,
                             color: AppColors.error,
@@ -325,7 +335,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                           ),
                           child: Text(
                             TranslationUtils.tr(
-                                'pmam_manager_detail_screen_confirm_invest'),
+                              'pmam_manager_detail_screen_confirm_invest',
+                            ),
                             style: AppTextStyles.bodyText.copyWith(
                               color: AppColors.onColoredBackground,
                               fontSize: 15.sp,
@@ -346,7 +357,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final name = _manager.managerName ??
+    final name =
+        _manager.managerName ??
         TranslationUtils.tr('pmam_fund_manager_view_fund_manager');
     final initials =
         name
@@ -376,8 +388,9 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
           iconHeight: 30.h,
         ),
         title: Text(
-            TranslationUtils.tr('pmam_manager_detail_screen_manager_detail'),
-            style: AppTextStyles.heading),
+          TranslationUtils.tr('pmam_manager_detail_screen_manager_detail'),
+          style: AppTextStyles.heading,
+        ),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -516,7 +529,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                               children: [
                                 Text(
                                   TranslationUtils.tr(
-                                      'pmam_manager_detail_screen_no_active_plan_yet'),
+                                    'pmam_manager_detail_screen_no_active_plan_yet',
+                                  ),
                                   style: AppTextStyles.bodyText.copyWith(
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.w500,
@@ -595,7 +609,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                       children: [
                         Text(
                           TranslationUtils.tr(
-                              'master_plan_detail_screen_plan_details'),
+                            'master_plan_detail_screen_plan_details',
+                          ),
                           style: AppTextStyles.bodyText.copyWith(
                             fontSize: 15.sp,
                             fontWeight: FontWeight.w700,
@@ -608,7 +623,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                                 _showInvestSheet, // Or a dedicated plan picker
                             child: Text(
                               TranslationUtils.tr(
-                                  'pmam_manager_detail_screen_change_plan'),
+                                'pmam_manager_detail_screen_change_plan',
+                              ),
                               style: AppTextStyles.bodyText.copyWith(
                                 fontSize: 11.sp,
                                 color: AppColors.primary,
@@ -619,16 +635,24 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                       ],
                     ),
                     SizedBox(height: 12.h),
-                    _DetailRow(TranslationUtils.tr('pmam_create_plan_plan_name'),
-                        _selectedPlan!.planName),
-                    _DetailRow(TranslationUtils.tr('pmam_manager_code'),
-                        _manager.managerCode),
                     _DetailRow(
-                        TranslationUtils.tr('general_commission'), commission),
+                      TranslationUtils.tr('pmam_create_plan_plan_name'),
+                      _selectedPlan!.planName,
+                    ),
                     _DetailRow(
-                        TranslationUtils.tr(
-                            'pmam_manager_detail_screen_min_investment'),
-                        minInvest),
+                      TranslationUtils.tr('pmam_manager_code'),
+                      _manager.managerCode,
+                    ),
+                    _DetailRow(
+                      TranslationUtils.tr('general_commission'),
+                      commission,
+                    ),
+                    _DetailRow(
+                      TranslationUtils.tr(
+                        'pmam_manager_detail_screen_min_investment',
+                      ),
+                      minInvest,
+                    ),
 
                     if (_selectedPlan!.strategyDescription != null &&
                         _selectedPlan!.strategyDescription!.isNotEmpty) ...[
@@ -657,7 +681,8 @@ class _PmamManagerDetailScreenState extends State<PmamManagerDetailScreen> {
                       SizedBox(height: 12.h),
                       Text(
                         TranslationUtils.tr(
-                            'copy_trading_create_plan_risk_information'),
+                          'copy_trading_create_plan_risk_information',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
@@ -769,7 +794,10 @@ class _DetailRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: AppColors.textGrey),
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 12.sp,
+              color: AppColors.textGrey,
+            ),
           ),
           Text(
             value,

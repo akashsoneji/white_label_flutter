@@ -184,7 +184,9 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
       if (!mounted) return;
       if (ok) {
         CustomToastService.showInfo(
-          message: '${side.toUpperCase()} $_volume ${_rawSymbol()} placed.',
+          message: Get.find<LanguageService>().tr('order_placed_toast', {
+            'order': '${side.toUpperCase()} $_volume ${_rawSymbol()}',
+          }),
         );
       }
       // Error toast is already shown by TradingController._setError
@@ -1234,8 +1236,7 @@ class _BottomDock extends StatelessWidget {
         priceMap['bid'] is num &&
         (priceMap['bid'] as num) > 0) {
       bid = (priceMap['bid'] as num).toDouble();
-      ask =
-          priceMap['ask'] is num ? (priceMap['ask'] as num).toDouble() : bid;
+      ask = priceMap['ask'] is num ? (priceMap['ask'] as num).toDouble() : bid;
       spreadDiff =
           priceMap['spreadDiff'] is num
               ? (priceMap['spreadDiff'] as num).toDouble()

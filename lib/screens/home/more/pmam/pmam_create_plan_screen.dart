@@ -116,8 +116,10 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
         //     ),
         //   ),
         // ),
-        title: Text(TranslationUtils.tr('copy_trading_create_plan_create_new_plan'),
-            style: AppTextStyles.heading),
+        title: Text(
+          TranslationUtils.tr('copy_trading_create_plan_create_new_plan'),
+          style: AppTextStyles.heading,
+        ),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -146,7 +148,8 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                   children: [
                     Text(
                       TranslationUtils.tr(
-                          'pmam_create_plan_manager_profile_caps'),
+                        'pmam_create_plan_manager_profile_caps',
+                      ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w700,
@@ -156,7 +159,9 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                     ),
                     SizedBox(height: 12.h),
                     _ProfileRow(
-                      label: TranslationUtils.tr('unified_compliance_wizard_name'),
+                      label: TranslationUtils.tr(
+                        'unified_compliance_wizard_name',
+                      ),
                       value: authCtrl.userFullName ?? '',
                     ),
                     _ProfileRow(
@@ -187,7 +192,8 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                           ),
                           child: Text(
                             TranslationUtils.tr(
-                                'pmam_create_plan_screen_approved_manager'),
+                              'pmam_create_plan_screen_approved_manager',
+                            ),
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 11.sp,
                               color: AppColors.green,
@@ -219,17 +225,22 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _FormLabel(TranslationUtils.tr('pmam_create_plan_plan_name'),
-                        optional: true),
+                    _FormLabel(
+                      TranslationUtils.tr('pmam_create_plan_plan_name'),
+                      optional: true,
+                    ),
                     _StyledTextField(
                       controller: _planNameCtrl,
                       hint: TranslationUtils.tr(
-                          'pmam_create_plan_plan_name_hint'),
+                        'pmam_create_plan_plan_name_hint',
+                      ),
                     ),
                     SizedBox(height: 16.h),
 
-                    _FormLabel(TranslationUtils.tr('settings_trading_account'),
-                        required: true),
+                    _FormLabel(
+                      TranslationUtils.tr('settings_trading_account'),
+                      required: true,
+                    ),
                     Obx(() {
                       final accounts = _ctrl.eligibleAccounts;
                       if (accounts.isEmpty) {
@@ -241,7 +252,8 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                           ),
                           child: Text(
                             TranslationUtils.tr(
-                                'pmam_create_plan_screen_no_eligible_accounts_available'),
+                              'pmam_create_plan_screen_no_eligible_accounts_available',
+                            ),
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 14.sp,
                               color: AppColors.textGrey,
@@ -252,9 +264,11 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                       return AppSelectField<Map<String, dynamic>>(
                         value: _selectedAccount,
                         hint: TranslationUtils.tr(
-                            'pmam_create_plan_select_a_trading_account'),
+                          'pmam_create_plan_select_a_trading_account',
+                        ),
                         sheetTitle: TranslationUtils.tr(
-                            'pmam_manager_detail_screen_select_trading_account'),
+                          'pmam_manager_detail_screen_select_trading_account',
+                        ),
                         valueEquals: (a, b) => a['id'] == b['id'],
                         options:
                             accounts.map((acc) {
@@ -267,20 +281,18 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                                   0;
                               final availBal =
                                   double.tryParse(
-                                    acc['available_balance']?.toString() ??
-                                        '0',
+                                    acc['available_balance']?.toString() ?? '0',
                                   ) ??
                                   0;
                               return AppSelectOption<Map<String, dynamic>>(
                                 value: acc,
                                 title:
-                                    '$accNo — Balance: \$${bal.toStringAsFixed(2)}',
+                                    '$accNo — ${TranslationUtils.tr('general_balance')}: \$${bal.toStringAsFixed(2)}',
                                 subtitle:
-                                    'Available: \$${availBal.toStringAsFixed(2)}',
+                                    '${TranslationUtils.tr('ibm_available')}: \$${availBal.toStringAsFixed(2)}',
                               );
                             }).toList(),
-                        onChanged:
-                            (v) => setState(() => _selectedAccount = v),
+                        onChanged: (v) => setState(() => _selectedAccount = v),
                       );
                     }),
                     SizedBox(height: 4.h),
@@ -288,7 +300,8 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                       onTap: () {},
                       child: Text(
                         TranslationUtils.tr(
-                            'pmam_create_plan_screen_don_see_your_account_add_new'),
+                          'pmam_create_plan_screen_don_see_your_account_add_new',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 12.sp,
                           color: AppColors.primary,
@@ -298,12 +311,14 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                     SizedBox(height: 16.h),
 
                     _FormLabel(
-                        TranslationUtils.tr('pmam_edit_plan_commission_percent'),
-                        required: true),
+                      TranslationUtils.tr('pmam_edit_plan_commission_percent'),
+                      required: true,
+                    ),
                     _StyledTextField(
                       controller: _commissionCtrl,
                       hint: TranslationUtils.tr(
-                          'pmam_create_plan_commission_hint'),
+                        'pmam_create_plan_commission_hint',
+                      ),
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         if (v == null || v.isEmpty) {
@@ -312,7 +327,8 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                         final n = double.tryParse(v);
                         if (n == null || n < 0 || n > 100) {
                           return TranslationUtils.tr(
-                              'pmam_create_plan_enter_value_between_0_and_100');
+                            'pmam_create_plan_enter_value_between_0_and_100',
+                          );
                         }
                         return null;
                       },
@@ -320,7 +336,8 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                     SizedBox(height: 4.h),
                     Text(
                       TranslationUtils.tr(
-                          'pmam_create_plan_screen_percentage_of_profits_charged_as_your'),
+                        'pmam_create_plan_screen_percentage_of_profits_charged_as_your',
+                      ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 11.sp,
                         color: AppColors.textGrey,
@@ -329,13 +346,16 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                     SizedBox(height: 16.h),
 
                     _FormLabel(
-                        TranslationUtils.tr(
-                            'pmam_create_plan_minimum_investment_dollar'),
-                        required: true),
+                      TranslationUtils.tr(
+                        'pmam_create_plan_minimum_investment_dollar',
+                      ),
+                      required: true,
+                    ),
                     _StyledTextField(
                       controller: _minInvestmentCtrl,
                       hint: TranslationUtils.tr(
-                          'pmam_create_plan_min_investment_hint'),
+                        'pmam_create_plan_min_investment_hint',
+                      ),
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         if (v == null || v.isEmpty) {
@@ -344,7 +364,8 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                         final n = double.tryParse(v);
                         if (n == null || n <= 0) {
                           return TranslationUtils.tr(
-                              'pmam_create_plan_enter_a_valid_amount');
+                            'pmam_create_plan_enter_a_valid_amount',
+                          );
                         }
                         return null;
                       },
@@ -352,24 +373,29 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                     SizedBox(height: 16.h),
 
                     _FormLabel(
-                        TranslationUtils.tr('pmam_create_plan_about_this_plan'),
-                        optional: true),
+                      TranslationUtils.tr('pmam_create_plan_about_this_plan'),
+                      optional: true,
+                    ),
                     _StyledTextField(
                       controller: _descriptionCtrl,
                       hint: TranslationUtils.tr(
-                          'pmam_create_plan_describe_strategy_hint'),
+                        'pmam_create_plan_describe_strategy_hint',
+                      ),
                       maxLines: 3,
                     ),
                     SizedBox(height: 16.h),
 
                     _FormLabel(
-                        TranslationUtils.tr(
-                            'copy_trading_create_plan_risk_information'),
-                        optional: true),
+                      TranslationUtils.tr(
+                        'copy_trading_create_plan_risk_information',
+                      ),
+                      optional: true,
+                    ),
                     _StyledTextField(
                       controller: _riskInfoCtrl,
                       hint: TranslationUtils.tr(
-                          'pmam_create_plan_describe_risk_hint'),
+                        'pmam_create_plan_describe_risk_hint',
+                      ),
                       maxLines: 3,
                     ),
                   ],
@@ -395,10 +421,14 @@ class _PmamCreatePlanScreenState extends State<PmamCreatePlanScreen> {
                     ),
                     child:
                         _ctrl.isCreatePlanLoading.value
-                            ? CommonLoadingWidget(size: 22, color: AppColors.onColoredBackground)
+                            ? CommonLoadingWidget(
+                              size: 22,
+                              color: AppColors.onColoredBackground,
+                            )
                             : Text(
                               TranslationUtils.tr(
-                                  'pmam_create_plan_screen_submit_plan'),
+                                'pmam_create_plan_screen_submit_plan',
+                              ),
                               style: AppTextStyles.bodyText.copyWith(
                                 color: AppColors.onColoredBackground,
                                 fontSize: 15.sp,
@@ -445,7 +475,10 @@ class _FormLabel extends StatelessWidget {
                 ),
               ),
             if (required)
-              TextSpan(text: ' *', style: AppTextStyles.bodyText.copyWith(color: AppColors.error)),
+              TextSpan(
+                text: ' *',
+                style: AppTextStyles.bodyText.copyWith(color: AppColors.error),
+              ),
           ],
         ),
       ),
@@ -474,10 +507,16 @@ class _StyledTextField extends StatelessWidget {
       keyboardType: keyboardType,
       maxLines: maxLines,
       validator: validator,
-      style: AppTextStyles.bodyText.copyWith(fontSize: 14.sp, color: AppColors.textPrimary),
+      style: AppTextStyles.bodyText.copyWith(
+        fontSize: 14.sp,
+        color: AppColors.textPrimary,
+      ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: AppTextStyles.bodyText.copyWith(fontSize: 14.sp, color: AppColors.textGrey),
+        hintStyle: AppTextStyles.bodyText.copyWith(
+          fontSize: 14.sp,
+          color: AppColors.textGrey,
+        ),
         contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10.r),
@@ -514,7 +553,10 @@ class _ProfileRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, color: AppColors.textGrey),
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 13.sp,
+              color: AppColors.textGrey,
+            ),
           ),
           Text(
             value,

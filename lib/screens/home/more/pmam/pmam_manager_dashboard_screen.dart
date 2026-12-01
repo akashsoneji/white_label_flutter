@@ -34,7 +34,8 @@ class PmamManagerDashboardScreen extends StatefulWidget {
       _PmamManagerDashboardScreenState();
 }
 
-class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen> {
+class _PmamManagerDashboardScreenState
+    extends State<PmamManagerDashboardScreen> {
   late final PmamController _ctrl;
   String _selectedChartTab = 'Equity';
 
@@ -95,7 +96,9 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
       // ),
       body: Obx(() {
         if (_ctrl.isLoading.value) {
-          return Center(child: CommonLoadingWidget(size: 40, color: AppColors.primary));
+          return Center(
+            child: CommonLoadingWidget(size: 40, color: AppColors.primary),
+          );
         }
 
         return RefreshIndicator(
@@ -133,35 +136,42 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: ['Today', '7d', '30d', '90d', '1y', 'all'].map((range) {
-          final isSelected = _ctrl.dashboardRange.value == range;
-          return Padding(
-            padding: EdgeInsetsDirectional.only(end: 8.w),
-            child: ChoiceChip(
-              label: Text(range.toUpperCase()),
-              selected: isSelected,
-              onSelected: (val) {
-                if (val) {
-                  _ctrl.dashboardRange.value = range;
-                  _ctrl.loadManagerDashboard();
-                }
-              },
-              selectedColor: AppColors.primary,
-              backgroundColor: AppColors.card,
-              labelStyle: AppTextStyles.bodyText.copyWith(
-                color: isSelected ? AppColors.onColoredBackground : AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 12.sp,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20.r),
-                side: BorderSide(
-                  color: isSelected ? AppColors.primary : AppColors.border.withOpacity(0.2),
+        children:
+            ['Today', '7d', '30d', '90d', '1y', 'all'].map((range) {
+              final isSelected = _ctrl.dashboardRange.value == range;
+              return Padding(
+                padding: EdgeInsetsDirectional.only(end: 8.w),
+                child: ChoiceChip(
+                  label: Text(range.toUpperCase()),
+                  selected: isSelected,
+                  onSelected: (val) {
+                    if (val) {
+                      _ctrl.dashboardRange.value = range;
+                      _ctrl.loadManagerDashboard();
+                    }
+                  },
+                  selectedColor: AppColors.primary,
+                  backgroundColor: AppColors.card,
+                  labelStyle: AppTextStyles.bodyText.copyWith(
+                    color:
+                        isSelected
+                            ? AppColors.onColoredBackground
+                            : AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.sp,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20.r),
+                    side: BorderSide(
+                      color:
+                          isSelected
+                              ? AppColors.primary
+                              : AppColors.border.withOpacity(0.2),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          );
-        }).toList(),
+              );
+            }).toList(),
       ),
     );
   }
@@ -185,7 +195,8 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
         ),
         _HeroCard(
           title: TranslationUtils.tr(
-              'pmam_manager_dashboard_screen_active_investors'),
+            'pmam_manager_dashboard_screen_active_investors',
+          ),
           value: _fmtNum(hero['investors']?['current']),
           delta: hero['investors']?['delta']?.toString(),
           icon: Icons.people_outline,
@@ -194,7 +205,8 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
         ),
         _HeroCard(
           title: TranslationUtils.tr(
-              'pmam_manager_dashboard_screen_commission_earned'),
+            'pmam_manager_dashboard_screen_commission_earned',
+          ),
           value: _fmt(hero['earnings']?['current']),
           delta: hero['earnings']?['delta_pct']?.toString(),
           icon: Icons.payments_outlined,
@@ -203,8 +215,9 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
           onTap: () => Get.to(() => const PmamManagerCommissionsScreen()),
         ),
         _HeroCard(
-          title:
-              TranslationUtils.tr('pmam_manager_dashboard_screen_roi_window'),
+          title: TranslationUtils.tr(
+            'pmam_manager_dashboard_screen_roi_window',
+          ),
           value: '${_fmtNum(hero['roi']?['current_pct'])}%',
           delta: hero['roi']?['delta_pct']?.toString(),
           icon: Icons.trending_up,
@@ -216,7 +229,7 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
 
   Widget _buildPerformanceChart() {
     final chartData = _ctrl.mainChartData;
-    
+
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -232,7 +245,8 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
             children: [
               Text(
                 TranslationUtils.tr(
-                    'master_dashboard_overview_tab_performance_overview'),
+                  'master_dashboard_overview_tab_performance_overview',
+                ),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w700,
@@ -245,39 +259,46 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: ['Equity', 'AUM', 'Net P&L'].map((tab) {
-                final isSelected = _selectedChartTab == tab;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedChartTab = tab;
-                    });
-                  },
-                  child: Container(
-                    margin: EdgeInsetsDirectional.only(end: 12.w),
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary.withOpacity(0.1) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                    child: Text(
-                      _chartTabLabel(tab),
-                      style: AppTextStyles.bodyText.copyWith(
-                        color: isSelected ? AppColors.primary : AppColors.textGrey,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13.sp,
+              children:
+                  ['Equity', 'AUM', 'Net P&L'].map((tab) {
+                    final isSelected = _selectedChartTab == tab;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedChartTab = tab;
+                        });
+                      },
+                      child: Container(
+                        margin: EdgeInsetsDirectional.only(end: 12.w),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 6.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color:
+                              isSelected
+                                  ? AppColors.primary.withOpacity(0.1)
+                                  : Colors.transparent,
+                          borderRadius: BorderRadius.circular(20.r),
+                        ),
+                        child: Text(
+                          _chartTabLabel(tab),
+                          style: AppTextStyles.bodyText.copyWith(
+                            color:
+                                isSelected
+                                    ? AppColors.primary
+                                    : AppColors.textGrey,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13.sp,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              }).toList(),
+                    );
+                  }).toList(),
             ),
           ),
           SizedBox(height: 20.h),
-          SizedBox(
-            height: 200.h,
-            child: _buildLineChart(chartData),
-          ),
+          SizedBox(height: 200.h, child: _buildLineChart(chartData)),
         ],
       ),
     );
@@ -290,18 +311,22 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
     if (_selectedChartTab == 'Net P&L') dataKey = 'pnl';
 
     final series = chartData[dataKey]?['series'];
-    if (series == null || series['data'] == null || (series['data'] as List).isEmpty) {
+    if (series == null ||
+        series['data'] == null ||
+        (series['data'] as List).isEmpty) {
       return Center(
         child: Text(
-            '${TranslationUtils.tr('pmam_no_data_available_for')} ${_chartTabLabel(_selectedChartTab)}',
-            style: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey)),
+          '${TranslationUtils.tr('pmam_no_data_available_for')} ${_chartTabLabel(_selectedChartTab)}',
+          style: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
+        ),
       );
     }
 
     final rawData = series['data'] as List;
-    final rawLabels = (series['labels'] is List)
-        ? (series['labels'] as List).map((e) => e.toString()).toList()
-        : <String>[];
+    final rawLabels =
+        (series['labels'] is List)
+            ? (series['labels'] as List).map((e) => e.toString()).toList()
+            : <String>[];
 
     final spots = <FlSpot>[];
     double minY = double.infinity;
@@ -377,16 +402,23 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
           show: true,
           drawVerticalLine: false,
           horizontalInterval: range / 3,
-          getDrawingHorizontalLine: (_) => FlLine(
-            color: AppColors.border.withOpacity(0.25),
-            strokeWidth: 1,
-            dashArray: [4, 4],
-          ),
+          getDrawingHorizontalLine:
+              (_) => FlLine(
+                color: AppColors.border.withOpacity(0.25),
+                strokeWidth: 1,
+                dashArray: [4, 4],
+              ),
         ),
         titlesData: FlTitlesData(
-          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -420,8 +452,10 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
           touchTooltipData: LineTouchTooltipData(
             getTooltipColor: (_) => AppColors.textPrimary.withOpacity(0.92),
             tooltipBorderRadius: BorderRadius.circular(8),
-            tooltipPadding:
-                EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+            tooltipPadding: EdgeInsets.symmetric(
+              horizontal: 10.w,
+              vertical: 6.h,
+            ),
             getTooltipItems: (touched) {
               return touched.map((s) {
                 final label = fmtLabel(s.x);
@@ -453,12 +487,13 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                 FlLine(color: lineColor.withOpacity(0.4), strokeWidth: 1),
                 FlDotData(
                   show: true,
-                  getDotPainter: (spot, p, bar, idx) => FlDotCirclePainter(
-                    radius: 4,
-                    color: lineColor,
-                    strokeWidth: 2,
-                    strokeColor: AppColors.card,
-                  ),
+                  getDotPainter:
+                      (spot, p, bar, idx) => FlDotCirclePainter(
+                        radius: 4,
+                        color: lineColor,
+                        strokeWidth: 2,
+                        strokeColor: AppColors.card,
+                      ),
                 ),
               );
             }).toList();
@@ -511,8 +546,9 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-                  TranslationUtils.tr(
-                      'pmam_manager_dashboard_screen_investor_health'),
+            TranslationUtils.tr(
+              'pmam_manager_dashboard_screen_investor_health',
+            ),
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 16.sp,
               fontWeight: FontWeight.w700,
@@ -529,33 +565,36 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                   PieChartData(
                     sectionsSpace: 2,
                     centerSpaceRadius: 30.r,
-                    sections: total == 0 ? [
-                      PieChartSectionData(
-                        color: AppColors.textGrey.withOpacity(0.2),
-                        value: 1,
-                        title: '',
-                        radius: 12.r,
-                      )
-                    ] : [
-                      PieChartSectionData(
-                        color: AppColors.green,
-                        value: active.toDouble(),
-                        title: '',
-                        radius: 12.r,
-                      ),
-                      PieChartSectionData(
-                        color: AppColors.warning,
-                        value: pending.toDouble(),
-                        title: '',
-                        radius: 12.r,
-                      ),
-                      PieChartSectionData(
-                        color: AppColors.textGrey,
-                        value: inactive.toDouble(),
-                        title: '',
-                        radius: 12.r,
-                      ),
-                    ],
+                    sections:
+                        total == 0
+                            ? [
+                              PieChartSectionData(
+                                color: AppColors.textGrey.withOpacity(0.2),
+                                value: 1,
+                                title: '',
+                                radius: 12.r,
+                              ),
+                            ]
+                            : [
+                              PieChartSectionData(
+                                color: AppColors.green,
+                                value: active.toDouble(),
+                                title: '',
+                                radius: 12.r,
+                              ),
+                              PieChartSectionData(
+                                color: AppColors.warning,
+                                value: pending.toDouble(),
+                                title: '',
+                                radius: 12.r,
+                              ),
+                              PieChartSectionData(
+                                color: AppColors.textGrey,
+                                value: inactive.toDouble(),
+                                title: '',
+                                radius: 12.r,
+                              ),
+                            ],
                   ),
                 ),
               ),
@@ -564,19 +603,22 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                 child: Column(
                   children: [
                     _HealthRow(
-                        color: AppColors.green,
-                        label: TranslationUtils.tr('chart_active'),
-                        value: active.toString()),
+                      color: AppColors.green,
+                      label: TranslationUtils.tr('chart_active'),
+                      value: active.toString(),
+                    ),
                     SizedBox(height: 8.h),
                     _HealthRow(
-                        color: AppColors.warning,
-                        label: TranslationUtils.tr('kyc_verification_pending'),
-                        value: pending.toString()),
+                      color: AppColors.warning,
+                      label: TranslationUtils.tr('kyc_verification_pending'),
+                      value: pending.toString(),
+                    ),
                     SizedBox(height: 8.h),
                     _HealthRow(
-                        color: AppColors.textGrey,
-                        label: TranslationUtils.tr('wallet_inactive'),
-                        value: inactive.toString()),
+                      color: AppColors.textGrey,
+                      label: TranslationUtils.tr('wallet_inactive'),
+                      value: inactive.toString(),
+                    ),
                   ],
                 ),
               ),
@@ -586,10 +628,22 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _StatItem(label: 'New (Period)', value: _fmtNum(health['new_this_period'])),
-              _StatItem(label: 'Churned', value: _fmtNum(health['churned'])),
-              _StatItem(label: 'Avg Age', value: '${_fmtNum(health['avg_age_days'])}d'),
-              _StatItem(label: 'Retention', value: '${_fmtNum(health['retention_rate'])}%'),
+              _StatItem(
+                label: TranslationUtils.tr('pmam_health_new_period'),
+                value: _fmtNum(health['new_this_period']),
+              ),
+              _StatItem(
+                label: TranslationUtils.tr('pmam_health_churned'),
+                value: _fmtNum(health['churned']),
+              ),
+              _StatItem(
+                label: TranslationUtils.tr('pmam_health_avg_age'),
+                value: '${_fmtNum(health['avg_age_days'])}d',
+              ),
+              _StatItem(
+                label: TranslationUtils.tr('pmam_health_retention'),
+                value: '${_fmtNum(health['retention_rate'])}%',
+              ),
             ],
           ),
         ],
@@ -614,7 +668,8 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
             children: [
               Text(
                 TranslationUtils.tr(
-                    'master_dashboard_overview_tab_plan_performance'),
+                  'master_dashboard_overview_tab_plan_performance',
+                ),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w700,
@@ -622,10 +677,11 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                 ),
               ),
               GestureDetector(
-                onTap: () => Get.toNamed(
-                  AppPages.PMAM_MANAGER_PORTAL,
-                  arguments: {'initialTab': 1},
-                ),
+                onTap:
+                    () => Get.toNamed(
+                      AppPages.PMAM_MANAGER_PORTAL,
+                      arguments: {'initialTab': 1},
+                    ),
                 child: Text(
                   TranslationUtils.tr('pmam_fund_manager_view_view_all'),
                   style: AppTextStyles.bodyText.copyWith(
@@ -639,15 +695,17 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
           ),
           SizedBox(height: 12.h),
           if (plans.isEmpty)
-            Text(TranslationUtils.tr('choose_account_no_plans'),
-                style:
-                    AppTextStyles.bodyText.copyWith(color: AppColors.textGrey))
+            Text(
+              TranslationUtils.tr('choose_account_no_plans'),
+              style: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
+            )
           else
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: plans.length > 3 ? 3 : plans.length,
-              separatorBuilder: (_, __) => Divider(color: AppColors.border.withOpacity(0.1)),
+              separatorBuilder:
+                  (_, __) => Divider(color: AppColors.border.withOpacity(0.1)),
               itemBuilder: (context, i) {
                 final p = plans[i];
                 return Padding(
@@ -672,7 +730,10 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                             SizedBox(height: 2.h),
                             Text(
                               '${p['active_investors'] ?? 0} Investors',
-                              style: AppTextStyles.bodyText.copyWith(fontSize: 11.sp, color: AppColors.textGrey),
+                              style: AppTextStyles.bodyText.copyWith(
+                                fontSize: 11.sp,
+                                color: AppColors.textGrey,
+                              ),
                             ),
                           ],
                         ),
@@ -691,7 +752,10 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                           SizedBox(height: 2.h),
                           Text(
                             'AUM',
-                            style: AppTextStyles.bodyText.copyWith(fontSize: 11.sp, color: AppColors.textGrey),
+                            style: AppTextStyles.bodyText.copyWith(
+                              fontSize: 11.sp,
+                              color: AppColors.textGrey,
+                            ),
                           ),
                         ],
                       ),
@@ -756,8 +820,12 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                     children: [
                       Text(
                         TranslationUtils.tr(
-                            'pmam_manager_dashboard_screen_earned_30d'),
-                        style: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: AppColors.textGrey),
+                          'pmam_manager_dashboard_screen_earned_30d',
+                        ),
+                        style: AppTextStyles.bodyText.copyWith(
+                          fontSize: 12.sp,
+                          color: AppColors.textGrey,
+                        ),
                       ),
                       SizedBox(height: 4.h),
                       Text(
@@ -785,7 +853,10 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                     children: [
                       Text(
                         TranslationUtils.tr('kyc_verification_pending'),
-                        style: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: AppColors.textGrey),
+                        style: AppTextStyles.bodyText.copyWith(
+                          fontSize: 12.sp,
+                          color: AppColors.textGrey,
+                        ),
                       ),
                       SizedBox(height: 4.h),
                       Text(
@@ -824,7 +895,8 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
             children: [
               Text(
                 TranslationUtils.tr(
-                    'master_dashboard_overview_tab_recent_trades'),
+                  'master_dashboard_overview_tab_recent_trades',
+                ),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w700,
@@ -836,19 +908,22 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
           SizedBox(height: 12.h),
           if (trades.isEmpty)
             Text(
-                TranslationUtils.tr(
-                    'pmam_manager_dashboard_screen_no_recent_trades'),
-                style:
-                    AppTextStyles.bodyText.copyWith(color: AppColors.textGrey))
+              TranslationUtils.tr(
+                'pmam_manager_dashboard_screen_no_recent_trades',
+              ),
+              style: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
+            )
           else
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: trades.length > 5 ? 5 : trades.length,
-              separatorBuilder: (_, __) => Divider(color: AppColors.border.withOpacity(0.1)),
+              separatorBuilder:
+                  (_, __) => Divider(color: AppColors.border.withOpacity(0.1)),
               itemBuilder: (context, i) {
                 final t = trades[i];
-                final pnl = double.tryParse(t['profit']?.toString() ?? '0') ?? 0.0;
+                final pnl =
+                    double.tryParse(t['profit']?.toString() ?? '0') ?? 0.0;
                 final isProfit = pnl >= 0;
                 return Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.h),
@@ -857,7 +932,10 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                       Container(
                         padding: EdgeInsets.all(8.r),
                         decoration: BoxDecoration(
-                          color: isProfit ? AppColors.green.withOpacity(0.1) : AppColors.error.withOpacity(0.1),
+                          color:
+                              isProfit
+                                  ? AppColors.green.withOpacity(0.1)
+                                  : AppColors.error.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Icon(
@@ -881,8 +959,12 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                             ),
                             SizedBox(height: 2.h),
                             Text(
-                              t['close_time']?.toString().split(' ').first ?? '-',
-                              style: AppTextStyles.bodyText.copyWith(fontSize: 11.sp, color: AppColors.textGrey),
+                              t['close_time']?.toString().split(' ').first ??
+                                  '-',
+                              style: AppTextStyles.bodyText.copyWith(
+                                fontSize: 11.sp,
+                                color: AppColors.textGrey,
+                              ),
                             ),
                           ],
                         ),
@@ -895,13 +977,17 @@ class _PmamManagerDashboardScreenState extends State<PmamManagerDashboardScreen>
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.bold,
-                              color: isProfit ? AppColors.green : AppColors.error,
+                              color:
+                                  isProfit ? AppColors.green : AppColors.error,
                             ),
                           ),
                           SizedBox(height: 2.h),
                           Text(
-                            'Vol: ${t['volume'] ?? 0}',
-                            style: AppTextStyles.bodyText.copyWith(fontSize: 11.sp, color: AppColors.textGrey),
+                            '${TranslationUtils.tr('pmam_vol_short')}: ${t['volume'] ?? 0}',
+                            style: AppTextStyles.bodyText.copyWith(
+                              fontSize: 11.sp,
+                              color: AppColors.textGrey,
+                            ),
                           ),
                         ],
                       ),
@@ -920,7 +1006,11 @@ class _HealthRow extends StatelessWidget {
   final Color color;
   final String label;
   final String value;
-  const _HealthRow({required this.color, required this.label, required this.value});
+  const _HealthRow({
+    required this.color,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -935,10 +1025,23 @@ class _HealthRow extends StatelessWidget {
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             SizedBox(width: 8.w),
-            Text(label, style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, color: AppColors.textGrey)),
+            Text(
+              label,
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 13.sp,
+                color: AppColors.textGrey,
+              ),
+            ),
           ],
         ),
-        Text(value, style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        Text(
+          value,
+          style: AppTextStyles.bodyText.copyWith(
+            fontSize: 13.sp,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
       ],
     );
   }
@@ -956,12 +1059,19 @@ class _StatItem extends StatelessWidget {
       children: [
         Text(
           value,
-          style: AppTextStyles.bodyText.copyWith(fontSize: 14.sp, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          style: AppTextStyles.bodyText.copyWith(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
         ),
         SizedBox(height: 4.h),
         Text(
           label,
-          style: AppTextStyles.bodyText.copyWith(fontSize: 11.sp, color: AppColors.textGrey),
+          style: AppTextStyles.bodyText.copyWith(
+            fontSize: 11.sp,
+            color: AppColors.textGrey,
+          ),
         ),
       ],
     );
@@ -992,7 +1102,8 @@ class _HeroCard extends StatelessWidget {
     double d = double.tryParse(delta ?? '0') ?? 0.0;
     bool isPositive = d >= 0;
     Color dColor = isPositive ? AppColors.green : AppColors.error;
-    String dText = isPositive ? '+${d.toStringAsFixed(1)}' : d.toStringAsFixed(1);
+    String dText =
+        isPositive ? '+${d.toStringAsFixed(1)}' : d.toStringAsFixed(1);
     if (!deltaIsAbsolute) dText += '%';
 
     final card = Container(
@@ -1010,7 +1121,11 @@ class _HeroCard extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: AppColors.textGrey, fontWeight: FontWeight.w500),
+                style: AppTextStyles.bodyText.copyWith(
+                  fontSize: 12.sp,
+                  color: AppColors.textGrey,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               Icon(
                 onTap != null ? Icons.chevron_right_rounded : icon,
@@ -1022,7 +1137,11 @@ class _HeroCard extends StatelessWidget {
           SizedBox(height: 8.h),
           Text(
             value,
-            style: AppTextStyles.bodyText.copyWith(fontSize: 16.sp, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1037,14 +1156,23 @@ class _HeroCard extends StatelessWidget {
                 ),
                 child: Text(
                   dText,
-                  style: AppTextStyles.bodyText.copyWith(fontSize: 10.sp, fontWeight: FontWeight.bold, color: dColor),
+                  style: AppTextStyles.bodyText.copyWith(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.bold,
+                    color: dColor,
+                  ),
                 ),
               ),
-              if (sparklineData != null && sparklineData is List && (sparklineData as List).isNotEmpty)
+              if (sparklineData != null &&
+                  sparklineData is List &&
+                  (sparklineData as List).isNotEmpty)
                 Expanded(
                   child: SizedBox(
                     height: 20.h,
-                    child: _MiniSparkline(data: sparklineData as List, color: AppColors.primary),
+                    child: _MiniSparkline(
+                      data: sparklineData as List,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
             ],
@@ -1069,7 +1197,7 @@ class _MiniSparkline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (data.isEmpty) return SizedBox();
-    
+
     double minY = double.infinity;
     double maxY = -double.infinity;
     final spots = <FlSpot>[];
@@ -1079,7 +1207,7 @@ class _MiniSparkline extends StatelessWidget {
       if (y > maxY) maxY = y;
       spots.add(FlSpot(i.toDouble(), y));
     }
-    
+
     if (minY == maxY) {
       minY -= 1;
       maxY += 1;

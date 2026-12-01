@@ -180,7 +180,7 @@ class _OneClickTradingDisclaimerScreenState
                         elevation: 0,
                       ),
                       child: Text(
-                        'CANCEL',
+                        TranslationUtils.tr('general_cancel').toUpperCase(),
                         style: AppTextStyles.label.copyWith(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
@@ -210,7 +210,9 @@ class _OneClickTradingDisclaimerScreenState
                                 ? AppColors.primary
                                 : Colors.grey.shade300,
                         foregroundColor:
-                            _isAccepted ? AppColors.whiteColor : Colors.grey.shade600,
+                            _isAccepted
+                                ? AppColors.whiteColor
+                                : Colors.grey.shade600,
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8.r),
@@ -218,7 +220,7 @@ class _OneClickTradingDisclaimerScreenState
                         elevation: 0,
                       ),
                       child: Text(
-                        'OK',
+                        TranslationUtils.tr('general_ok'),
                         style: AppTextStyles.label.copyWith(
                           fontSize: 16.sp,
                           color:

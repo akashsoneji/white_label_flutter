@@ -148,7 +148,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
             fontSize: 20.sp,
             fontWeight: FontWeight.w400,
             color: AppColors.textPrimary,
-          fontFamily: 'SF UI'),
+            fontFamily: 'SF UI',
+          ),
         ),
         SizedBox(height: 2.h),
         Text(
@@ -210,7 +211,9 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
           Icons.verified_outlined,
         ),
         _buildMetricCard(
-          TranslationUtils.tr('ib_dashboard_new_screen_total_lot').toUpperCase(),
+          TranslationUtils.tr(
+            'ib_dashboard_new_screen_total_lot',
+          ).toUpperCase(),
           (stats.totalLots ?? 0).toStringAsFixed(2),
           Icons.grid_view_rounded,
         ),
@@ -269,7 +272,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                     fontWeight: FontWeight.w400,
                     color: AppColors.textGrey,
                     letterSpacing: 0.3,
-                  fontFamily: 'SF UI'),
+                    fontFamily: 'SF UI',
+                  ),
                 ),
                 SizedBox(height: 3.h),
                 Text(
@@ -280,7 +284,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                     fontSize: 15.5.sp,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textPrimary,
-                  fontFamily: 'SF UI'),
+                    fontFamily: 'SF UI',
+                  ),
                 ),
               ],
             ),
@@ -351,7 +356,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                           fontSize: 17.sp,
                           fontWeight: FontWeight.w400,
                           color: AppColors.textPrimary,
-                        fontFamily: 'SF UI'),
+                          fontFamily: 'SF UI',
+                        ),
                       ),
                       SizedBox(height: 2.h),
                       Text(
@@ -426,7 +432,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                     fontSize: 13.5.sp,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textPrimary,
-                  fontFamily: 'SF UI'),
+                    fontFamily: 'SF UI',
+                  ),
                 ),
               ],
             ),
@@ -438,7 +445,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                     fontSize: 14.5.sp,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textPrimary,
-                  fontFamily: 'SF UI'),
+                    fontFamily: 'SF UI',
+                  ),
                 ),
                 Text(
                   ' / $target',
@@ -446,7 +454,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                     fontSize: 13.5.sp,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textGrey,
-                  fontFamily: 'SF UI'),
+                    fontFamily: 'SF UI',
+                  ),
                 ),
               ],
             ),
@@ -496,7 +505,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w400,
                 color: AppColors.textPrimary,
-              fontFamily: 'SF UI'),
+                fontFamily: 'SF UI',
+              ),
             ),
           ),
           Container(
@@ -507,13 +517,14 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    'CATEGORY',
+                    TranslationUtils.tr('general_category').toUpperCase(),
                     style: TextStyle(
                       fontSize: 11.5.sp,
                       fontWeight: FontWeight.w400,
                       color: AppColors.textGrey,
                       letterSpacing: 0.5,
-                    fontFamily: 'SF UI'),
+                      fontFamily: 'SF UI',
+                    ),
                   ),
                 ),
                 Expanded(
@@ -525,7 +536,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                       fontWeight: FontWeight.w400,
                       color: AppColors.textGrey,
                       letterSpacing: 0.5,
-                    fontFamily: 'SF UI'),
+                      fontFamily: 'SF UI',
+                    ),
                   ),
                 ),
               ],
@@ -564,7 +576,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                                 fontSize: 13.5.sp,
                                 fontWeight: FontWeight.w400,
                                 color: AppColors.textPrimary,
-                              fontFamily: 'SF UI'),
+                                fontFamily: 'SF UI',
+                              ),
                             ),
                           ),
                         ],
@@ -597,7 +610,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                                         fontSize: 11.5.sp,
                                         fontWeight: FontWeight.w400,
                                         color: AppColors.textGrey,
-                                      fontFamily: 'SF UI'),
+                                        fontFamily: 'SF UI',
+                                      ),
                                     ),
                                     SizedBox(width: 6.w),
                                     Text(
@@ -606,7 +620,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                                         fontSize: 12.5.sp,
                                         fontWeight: FontWeight.w400,
                                         color: Colors.green,
-                                      fontFamily: 'SF UI'),
+                                        fontFamily: 'SF UI',
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -680,7 +695,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
               fontSize: 17.sp,
               fontWeight: FontWeight.w400,
               color: AppColors.textPrimary,
-            fontFamily: 'SF UI'),
+              fontFamily: 'SF UI',
+            ),
           ),
         ),
         SizedBox(height: 16.h),
@@ -712,17 +728,17 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
     return Column(
       children: [
         _buildInfoCard(
-          title: TranslationUtils.tr('commission_groups_screen_standard_groups'),
-          description:
-              TranslationUtils.tr(
-                'my_structure_screen_these_commission_rates_are_used_for',
-              ),
+          title: TranslationUtils.tr(
+            'commission_groups_screen_standard_groups',
+          ),
+          description: TranslationUtils.tr(
+            'my_structure_screen_these_commission_rates_are_used_for',
+          ),
         ),
         SizedBox(height: 12.h),
         _buildInfoCard(
           title: TranslationUtils.tr('commission_groups_screen_private_groups'),
-          description:
-              TranslationUtils.tr('ib_private_groups_description'),
+          description: TranslationUtils.tr('ib_private_groups_description'),
         ),
       ],
     );
@@ -766,7 +782,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                     fontSize: 15.5.sp,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textPrimary,
-                  fontFamily: 'SF UI'),
+                    fontFamily: 'SF UI',
+                  ),
                 ),
                 SizedBox(height: 4.h),
                 Text(
@@ -819,7 +836,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                 fontWeight: FontWeight.w400,
                 color: AppColors.whiteColor,
                 letterSpacing: 1.0,
-              fontFamily: 'SF UI'),
+                fontFamily: 'SF UI',
+              ),
             ),
           ),
           Expanded(
@@ -843,7 +861,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                                 fontSize: 13.5.sp,
                                 fontWeight: FontWeight.w400,
                                 color: AppColors.textPrimary,
-                              fontFamily: 'SF UI'),
+                                fontFamily: 'SF UI',
+                              ),
                             ),
                             SizedBox(height: 6.h),
                             Container(
@@ -867,7 +886,8 @@ class _MyStructureScreenState extends State<MyStructureScreen> {
                                   fontSize: 14.5.sp,
                                   fontWeight: FontWeight.w400,
                                   color: AppColors.textPrimary,
-                                fontFamily: 'SF UI'),
+                                  fontFamily: 'SF UI',
+                                ),
                               ),
                             ),
                           ],

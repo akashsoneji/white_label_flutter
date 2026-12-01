@@ -531,7 +531,12 @@ class DashboardScreen extends StatelessWidget {
                     )
                   else
                     SliverPadding(
-                      padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 12.w, 24.h),
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        12.w,
+                        12.h,
+                        12.w,
+                        24.h,
+                      ),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {
                           final account = accounts[index];
@@ -665,7 +670,7 @@ class DashboardScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(3.r),
                         ),
                         child: Text(
-                          'ACTIVE',
+                          TranslationUtils.tr('chart_active').toUpperCase(),
                           style: AppTextStyles.bodyText.copyWith(
                             color: AppColors.primary,
                             fontSize: 8.sp,
@@ -696,7 +701,9 @@ class DashboardScreen extends StatelessWidget {
                             ),
                             SizedBox(width: 3.w),
                             Text(
-                              'SCRATCHCARD',
+                              TranslationUtils.tr(
+                                'iquote_scratchcard',
+                              ).toUpperCase(),
                               style: AppTextStyles.bodyText.copyWith(
                                 color: Colors.purple,
                                 fontSize: 8.sp,
@@ -708,7 +715,6 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ],
                   ],
-                  
                 ),
                 Row(
                   children: [
@@ -759,7 +765,7 @@ class DashboardScreen extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'Eq: ${account.isCentAccount ? '¢' : '\$'}${equity.toStringAsFixed(2)}',
+                      '${TranslationUtils.tr('iquote_position_eq_short')}: ${account.isCentAccount ? '¢' : '\$'}${equity.toStringAsFixed(2)}',
                       style: AppTextStyles.bodyText.copyWith(
                         color: textSecondary,
                         fontSize: 10.5.sp,
@@ -802,22 +808,24 @@ class DashboardScreen extends StatelessWidget {
                 // Trade Icon Button
                 InkWell(
                   onTap: () {
-                    accountController.setActiveMT5Account(
-                      account.metaAccountNumber,
-                    ).then((_) {
-                      if (Get.context != null &&
-                          Navigator.of(Get.context!).canPop()) {
-                        Navigator.of(Get.context!).pop();
-                      }
-                      final marketTabIndex = FlavorConfig.usesIquoteUi() ? 1 : 2;
-                      if (onNavigateToTab != null) {
-                        onNavigateToTab!(marketTabIndex);
-                      } else {
-                        TradingMainScreen.changeTab(marketTabIndex);
-                      }
-                    }).catchError((e) {
-                      if (kDebugMode) print('Account switch failed: $e');
-                    });
+                    accountController
+                        .setActiveMT5Account(account.metaAccountNumber)
+                        .then((_) {
+                          if (Get.context != null &&
+                              Navigator.of(Get.context!).canPop()) {
+                            Navigator.of(Get.context!).pop();
+                          }
+                          final marketTabIndex =
+                              FlavorConfig.usesIquoteUi() ? 1 : 2;
+                          if (onNavigateToTab != null) {
+                            onNavigateToTab!(marketTabIndex);
+                          } else {
+                            TradingMainScreen.changeTab(marketTabIndex);
+                          }
+                        })
+                        .catchError((e) {
+                          if (kDebugMode) print('Account switch failed: $e');
+                        });
                   },
                   borderRadius: BorderRadius.circular(6.r),
                   child: Container(
@@ -942,14 +950,17 @@ class DashboardScreen extends StatelessWidget {
                                   Navigator.of(Get.context!).canPop()) {
                                 Navigator.of(Get.context!).pop();
                               }
-                              final marketTabIndex = FlavorConfig.usesIquoteUi() ? 1 : 2;
+                              final marketTabIndex =
+                                  FlavorConfig.usesIquoteUi() ? 1 : 2;
                               if (onNavigateToTab != null) {
                                 onNavigateToTab!(marketTabIndex);
                               } else {
                                 TradingMainScreen.changeTab(marketTabIndex);
                               }
-                            }).catchError((e) {
-                              if (kDebugMode) print('Account switch failed: $e');
+                            })
+                            .catchError((e) {
+                              if (kDebugMode)
+                                print('Account switch failed: $e');
                             });
                       },
                       borderRadius: BorderRadius.circular(6.r),
@@ -1332,22 +1343,24 @@ class DashboardScreen extends StatelessWidget {
                     color: CelTheme.buyBlue,
                     onTap: () {
                       final accountController = Get.find<AccountController>();
-                      accountController.setActiveMT5Account(
-                        account.metaAccountNumber,
-                      ).then((_) {
-                        if (Get.context != null &&
-                            Navigator.of(Get.context!).canPop()) {
-                          Navigator.of(Get.context!).pop();
-                        }
-                        final marketTabIndex = FlavorConfig.usesIquoteUi() ? 1 : 2;
-                        if (onNavigateToTab != null) {
-                          onNavigateToTab!(marketTabIndex);
-                        } else {
-                          TradingMainScreen.changeTab(marketTabIndex);
-                        }
-                      }).catchError((e) {
-                        if (kDebugMode) print('Account switch failed: $e');
-                      });
+                      accountController
+                          .setActiveMT5Account(account.metaAccountNumber)
+                          .then((_) {
+                            if (Get.context != null &&
+                                Navigator.of(Get.context!).canPop()) {
+                              Navigator.of(Get.context!).pop();
+                            }
+                            final marketTabIndex =
+                                FlavorConfig.usesIquoteUi() ? 1 : 2;
+                            if (onNavigateToTab != null) {
+                              onNavigateToTab!(marketTabIndex);
+                            } else {
+                              TradingMainScreen.changeTab(marketTabIndex);
+                            }
+                          })
+                          .catchError((e) {
+                            if (kDebugMode) print('Account switch failed: $e');
+                          });
                     },
                   ),
                   SizedBox(width: 8.w),
@@ -1409,13 +1422,15 @@ class DashboardScreen extends StatelessWidget {
                                 Navigator.of(Get.context!).canPop()) {
                               Navigator.of(Get.context!).pop();
                             }
-                            final marketTabIndex = FlavorConfig.usesIquoteUi() ? 1 : 2;
+                            final marketTabIndex =
+                                FlavorConfig.usesIquoteUi() ? 1 : 2;
                             if (onNavigateToTab != null) {
                               onNavigateToTab!(marketTabIndex);
                             } else {
                               TradingMainScreen.changeTab(marketTabIndex);
                             }
-                          }).catchError((e) {
+                          })
+                          .catchError((e) {
                             if (kDebugMode) {
                               print('Account switch failed: $e');
                             }
@@ -1652,9 +1667,7 @@ class DashboardScreen extends StatelessWidget {
                                   ),
                                   onPressed: controller.openRealAccount,
                                   child: Text(
-                                    languageService.tr(
-                                      'dashboard_open_real',
-                                    ),
+                                    languageService.tr('dashboard_open_real'),
                                     style: AppTextStyles.black14600h1_71
                                         .copyWith(color: AppColors.primary),
                                   ),
@@ -1676,9 +1689,7 @@ class DashboardScreen extends StatelessWidget {
                                   ),
                                   onPressed: controller.openDemoAccount,
                                   child: Text(
-                                    languageService.tr(
-                                      'dashboard_open_demo',
-                                    ),
+                                    languageService.tr('dashboard_open_demo'),
                                     style: AppTextStyles.black14600h1_71
                                         .copyWith(color: AppColors.whiteColor),
                                   ),
@@ -1861,8 +1872,7 @@ class DashboardScreen extends StatelessWidget {
     // ── iQuote full-screen scaffold ─────────────────────────────────────
     if (FlavorConfig.usesIquoteUi()) {
       final isDark = AppColors.isDarkMode;
-      final bgColor =
-          isDark ? const Color(0xFF0F1421) : Colors.white;
+      final bgColor = isDark ? const Color(0xFF0F1421) : Colors.white;
       return Scaffold(
         backgroundColor: bgColor,
         appBar: appBar,
@@ -1933,10 +1943,7 @@ class DashboardScreen extends StatelessWidget {
   /// collapses to nothing when there are no notices.
   Widget _withNotices(Widget body) {
     return Column(
-      children: [
-        const ActiveNoticesBanner(),
-        Expanded(child: body),
-      ],
+      children: [const ActiveNoticesBanner(), Expanded(child: body)],
     );
   }
 
@@ -1987,7 +1994,7 @@ class DashboardScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: AppColors.primary.withValues(
-                    alpha: AppColors.isDarkMode ? 0.01 : 0.01 ,
+                    alpha: AppColors.isDarkMode ? 0.01 : 0.01,
                   ),
                   width: 2.9,
                 ),
@@ -2074,7 +2081,10 @@ class DashboardScreen extends StatelessWidget {
                     if (account.isScratchCardAccount) ...[
                       SizedBox(width: 8),
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(4),
@@ -2090,7 +2100,9 @@ class DashboardScreen extends StatelessWidget {
                             ),
                             SizedBox(width: 4),
                             Text(
-                              'SCRATCHCARD',
+                              TranslationUtils.tr(
+                                'iquote_scratchcard',
+                              ).toUpperCase(),
                               style: AppTextStyles.bodyText.copyWith(
                                 color: AppColors.primary,
                                 fontSize: 9,
@@ -2126,13 +2138,13 @@ class DashboardScreen extends StatelessWidget {
                           Text(
                             accountInfo != null
                                 ? CurrencyFormat.amount(
-                                    accountInfo.equity,
-                                    account,
-                                  )
+                                  accountInfo.equity,
+                                  account,
+                                )
                                 : CurrencyFormat.amount(
-                                    double.tryParse(account.equity) ?? 0,
-                                    account,
-                                  ),
+                                  double.tryParse(account.equity) ?? 0,
+                                  account,
+                                ),
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -2170,7 +2182,8 @@ class DashboardScreen extends StatelessWidget {
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: ' ${account.platformDisplayName} • ${account.accountType.capitalizeFirst}\t\t',
+                      text:
+                          ' ${account.platformDisplayName} • ${account.accountType.capitalizeFirst}\t\t',
                       style: AppTextStyles.bodyText.copyWith(
                         backgroundColor:
                             AppColors.isDarkMode
@@ -2215,22 +2228,25 @@ class DashboardScreen extends StatelessWidget {
                     InkWell(
                       onTap: () {
                         final accountController = Get.find<AccountController>();
-                        accountController.setActiveMT5Account(
-                          account.metaAccountNumber,
-                        ).then((_) {
-                          if (Get.context != null &&
-                              Navigator.of(Get.context!).canPop()) {
-                            Navigator.of(Get.context!).pop();
-                          }
-                          final marketTabIndex = FlavorConfig.usesIquoteUi() ? 1 : 2;
-                          if (onNavigateToTab != null) {
-                            onNavigateToTab!(marketTabIndex);
-                          } else {
-                            TradingMainScreen.changeTab(marketTabIndex);
-                          }
-                        }).catchError((e) {
-                          if (kDebugMode) print('Account switch failed: $e');
-                        });
+                        accountController
+                            .setActiveMT5Account(account.metaAccountNumber)
+                            .then((_) {
+                              if (Get.context != null &&
+                                  Navigator.of(Get.context!).canPop()) {
+                                Navigator.of(Get.context!).pop();
+                              }
+                              final marketTabIndex =
+                                  FlavorConfig.usesIquoteUi() ? 1 : 2;
+                              if (onNavigateToTab != null) {
+                                onNavigateToTab!(marketTabIndex);
+                              } else {
+                                TradingMainScreen.changeTab(marketTabIndex);
+                              }
+                            })
+                            .catchError((e) {
+                              if (kDebugMode)
+                                print('Account switch failed: $e');
+                            });
                       },
                       borderRadius: BorderRadius.circular(12.r),
                       child: Container(
@@ -2348,22 +2364,24 @@ class DashboardScreen extends StatelessWidget {
                     onTap: () {
                       // Call setActiveMT5Account which handles socket reconnection
                       final accountController = Get.find<AccountController>();
-                      accountController.setActiveMT5Account(
-                        account.metaAccountNumber,
-                      ).then((_) {
-                        if (Get.context != null &&
-                            Navigator.of(Get.context!).canPop()) {
-                          Navigator.of(Get.context!).pop();
-                        }
-                        final marketTabIndex = FlavorConfig.usesIquoteUi() ? 1 : 2;
-                        if (onNavigateToTab != null) {
-                          onNavigateToTab!(marketTabIndex);
-                        } else {
-                          TradingMainScreen.changeTab(marketTabIndex);
-                        }
-                      }).catchError((e) {
-                        if (kDebugMode) print('Account switch failed: $e');
-                      });
+                      accountController
+                          .setActiveMT5Account(account.metaAccountNumber)
+                          .then((_) {
+                            if (Get.context != null &&
+                                Navigator.of(Get.context!).canPop()) {
+                              Navigator.of(Get.context!).pop();
+                            }
+                            final marketTabIndex =
+                                FlavorConfig.usesIquoteUi() ? 1 : 2;
+                            if (onNavigateToTab != null) {
+                              onNavigateToTab!(marketTabIndex);
+                            } else {
+                              TradingMainScreen.changeTab(marketTabIndex);
+                            }
+                          })
+                          .catchError((e) {
+                            if (kDebugMode) print('Account switch failed: $e');
+                          });
                     },
                     borderRadius: BorderRadius.circular(5.r),
                     child: Container(
@@ -2476,24 +2494,26 @@ class DashboardScreen extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: () {
                   final accountController = Get.find<AccountController>();
-                  accountController.setActiveMT5Account(
-                    account.metaAccountNumber,
-                  ).then((_) {
-                    if (Get.context != null &&
-                        Navigator.of(Get.context!).canPop()) {
-                      Navigator.of(Get.context!).pop();
-                    }
-                    final marketTabIndex = FlavorConfig.usesIquoteUi() ? 1 : 2;
-                    if (onNavigateToTab != null) {
-                      onNavigateToTab!(marketTabIndex);
-                    } else {
-                      TradingMainScreen.changeTab(marketTabIndex);
-                    }
-                  }).catchError((e) {
-                    if (kDebugMode) {
-                      print('Account switch failed: $e');
-                    }
-                  });
+                  accountController
+                      .setActiveMT5Account(account.metaAccountNumber)
+                      .then((_) {
+                        if (Get.context != null &&
+                            Navigator.of(Get.context!).canPop()) {
+                          Navigator.of(Get.context!).pop();
+                        }
+                        final marketTabIndex =
+                            FlavorConfig.usesIquoteUi() ? 1 : 2;
+                        if (onNavigateToTab != null) {
+                          onNavigateToTab!(marketTabIndex);
+                        } else {
+                          TradingMainScreen.changeTab(marketTabIndex);
+                        }
+                      })
+                      .catchError((e) {
+                        if (kDebugMode) {
+                          print('Account switch failed: $e');
+                        }
+                      });
                 },
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: AppColors.primary),
@@ -2566,8 +2586,7 @@ class DashboardScreen extends StatelessWidget {
       accountController
           .setActiveMT5Account(account.metaAccountNumber)
           .then((_) {
-            if (Get.context != null &&
-                Navigator.of(Get.context!).canPop()) {
+            if (Get.context != null && Navigator.of(Get.context!).canPop()) {
               Navigator.of(Get.context!).pop();
             }
             final marketTabIndex = FlavorConfig.usesIquoteUi() ? 1 : 2;
@@ -2663,9 +2682,10 @@ class DashboardScreen extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.4)
-                : primary.withValues(alpha: 0.16),
+            color:
+                isDark
+                    ? Colors.black.withValues(alpha: 0.4)
+                    : primary.withValues(alpha: 0.16),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -2724,9 +2744,7 @@ class DashboardScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                                 color:
                                     isLive
-                                        ? (isDark
-                                            ? Colors.black
-                                            : Colors.white)
+                                        ? (isDark ? Colors.black : Colors.white)
                                         : primary,
                               ),
                             ),
@@ -2886,8 +2904,7 @@ class DashboardScreen extends StatelessWidget {
                       onPressed: switchToTrade,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primary,
-                        foregroundColor:
-                            isDark ? Colors.black : Colors.white,
+                        foregroundColor: isDark ? Colors.black : Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(9.r),
@@ -3238,19 +3255,31 @@ class AccountInfoBottomSheet extends StatelessWidget {
                         Text(
                           accountInfo != null
                               ? () {
-                                  final symbol = account.isCentAccount ? '¢' : '\$';
-                                  final code = account.isCentAccount
-                                      ? (account.currency.isNotEmpty ? account.currency : 'USC')
-                                      : (account.currency.isNotEmpty ? account.currency : 'USD');
-                                  return '$symbol${accountInfo.equity.toStringAsFixed(2)} $code';
-                                }()
+                                final symbol =
+                                    account.isCentAccount ? '¢' : '\$';
+                                final code =
+                                    account.isCentAccount
+                                        ? (account.currency.isNotEmpty
+                                            ? account.currency
+                                            : 'USC')
+                                        : (account.currency.isNotEmpty
+                                            ? account.currency
+                                            : 'USD');
+                                return '$symbol${accountInfo.equity.toStringAsFixed(2)} $code';
+                              }()
                               : () {
-                                  final symbol = account.isCentAccount ? '¢' : '\$';
-                                  final code = account.isCentAccount
-                                      ? (account.currency.isNotEmpty ? account.currency : 'USC')
-                                      : (account.currency.isNotEmpty ? account.currency : 'USD');
-                                  return '$symbol${account.equity} $code';
-                                }(),
+                                final symbol =
+                                    account.isCentAccount ? '¢' : '\$';
+                                final code =
+                                    account.isCentAccount
+                                        ? (account.currency.isNotEmpty
+                                            ? account.currency
+                                            : 'USC')
+                                        : (account.currency.isNotEmpty
+                                            ? account.currency
+                                            : 'USD');
+                                return '$symbol${account.equity} $code';
+                              }(),
                           style: AppTextStyles.bodyText.copyWith(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w500,
@@ -3277,73 +3306,89 @@ class AccountInfoBottomSheet extends StatelessWidget {
                   languageService.tr('trading_platform'),
                   account.platformDisplayName,
                 ),
-                _buildDetailRow(
-                  languageService.tr('dashboard_balance'),
-                  () {
-                    final symbol = account.isCentAccount ? '¢' : '\$';
-                    final code = account.isCentAccount
-                        ? (account.currency.isNotEmpty ? account.currency : 'USC')
-                        : (account.currency.isNotEmpty ? account.currency : 'USD');
-                    return accountInfo != null
-                        ? '$symbol${accountInfo.balance.toStringAsFixed(2)} $code'
-                        : '$symbol${account.balance} $code';
-                  }(),
-                ),
+                _buildDetailRow(languageService.tr('dashboard_balance'), () {
+                  final symbol = account.isCentAccount ? '¢' : '\$';
+                  final code =
+                      account.isCentAccount
+                          ? (account.currency.isNotEmpty
+                              ? account.currency
+                              : 'USC')
+                          : (account.currency.isNotEmpty
+                              ? account.currency
+                              : 'USD');
+                  return accountInfo != null
+                      ? '$symbol${accountInfo.balance.toStringAsFixed(2)} $code'
+                      : '$symbol${account.balance} $code';
+                }()),
                 if (credit > 0)
-                  _buildDetailRow(
-                    languageService.tr('Credit'),
-                    () {
-                      final symbol = account.isCentAccount ? '¢' : '\$';
-                      final code = account.isCentAccount
-                          ? (account.currency.isNotEmpty ? account.currency : 'USC')
-                          : (account.currency.isNotEmpty ? account.currency : 'USD');
-                      return '$symbol${credit.toStringAsFixed(2)} $code';
-                    }(),
-                  ),
-                _buildDetailRow(
-                  languageService.tr('dashboard_equity'),
-                  () {
+                  _buildDetailRow(languageService.tr('Credit'), () {
                     final symbol = account.isCentAccount ? '¢' : '\$';
-                    final code = account.isCentAccount
-                        ? (account.currency.isNotEmpty ? account.currency : 'USC')
-                        : (account.currency.isNotEmpty ? account.currency : 'USD');
-                    return accountInfo != null
-                        ? '$symbol${accountInfo.equity.toStringAsFixed(2)} $code'
-                        : '$symbol${account.equity} $code';
-                  }(),
-                ),
-                _buildDetailRow(
-                  languageService.tr('dashboard_total_pl'),
-                  () {
-                    final symbol = account.isCentAccount ? '¢' : '\$';
-                    final code = account.isCentAccount
-                        ? (account.currency.isNotEmpty ? account.currency : 'USC')
-                        : (account.currency.isNotEmpty ? account.currency : 'USD');
-                    final value = accountInfo != null
-                        ? accountInfo.profit.toStringAsFixed(2)
-                        : '0.00';
-                    return '$symbol$value $code';
-                  }(),
-                ),
-                _buildDetailRow(
-                  languageService.tr('trade_metric_margin'),
-                  () {
-                    final symbol = account.isCentAccount ? '¢' : '\$';
-                    final code = account.isCentAccount
-                        ? (account.currency.isNotEmpty ? account.currency : 'USC')
-                        : (account.currency.isNotEmpty ? account.currency : 'USD');
-                    return accountInfo != null
-                        ? '$symbol${accountInfo.margin.toStringAsFixed(2)} $code'
-                        : '$symbol${account.margin} $code';
-                  }(),
-                ),
+                    final code =
+                        account.isCentAccount
+                            ? (account.currency.isNotEmpty
+                                ? account.currency
+                                : 'USC')
+                            : (account.currency.isNotEmpty
+                                ? account.currency
+                                : 'USD');
+                    return '$symbol${credit.toStringAsFixed(2)} $code';
+                  }()),
+                _buildDetailRow(languageService.tr('dashboard_equity'), () {
+                  final symbol = account.isCentAccount ? '¢' : '\$';
+                  final code =
+                      account.isCentAccount
+                          ? (account.currency.isNotEmpty
+                              ? account.currency
+                              : 'USC')
+                          : (account.currency.isNotEmpty
+                              ? account.currency
+                              : 'USD');
+                  return accountInfo != null
+                      ? '$symbol${accountInfo.equity.toStringAsFixed(2)} $code'
+                      : '$symbol${account.equity} $code';
+                }()),
+                _buildDetailRow(languageService.tr('dashboard_total_pl'), () {
+                  final symbol = account.isCentAccount ? '¢' : '\$';
+                  final code =
+                      account.isCentAccount
+                          ? (account.currency.isNotEmpty
+                              ? account.currency
+                              : 'USC')
+                          : (account.currency.isNotEmpty
+                              ? account.currency
+                              : 'USD');
+                  final value =
+                      accountInfo != null
+                          ? accountInfo.profit.toStringAsFixed(2)
+                          : '0.00';
+                  return '$symbol$value $code';
+                }()),
+                _buildDetailRow(languageService.tr('trade_metric_margin'), () {
+                  final symbol = account.isCentAccount ? '¢' : '\$';
+                  final code =
+                      account.isCentAccount
+                          ? (account.currency.isNotEmpty
+                              ? account.currency
+                              : 'USC')
+                          : (account.currency.isNotEmpty
+                              ? account.currency
+                              : 'USD');
+                  return accountInfo != null
+                      ? '$symbol${accountInfo.margin.toStringAsFixed(2)} $code'
+                      : '$symbol${account.margin} $code';
+                }()),
                 _buildDetailRow(
                   languageService.tr('trade_metric_free_margin'),
                   () {
                     final symbol = account.isCentAccount ? '¢' : '\$';
-                    final code = account.isCentAccount
-                        ? (account.currency.isNotEmpty ? account.currency : 'USC')
-                        : (account.currency.isNotEmpty ? account.currency : 'USD');
+                    final code =
+                        account.isCentAccount
+                            ? (account.currency.isNotEmpty
+                                ? account.currency
+                                : 'USC')
+                            : (account.currency.isNotEmpty
+                                ? account.currency
+                                : 'USD');
                     return accountInfo != null
                         ? '$symbol${accountInfo.marginFree.toStringAsFixed(2)} $code'
                         : '$symbol${account.freeMargin} $code';

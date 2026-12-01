@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:crm_app/screens/trading/view_models/chart_socket_controller.dart';
 import 'package:crm_app/screens/common/view_models/app_notification_controller.dart';
 import 'package:crm_app/services/notification_service.dart';
+import 'package:crm_app/services/language_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io' show Platform;
 import 'package:crm_app/core/network/api_client.dart';
@@ -287,9 +288,13 @@ class PriceAlertMonitorService extends GetxController {
       // Show error notification
       if (Get.isRegistered<AppNotificationController>()) {
         Get.find<AppNotificationController>().showError(
-          message:
-              '$symbol reached \$${targetPrice.toString()} but notification failed',
-          title: 'Alert Triggered (No Notification)',
+          message: TranslationUtils.trArgs(
+            'price_alert_triggered_no_notification_msg',
+            {'symbol': symbol, 'price': '\$${targetPrice.toString()}'},
+          ),
+          title: TranslationUtils.tr(
+            'price_alert_triggered_no_notification_title',
+          ),
         );
       }
     }

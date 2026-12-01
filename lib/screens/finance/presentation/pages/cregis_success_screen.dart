@@ -87,8 +87,7 @@ class _CregisSuccessScreenState extends State<CregisSuccessScreen> {
           return;
         }
 
-        final elapsed =
-            DateTime.now().difference(_pollingStartedAt!).inSeconds;
+        final elapsed = DateTime.now().difference(_pollingStartedAt!).inSeconds;
         if (elapsed >= _maxWaitSeconds) {
           _onTimeout();
           return;
@@ -169,9 +168,9 @@ class _CregisSuccessScreenState extends State<CregisSuccessScreen> {
         );
       });
     }
-      CustomToastService.showSuccess(
-        message: TranslationUtils.tr('deposit_deposit_successful'),
-      );
+    CustomToastService.showSuccess(
+      message: TranslationUtils.tr('deposit_deposit_successful'),
+    );
     try {
       Get.find<DashboardController>().markMT5AccountsAsStale();
     } catch (_) {}
@@ -213,28 +212,31 @@ class _CregisSuccessScreenState extends State<CregisSuccessScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(TranslationUtils.tr('cregis_address_screen_cancel_payment')),
-        content: Text(
-          TranslationUtils.tr(
-            'cregis_address_screen_are_you_sure_you_want_to_cancel_this_payment',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(
-              TranslationUtils.tr('cregis_address_screen_no_keep_waiting'),
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              TranslationUtils.tr('cregis_address_screen_cancel_payment'),
             ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(
-              TranslationUtils.tr('cregis_address_screen_yes_cancel'),
+            content: Text(
+              TranslationUtils.tr(
+                'cregis_address_screen_are_you_sure_you_want_to_cancel_this_payment',
+              ),
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(
+                  TranslationUtils.tr('cregis_address_screen_no_keep_waiting'),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(
+                  TranslationUtils.tr('cregis_address_screen_yes_cancel'),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
     if (confirmed != true || _resolved) return;
     _resolved = true;
@@ -282,10 +284,13 @@ class _CregisSuccessScreenState extends State<CregisSuccessScreen> {
           elevation: 0,
           leading: AppSvgBackButton(onPressed: _confirmCancel),
           title: Text(
-                    widget.title.isNotEmpty
-                        ? widget.title
-                        : TranslationUtils.tr('general_deposit'),
-            style: AppTextStyles.bodyText.copyWith(color: AppColors.textPrimary, fontSize: 16.sp),
+            widget.title.isNotEmpty
+                ? widget.title
+                : TranslationUtils.tr('general_deposit'),
+            style: AppTextStyles.bodyText.copyWith(
+              color: AppColors.textPrimary,
+              fontSize: 16.sp,
+            ),
           ),
           centerTitle: true,
         ),
@@ -321,19 +326,21 @@ class _CregisSuccessScreenState extends State<CregisSuccessScreen> {
                 ),
                 SizedBox(height: 12.h),
                 Text(
-                  'Amount: ${widget.amount} USD',
-                  style: AppTextStyles.bodyText.copyWith(fontSize: 16.sp, color: AppColors.textGrey),
+                  '${TranslationUtils.tr('transaction_history_amount_label')}: ${widget.amount} USD',
+                  style: AppTextStyles.bodyText.copyWith(
+                    fontSize: 16.sp,
+                    color: AppColors.textGrey,
+                  ),
                 ),
                 SizedBox(height: 8.h),
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'Ref: ${widget.referenceNumber}',
+                    '${TranslationUtils.tr('bonus_screen_ref')}: ${widget.referenceNumber}',
                     style: AppTextStyles.caption,
                   ),
                 ),
@@ -363,11 +370,7 @@ class _CregisSuccessScreenState extends State<CregisSuccessScreen> {
                 else
                   Column(
                     children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: 40,
-                        color: Colors.orange,
-                      ),
+                      Icon(Icons.info_outline, size: 40, color: Colors.orange),
                       SizedBox(height: 12.h),
                       Text(
                         _statusText,
@@ -418,9 +421,9 @@ class _CregisSuccessScreenState extends State<CregisSuccessScreen> {
                   child: TextButton(
                     onPressed: _goToHistory,
                     child: Text(
-                  TranslationUtils.tr(
-                    'cregis_address_screen_go_to_transaction_history',
-                  ),
+                      TranslationUtils.tr(
+                        'cregis_address_screen_go_to_transaction_history',
+                      ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 14.sp,
                         color: AppColors.textGrey,
@@ -428,7 +431,6 @@ class _CregisSuccessScreenState extends State<CregisSuccessScreen> {
                     ),
                   ),
                 ),
-              
               ],
             ),
           ),

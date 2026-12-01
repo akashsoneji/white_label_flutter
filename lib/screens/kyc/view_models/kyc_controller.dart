@@ -29,19 +29,19 @@ class KYCController extends GetxController {
 
   final List<DocumentType> documentTypes = [
     DocumentType(
-      title: 'Passport',
+      title: TranslationUtils.tr('kyc_controller_passport'),
       subtitle: TranslationUtils.tr('kyc_doc_international'),
       icon: Icons.book,
       iconColor: AppColors.primary,
     ),
     DocumentType(
-      title: 'ID/Aadhar card',
+      title: TranslationUtils.tr('kyc_controller_id_aadhar_card'),
       subtitle: TranslationUtils.tr('kyc_controller_eu_gb_issued'),
       icon: Icons.credit_card,
       iconColor: AppColors.primary,
     ),
     DocumentType(
-      title: 'Driving License\'s',
+      title: TranslationUtils.tr('kyc_controller_driving_license'),
       subtitle: TranslationUtils.tr('kyc_controller_eu_gb_issued'),
       icon: Icons.directions_car,
       iconColor: AppColors.primary,

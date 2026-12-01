@@ -25,9 +25,9 @@ String _statusLabel(InternalTransferStatusFilter status) {
   }
 }
 
-class InternalTransferHistoryScreen extends GetView<InternalTransferHistoryController> {
+class InternalTransferHistoryScreen
+    extends GetView<InternalTransferHistoryController> {
   const InternalTransferHistoryScreen({super.key});
-
 
   @override
   Widget build(BuildContext context) {
@@ -82,13 +82,19 @@ class InternalTransferHistoryScreen extends GetView<InternalTransferHistoryContr
                   child: ListView.builder(
                     controller: controller.scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsetsDirectional.fromSTEB(20.w, 4.h, 20.w, 24.h),
-                    itemCount: controller.items.length + 1, // +1 for loading indicator
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      20.w,
+                      4.h,
+                      20.w,
+                      24.h,
+                    ),
+                    itemCount:
+                        controller.items.length + 1, // +1 for loading indicator
                     itemBuilder: (context, index) {
                       if (index == controller.items.length) {
                         return const InternalTransferPaginationFooter();
                       }
-                      
+
                       final item = controller.items[index];
                       return Padding(
                         padding: EdgeInsets.only(bottom: 12.h),
@@ -106,7 +112,8 @@ class InternalTransferHistoryScreen extends GetView<InternalTransferHistoryContr
   }
 }
 
-class InternalTransferFilterCard extends GetView<InternalTransferHistoryController> {
+class InternalTransferFilterCard
+    extends GetView<InternalTransferHistoryController> {
   InternalTransferFilterCard({super.key});
 
   final DateFormat _displayDateFormat = DateFormat('dd/MM/yyyy');
@@ -141,38 +148,42 @@ class InternalTransferFilterCard extends GetView<InternalTransferHistoryControll
             ),
           ),
           SizedBox(height: 12.h),
-          Obx(() => Row(
-            children: [
-              Expanded(
-                child: _buildFilterField(
-                  label: TranslationUtils.tr(
-                    'internal_transfer_history_screen_from_date',
+          Obx(
+            () => Row(
+              children: [
+                Expanded(
+                  child: _buildFilterField(
+                    label: TranslationUtils.tr(
+                      'internal_transfer_history_screen_from_date',
+                    ),
+                    value: _formatFilterDate(controller.fromDate.value),
+                    icon: Icons.calendar_month_outlined,
+                    onTap: () => _pickDate(context, isFromDate: true),
                   ),
-                  value: _formatFilterDate(controller.fromDate.value),
-                  icon: Icons.calendar_month_outlined,
-                  onTap: () => _pickDate(context, isFromDate: true),
                 ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: _buildFilterField(
-                  label: TranslationUtils.tr(
-                    'internal_transfer_history_screen_to_date',
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: _buildFilterField(
+                    label: TranslationUtils.tr(
+                      'internal_transfer_history_screen_to_date',
+                    ),
+                    value: _formatFilterDate(controller.toDate.value),
+                    icon: Icons.calendar_month_outlined,
+                    onTap: () => _pickDate(context, isFromDate: false),
                   ),
-                  value: _formatFilterDate(controller.toDate.value),
-                  icon: Icons.calendar_month_outlined,
-                  onTap: () => _pickDate(context, isFromDate: false),
                 ),
-              ),
-            ],
-          )),
+              ],
+            ),
+          ),
           SizedBox(height: 10.h),
-          Obx(() => _buildFilterField(
-            label: TranslationUtils.tr('common_status'),
-            value: _statusLabel(controller.selectedStatus.value),
-            icon: Icons.keyboard_arrow_down_rounded,
-            onTap: () => _showStatusSheet(context),
-          )),
+          Obx(
+            () => _buildFilterField(
+              label: TranslationUtils.tr('common_status'),
+              value: _statusLabel(controller.selectedStatus.value),
+              icon: Icons.keyboard_arrow_down_rounded,
+              onTap: () => _showStatusSheet(context),
+            ),
+          ),
           SizedBox(height: 14.h),
           Row(
             children: [
@@ -290,12 +301,16 @@ class InternalTransferFilterCard extends GetView<InternalTransferHistoryControll
     return date == null ? 'dd/mm/yyyy' : _displayDateFormat.format(date);
   }
 
-  Future<void> _pickDate(BuildContext context, {required bool isFromDate}) async {
-    final initialDate = isFromDate
-        ? controller.fromDate.value ?? DateTime.now()
-        : controller.toDate.value ??
-            controller.fromDate.value ??
-            DateTime.now();
+  Future<void> _pickDate(
+    BuildContext context, {
+    required bool isFromDate,
+  }) async {
+    final initialDate =
+        isFromDate
+            ? controller.fromDate.value ?? DateTime.now()
+            : controller.toDate.value ??
+                controller.fromDate.value ??
+                DateTime.now();
 
     final picked = await showDatePicker(
       context: context,
@@ -371,23 +386,27 @@ class InternalTransferFilterCard extends GetView<InternalTransferHistoryControll
                       itemBuilder: (context, index) {
                         final status = controller.statusFilters[index];
                         final isSelected =
-                            status.value == controller.selectedStatus.value.value;
+                            status.value ==
+                            controller.selectedStatus.value.value;
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             _statusLabel(status),
                             style: AppTextStyles.bodyText.copyWith(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
+                              color:
+                                  isSelected
+                                      ? AppColors.primary
+                                      : AppColors.textPrimary,
+                              fontWeight:
+                                  isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
                             ),
                           ),
-                          trailing: isSelected
-                              ? Icon(Icons.check, color: AppColors.primary)
-                              : null,
+                          trailing:
+                              isSelected
+                                  ? Icon(Icons.check, color: AppColors.primary)
+                                  : null,
                           onTap: () {
                             controller.setStatus(status);
                             Navigator.pop(context);
@@ -406,23 +425,27 @@ class InternalTransferFilterCard extends GetView<InternalTransferHistoryControll
   }
 }
 
-class InternalTransferSummaryHeader extends GetView<InternalTransferHistoryController> {
+class InternalTransferSummaryHeader
+    extends GetView<InternalTransferHistoryController> {
   const InternalTransferSummaryHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       final pagination = controller.pagination.value;
-      final showing = pagination.total == 0
-          ? TranslationUtils.tr('internal_transfer_history_screen_no_entries')
-          : TranslationUtils.trArgs(
-              'internal_transfer_history_screen_showing_from_to_of_total',
-              {
-                'from': '${pagination.from}',
-                'to': '${pagination.to}',
-                'total': '${pagination.total}',
-              },
-            );
+      final showing =
+          pagination.total == 0
+              ? TranslationUtils.tr(
+                'internal_transfer_history_screen_no_entries',
+              )
+              : TranslationUtils.trArgs(
+                'internal_transfer_history_screen_showing_from_to_of_total',
+                {
+                  'from': '${pagination.from}',
+                  'to': '${pagination.to}',
+                  'total': '${pagination.total}',
+                },
+              );
 
       return Row(
         children: [
@@ -560,7 +583,9 @@ class InternalTransferCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _buildAccountBlock(
-                    title: TranslationUtils.tr('internal_transfer_history_from'),
+                    title: TranslationUtils.tr(
+                      'internal_transfer_history_from',
+                    ),
                     account: item.fromAccount,
                     alignment: CrossAxisAlignment.start,
                   ),
@@ -575,7 +600,7 @@ class InternalTransferCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: _buildAccountBlock(
-                    title: 'To',
+                    title: TranslationUtils.tr('internal_transfer_history_to'),
                     account: item.toAccount,
                     alignment: CrossAxisAlignment.end,
                     textAlign: TextAlign.end,
@@ -750,7 +775,8 @@ class InternalTransferEmptyState extends StatelessWidget {
   }
 }
 
-class InternalTransferPaginationFooter extends GetView<InternalTransferHistoryController> {
+class InternalTransferPaginationFooter
+    extends GetView<InternalTransferHistoryController> {
   const InternalTransferPaginationFooter({super.key});
 
   @override

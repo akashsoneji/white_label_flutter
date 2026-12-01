@@ -22,7 +22,8 @@ class LeaderboardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCurrent = entry.isCurrentUser ||
+    final isCurrent =
+        entry.isCurrentUser ||
         (highlightRank != null && entry.rank == highlightRank);
     final medal = _medalFor(entry.rank);
     final pnlColor = entry.pnl >= 0 ? AppColors.success : AppColors.error;
@@ -33,9 +34,10 @@ class LeaderboardRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            color: isCurrent
-                ? AppColors.primary.withValues(alpha: 0.07)
-                : Colors.transparent,
+            color:
+                isCurrent
+                    ? AppColors.primary.withValues(alpha: 0.07)
+                    : Colors.transparent,
             border: Border(
               bottom: BorderSide(
                 color: AppColors.border.withValues(alpha: 0.6),
@@ -48,7 +50,8 @@ class LeaderboardRow extends StatelessWidget {
               SizedBox(
                 width: 36.w,
                 child: Center(
-                  child: medal ??
+                  child:
+                      medal ??
                       Directionality(
                         textDirection: TextDirection.ltr,
                         child: Text(
@@ -74,9 +77,8 @@ class LeaderboardRow extends StatelessWidget {
                             entry.displayName,
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 14.sp,
-                              fontWeight: isCurrent
-                                  ? FontWeight.w700
-                                  : FontWeight.w600,
+                              fontWeight:
+                                  isCurrent ? FontWeight.w700 : FontWeight.w600,
                               color: AppColors.textPrimary,
                             ),
                             maxLines: 1,
@@ -95,7 +97,7 @@ class LeaderboardRow extends StatelessWidget {
                               borderRadius: BorderRadius.circular(4.r),
                             ),
                             child: Text(
-                              'YOU',
+                              TranslationUtils.tr('dc_you').toUpperCase(),
                               style: AppTextStyles.bodyText.copyWith(
                                 fontSize: 9.sp,
                                 color: AppColors.whiteColor,
@@ -192,7 +194,10 @@ class _Medal extends StatelessWidget {
         border: Border.all(color: color, width: 1.5),
       ),
       alignment: Alignment.center,
-      child: Text(emoji, style: AppTextStyles.bodyText.copyWith(fontSize: 14.sp)),
+      child: Text(
+        emoji,
+        style: AppTextStyles.bodyText.copyWith(fontSize: 14.sp),
+      ),
     );
   }
 }
