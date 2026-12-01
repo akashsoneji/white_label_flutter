@@ -125,48 +125,56 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: widget.embedded
-          ? null
-          : AppBar(
-              backgroundColor: AppColors.card,
-              elevation: 0,
-              centerTitle: false,
-              leading: AppSvgBackButton(
-                onPressed: () => Get.back(closeOverlays: true),
-                iconWidth: 30.w,
-                iconHeight: 30.h,
-              ),
-              title: Text(
-                widget.managerCode != null
-                    ? TranslationUtils.tr('pmam_my_investment')
-                    : TranslationUtils.tr('pmam_pamm_investor'),
-                style: AppTextStyles.bodyText.copyWith(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+      appBar:
+          widget.embedded
+              ? null
+              : AppBar(
+                backgroundColor: AppColors.card,
+                elevation: 0,
+                centerTitle: false,
+                leading: AppSvgBackButton(
+                  onPressed: () => Get.back(closeOverlays: true),
+                  iconWidth: 30.w,
+                  iconHeight: 30.h,
                 ),
+                title: Text(
+                  widget.managerCode != null
+                      ? TranslationUtils.tr('pmam_my_investment')
+                      : TranslationUtils.tr('pmam_pamm_investor'),
+                  style: AppTextStyles.bodyText.copyWith(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                bottom:
+                    widget.managerCode != null
+                        ? null
+                        : TabBar(
+                          controller: _tabCtrl,
+                          indicatorColor: AppColors.primary,
+                          indicatorWeight: 3,
+                          labelColor: AppColors.primary,
+                          labelStyle: AppTextStyles.bodyText.copyWith(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          unselectedLabelColor: AppColors.textGrey,
+                          unselectedLabelStyle: AppTextStyles.bodyText.copyWith(
+                            fontSize: 14.sp,
+                          ),
+                          tabs: [
+                            Tab(
+                              text: TranslationUtils.tr('pmam_fund_managers'),
+                            ),
+                            Tab(
+                              text: TranslationUtils.tr(
+                                'my_investments_screen_my_investments',
+                              ),
+                            ),
+                          ],
+                        ),
               ),
-              bottom: widget.managerCode != null
-                  ? null
-                  : TabBar(
-                      controller: _tabCtrl,
-                      indicatorColor: AppColors.primary,
-                      indicatorWeight: 3,
-                      labelColor: AppColors.primary,
-                      labelStyle: AppTextStyles.bodyText.copyWith(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      unselectedLabelColor: AppColors.textGrey,
-                      unselectedLabelStyle: AppTextStyles.bodyText.copyWith(fontSize: 14.sp),
-                      tabs: [
-                        Tab(text: TranslationUtils.tr('pmam_fund_managers')),
-                        Tab(
-                            text: TranslationUtils.tr(
-                                'my_investments_screen_my_investments')),
-                      ],
-                    ),
-            ),
       body: Obx(() {
         if (_ctrl.isLoading.value &&
             _ctrl.enrollments.isEmpty &&
@@ -214,7 +222,8 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                     Expanded(
                       child: Text(
                         TranslationUtils.tr(
-                            'pmam_investor_portal_screen_add_funds'),
+                          'pmam_investor_portal_screen_add_funds',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w800,
@@ -230,8 +239,12 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                 ),
                 Text(
                   TranslationUtils.tr(
-                      'pmam_investor_portal_screen_the_amount_will_be_locked_and'),
-                  style: AppTextStyles.bodyText.copyWith(fontSize: 11.sp, color: AppColors.textGrey),
+                    'pmam_investor_portal_screen_the_amount_will_be_locked_and',
+                  ),
+                  style: AppTextStyles.bodyText.copyWith(
+                    fontSize: 11.sp,
+                    color: AppColors.textGrey,
+                  ),
                 ),
                 SizedBox(height: 14.h),
                 Text(
@@ -304,19 +317,22 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                       child: Obx(() {
                         final busy = _ctrl.isLoading.value;
                         return ElevatedButton(
-                          onPressed: busy
-                              ? null
-                              : () async {
-                                  final amt =
-                                      double.tryParse(amountCtrl.text.trim()) ??
-                                      0;
-                                  if (amt < 1) return;
-                                  final ok = await _ctrl.depositToEnrollment(
-                                    pmamInvestorId: pmamInvestorId,
-                                    amount: amt,
-                                  );
-                                  if (ok && mounted) Navigator.of(ctx).pop();
-                                },
+                          onPressed:
+                              busy
+                                  ? null
+                                  : () async {
+                                    final amt =
+                                        double.tryParse(
+                                          amountCtrl.text.trim(),
+                                        ) ??
+                                        0;
+                                    if (amt < 1) return;
+                                    final ok = await _ctrl.depositToEnrollment(
+                                      pmamInvestorId: pmamInvestorId,
+                                      amount: amt,
+                                    );
+                                    if (ok && mounted) Navigator.of(ctx).pop();
+                                  },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.brandPrimary,
                             shape: RoundedRectangleBorder(
@@ -324,24 +340,26 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                             ),
                             padding: EdgeInsets.symmetric(vertical: 12.h),
                           ),
-                          child: busy
-                              ? SizedBox(
-                                  width: 18.sp,
-                                  height: 18.sp,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.onColoredBackground,
+                          child:
+                              busy
+                                  ? SizedBox(
+                                    width: 18.sp,
+                                    height: 18.sp,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.onColoredBackground,
+                                    ),
+                                  )
+                                  : Text(
+                                    TranslationUtils.tr(
+                                      'pmam_investor_portal_screen_add_funds',
+                                    ),
+                                    style: AppTextStyles.bodyText.copyWith(
+                                      color: AppColors.onColoredBackground,
+                                      fontSize: 13.sp,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
-                                )
-                              : Text(
-                                  TranslationUtils.tr(
-                                      'pmam_investor_portal_screen_add_funds'),
-                                  style: AppTextStyles.bodyText.copyWith(
-                                    color: AppColors.onColoredBackground,
-                                    fontSize: 13.sp,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
                         );
                       }),
                     ),
@@ -361,10 +379,8 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
       builder: (ctx) {
         return AlertDialog(
           title: Text(TranslationUtils.tr('pmam_unsubscribe')),
-          content: Text(
-            TranslationUtils.tr('pmam_unsubscribe_confirm_body'),
-          ),
-          actions: [ 
+          content: Text(TranslationUtils.tr('pmam_unsubscribe_confirm_body')),
+          actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(TranslationUtils.tr('account_management_cancel')),
@@ -384,32 +400,31 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
 
   /// All of the user's settled P&L entries (doc 2.9, page 1).
   Widget _buildPnlHistorySection() {
-    return Obx(
-      () => PmamPnlHistorySection(rows: _ctrl.pnlHistory.toList()),
-    );
+    return Obx(() => PmamPnlHistorySection(rows: _ctrl.pnlHistory.toList()));
   }
 
   /// Withdraws a `pending` join request (doc 2.6).
   Future<void> _confirmCancelRequest(int pmamInvestorId) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(TranslationUtils.tr('pmam_cancel_request_title')),
-        content: Text(TranslationUtils.tr('pmam_cancel_request_body')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(TranslationUtils.tr('pmam_keep_request')),
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(TranslationUtils.tr('pmam_cancel_request_title')),
+            content: Text(TranslationUtils.tr('pmam_cancel_request_body')),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(TranslationUtils.tr('pmam_keep_request')),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(
+                  TranslationUtils.tr('pmam_cancel_request'),
+                  style: TextStyle(color: AppColors.error),
+                ),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(
-              TranslationUtils.tr('pmam_cancel_request'),
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
     );
     if (confirmed == true) await _ctrl.cancelJoinRequest(pmamInvestorId);
   }
@@ -496,8 +511,9 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                         children: [
                           Expanded(
                             child: Text(
-                          TranslationUtils.tr(
-                              'pmam_investor_portal_screen_my_trade_history'),
+                              TranslationUtils.tr(
+                                'pmam_investor_portal_screen_my_trade_history',
+                              ),
                               style: AppTextStyles.bodyText.copyWith(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w700,
@@ -571,7 +587,7 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                           ),
                           SizedBox(width: 10.w),
                           Text(
-                            'To',
+                            TranslationUtils.tr('pmam_trade_history_to'),
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 12.sp,
                               color: AppColors.textGrey,
@@ -665,13 +681,17 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                               Row(
                                 children: [
                                   metric(
-                                TranslationUtils.tr('pmam_trade_history_trades'),
+                                    TranslationUtils.tr(
+                                      'pmam_trade_history_trades',
+                                    ),
                                     total.toString(),
                                     AppColors.textPrimary,
                                   ),
                                   SizedBox(width: 10.w),
                                   metric(
-                                TranslationUtils.tr('pmam_trade_history_net_pnl'),
+                                    TranslationUtils.tr(
+                                      'pmam_trade_history_net_pnl',
+                                    ),
                                     '${netPos ? '+' : ''}\$${net.abs().toStringAsFixed(2)}',
                                     netPos ? AppColors.green : AppColors.error,
                                   ),
@@ -681,15 +701,17 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                               Row(
                                 children: [
                                   metric(
-                                TranslationUtils.tr(
-                                    'meta_history_screen_commission'),
+                                    TranslationUtils.tr(
+                                      'meta_history_screen_commission',
+                                    ),
                                     '${commPos ? '+' : ''}\$${comm.abs().toStringAsFixed(2)}',
                                     commPos ? AppColors.green : AppColors.error,
                                   ),
                                   SizedBox(width: 10.w),
                                   metric(
-                                TranslationUtils.tr(
-                                    'pmam_trade_history_settled_pnl_this_period'),
+                                    TranslationUtils.tr(
+                                      'pmam_trade_history_settled_pnl_this_period',
+                                    ),
                                     '${settledPos ? '+' : ''}\$${settled.abs().toStringAsFixed(2)}',
                                     settledPos
                                         ? AppColors.green
@@ -742,8 +764,11 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                     ),
                                     TextButton(
                                       onPressed: load,
-                                      child: Text(TranslationUtils.tr(
-                                          'edit_profile_retry')),
+                                      child: Text(
+                                        TranslationUtils.tr(
+                                          'edit_profile_retry',
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -764,8 +789,9 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                           if (rows.isEmpty) {
                             return Center(
                               child: Text(
-                            TranslationUtils.tr(
-                                'pmam_investor_portal_screen_no_trades_found_for_the_selected'),
+                                TranslationUtils.tr(
+                                  'pmam_investor_portal_screen_no_trades_found_for_the_selected',
+                                ),
                                 style: AppTextStyles.bodyText.copyWith(
                                   fontSize: 13.sp,
                                   color: AppColors.textGrey,
@@ -790,94 +816,123 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                             Expanded(
                                               flex: 3,
                                               child: Text(
-                                        TranslationUtils.tr(
-                                            'pmam_investor_portal_screen_position_id'),
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textGrey,
-                                                  fontWeight: FontWeight.w700,
+                                                TranslationUtils.tr(
+                                                  'pmam_investor_portal_screen_position_id',
                                                 ),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      color: AppColors.textGrey,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                             ),
                                             Expanded(
                                               flex: 2,
                                               child: Text(
-                                                'SYMBOL',
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textGrey,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
+                                                TranslationUtils.tr(
+                                                  'ibm_symbol',
+                                                ).toUpperCase(),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      color: AppColors.textGrey,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                             ),
                                             Expanded(
                                               flex: 2,
                                               child: Text(
-                                                'TYPE',
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textGrey,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
+                                                TranslationUtils.tr(
+                                                  'common_type',
+                                                ).toUpperCase(),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      color: AppColors.textGrey,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                             ),
                                             Expanded(
                                               flex: 2,
                                               child: Text(
-                                                'LOT',
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textGrey,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
+                                                TranslationUtils.tr(
+                                                  'chart_landscape_lot',
+                                                ).toUpperCase(),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      color: AppColors.textGrey,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                             ),
                                             Expanded(
                                               flex: 3,
                                               child: Text(
-                                        TranslationUtils.tr(
-                                            'pmam_investor_portal_screen_close_price'),
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textGrey,
-                                                  fontWeight: FontWeight.w700,
+                                                TranslationUtils.tr(
+                                                  'pmam_investor_portal_screen_close_price',
                                                 ),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      color: AppColors.textGrey,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                             ),
                                             Expanded(
                                               flex: 4,
                                               child: Text(
-                                        TranslationUtils.tr(
-                                            'pmam_investor_portal_screen_close_time'),
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textGrey,
-                                                  fontWeight: FontWeight.w700,
+                                                TranslationUtils.tr(
+                                                  'pmam_investor_portal_screen_close_time',
                                                 ),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      color: AppColors.textGrey,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                             ),
                                             Expanded(
                                               flex: 3,
                                               child: Text(
-                                                'COMMISSION',
+                                                TranslationUtils.tr(
+                                                  'general_commission',
+                                                ).toUpperCase(),
                                                 textAlign: TextAlign.end,
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textGrey,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      color: AppColors.textGrey,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                             ),
                                             Expanded(
                                               flex: 3,
                                               child: Text(
-                                                'MY P&L',
-                                                textAlign: TextAlign.right,
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontSize: 10.sp,
-                                                  color: AppColors.textGrey,
-                                                  fontWeight: FontWeight.w700,
+                                                TranslationUtils.tr(
+                                                  'pmam_investor_portal_screen_my',
                                                 ),
+                                                textAlign: TextAlign.right,
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontSize: 10.sp,
+                                                      color: AppColors.textGrey,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                             ),
                                           ],
@@ -895,12 +950,13 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                             final posId =
                                                 (t['position_id'] ?? '-')
                                                     .toString();
-                                            final symbol = (t['symbol'] ?? '-')
-                                                .toString();
-                                            final type = (t['type'] ?? '-')
-                                                .toString();
-                                            final lot = (t['lot_size'] ?? '-')
-                                                .toString();
+                                            final symbol =
+                                                (t['symbol'] ?? '-').toString();
+                                            final type =
+                                                (t['type'] ?? '-').toString();
+                                            final lot =
+                                                (t['lot_size'] ?? '-')
+                                                    .toString();
                                             final closePrice =
                                                 (t['close_price'] ?? '-')
                                                     .toString();
@@ -920,9 +976,10 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                             final isBuy =
                                                 type.toLowerCase() == 'buy';
                                             final pnlPos = profit >= 0;
-                                            final pnlColor = pnlPos
-                                                ? AppColors.green
-                                                : AppColors.error;
+                                            final pnlColor =
+                                                pnlPos
+                                                    ? AppColors.green
+                                                    : AppColors.error;
 
                                             return Container(
                                               padding: EdgeInsets.symmetric(
@@ -941,79 +998,99 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                                     flex: 3,
                                                     child: Text(
                                                       posId,
-                                                      style: AppTextStyles.bodyText.copyWith(
-                                                        fontSize: 12.sp,
-                                                        color: AppColors
-                                                            .textPrimary,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
+                                                      style: AppTextStyles
+                                                          .bodyText
+                                                          .copyWith(
+                                                            fontSize: 12.sp,
+                                                            color:
+                                                                AppColors
+                                                                    .textPrimary,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
                                                     ),
                                                   ),
                                                   Expanded(
                                                     flex: 2,
                                                     child: Text(
                                                       symbol,
-                                                      style: AppTextStyles.bodyText.copyWith(
-                                                        fontSize: 12.sp,
-                                                        color: AppColors
-                                                            .textPrimary,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
+                                                      style: AppTextStyles
+                                                          .bodyText
+                                                          .copyWith(
+                                                            fontSize: 12.sp,
+                                                            color:
+                                                                AppColors
+                                                                    .textPrimary,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
                                                     ),
                                                   ),
                                                   Expanded(
                                                     flex: 2,
                                                     child: Text(
                                                       type.toUpperCase(),
-                                                      style: AppTextStyles.bodyText.copyWith(
-                                                        fontSize: 12.sp,
-                                                        color: isBuy
-                                                            ? AppColors.green
-                                                            : AppColors.error,
-                                                        fontWeight:
-                                                            FontWeight.w800,
-                                                      ),
+                                                      style: AppTextStyles
+                                                          .bodyText
+                                                          .copyWith(
+                                                            fontSize: 12.sp,
+                                                            color:
+                                                                isBuy
+                                                                    ? AppColors
+                                                                        .green
+                                                                    : AppColors
+                                                                        .error,
+                                                            fontWeight:
+                                                                FontWeight.w800,
+                                                          ),
                                                     ),
                                                   ),
                                                   Expanded(
                                                     flex: 2,
                                                     child: Text(
                                                       lot,
-                                                      style: AppTextStyles.bodyText.copyWith(
-                                                        fontSize: 12.sp,
-                                                        color: AppColors
-                                                            .textPrimary,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
+                                                      style: AppTextStyles
+                                                          .bodyText
+                                                          .copyWith(
+                                                            fontSize: 12.sp,
+                                                            color:
+                                                                AppColors
+                                                                    .textPrimary,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
                                                     ),
                                                   ),
                                                   Expanded(
                                                     flex: 3,
                                                     child: Text(
                                                       closePrice,
-                                                      style: AppTextStyles.bodyText.copyWith(
-                                                        fontSize: 12.sp,
-                                                        color: AppColors
-                                                            .textPrimary,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
+                                                      style: AppTextStyles
+                                                          .bodyText
+                                                          .copyWith(
+                                                            fontSize: 12.sp,
+                                                            color:
+                                                                AppColors
+                                                                    .textPrimary,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
                                                     ),
                                                   ),
                                                   Expanded(
                                                     flex: 4,
                                                     child: Text(
                                                       closeTime,
-                                                      style: AppTextStyles.bodyText.copyWith(
-                                                        fontSize: 12.sp,
-                                                        color: AppColors
-                                                            .textPrimary,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
+                                                      style: AppTextStyles
+                                                          .bodyText
+                                                          .copyWith(
+                                                            fontSize: 12.sp,
+                                                            color:
+                                                                AppColors
+                                                                    .textPrimary,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
                                                     ),
                                                   ),
                                                   Expanded(
@@ -1022,14 +1099,19 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                                       '${comm >= 0 ? '+' : ''}${comm.toStringAsFixed(2)}',
                                                       textAlign:
                                                           TextAlign.right,
-                                                      style: AppTextStyles.bodyText.copyWith(
-                                                        fontSize: 12.sp,
-                                                        color: comm >= 0
-                                                            ? AppColors.green
-                                                            : AppColors.error,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                      ),
+                                                      style: AppTextStyles
+                                                          .bodyText
+                                                          .copyWith(
+                                                            fontSize: 12.sp,
+                                                            color:
+                                                                comm >= 0
+                                                                    ? AppColors
+                                                                        .green
+                                                                    : AppColors
+                                                                        .error,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
                                                     ),
                                                   ),
                                                   Expanded(
@@ -1038,12 +1120,14 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                                       '${pnlPos ? '+' : ''}${profit.toStringAsFixed(2)}',
                                                       textAlign:
                                                           TextAlign.right,
-                                                      style: AppTextStyles.bodyText.copyWith(
-                                                        fontSize: 12.sp,
-                                                        color: pnlColor,
-                                                        fontWeight:
-                                                            FontWeight.w800,
-                                                      ),
+                                                      style: AppTextStyles
+                                                          .bodyText
+                                                          .copyWith(
+                                                            fontSize: 12.sp,
+                                                            color: pnlColor,
+                                                            fontWeight:
+                                                                FontWeight.w800,
+                                                          ),
                                                     ),
                                                   ),
                                                 ],
@@ -1074,15 +1158,16 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
   Widget _buildMyInvestmentsTab() {
     var all = _ctrl.enrollments.toList();
     if (widget.managerCode != null) {
-      all = all.where((e) {
-        final code =
-            (e['manager_code'] ??
-                    e['manager']?['manager_code'] ??
-                    e['manager']?['code'] ??
-                    '')
-                .toString();
-        return code == widget.managerCode;
-      }).toList();
+      all =
+          all.where((e) {
+            final code =
+                (e['manager_code'] ??
+                        e['manager']?['manager_code'] ??
+                        e['manager']?['code'] ??
+                        '')
+                    .toString();
+            return code == widget.managerCode;
+          }).toList();
     }
     final openAllocations = _ctrl.openAllocations;
     final fundEntries = _ctrl.fundEntries;
@@ -1106,9 +1191,10 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
           double.tryParse((inv['current_value'] ?? 0).toString()) ?? 0;
     }
 
-    final filtered = _myFilter == 'all'
-        ? all
-        : all.where((i) => i['status'] == _myFilter).toList();
+    final filtered =
+        _myFilter == 'all'
+            ? all
+            : all.where((i) => i['status'] == _myFilter).toList();
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -1170,9 +1256,8 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                       label: TranslationUtils.tr('pmam_total_pnl'),
                       value:
                           '${totalPnl >= 0 ? '+' : ''}\$${totalPnl.toStringAsFixed(2)}',
-                      valueColor: totalPnl >= 0
-                          ? AppColors.green
-                          : AppColors.error,
+                      valueColor:
+                          totalPnl >= 0 ? AppColors.green : AppColors.error,
                     ),
                     SizedBox(width: gap),
                     _SummaryChip(
@@ -1205,14 +1290,14 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                 SizedBox(width: 8.w),
                 _SmallFilterChip(
                   label:
-                      'Active (${all.where((i) => i['status'] == 'active').length})',
+                      '${TranslationUtils.tr('wallet_active')} (${all.where((i) => i['status'] == 'active').length})',
                   selected: _myFilter == 'active',
                   onTap: () => setState(() => _myFilter = 'active'),
                 ),
                 SizedBox(width: 8.w),
                 _SmallFilterChip(
                   label:
-                      'Inactive (${all.where((i) => i['status'] == 'inactive').length})',
+                      '${TranslationUtils.tr('wallet_inactive')} (${all.where((i) => i['status'] == 'inactive').length})',
                   selected: _myFilter == 'inactive',
                   onTap: () => setState(() => _myFilter = 'inactive'),
                 ),
@@ -1230,7 +1315,10 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                       ? TranslationUtils.tr('pmam_unable_to_load_investments')
                       : TranslationUtils.tr('pmam_no_investments_yet'),
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.bodyText.copyWith(fontSize: 14.sp, color: AppColors.textGrey),
+                  style: AppTextStyles.bodyText.copyWith(
+                    fontSize: 14.sp,
+                    color: AppColors.textGrey,
+                  ),
                 ),
               ),
             )
@@ -1279,7 +1367,8 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                   inv['plan_name'] ??
                                       inv['plan']?['plan_name'] ??
                                       TranslationUtils.tr(
-                                          'my_plans_tab_unnamed_plan'),
+                                        'my_plans_tab_unnamed_plan',
+                                      ),
                                   style: AppTextStyles.bodyText.copyWith(
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.w700,
@@ -1287,7 +1376,15 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                   ),
                                 ),
                                 Text(
-                                  'Manager: ${inv['manager_name'] ?? inv['manager']?['name'] ?? '-'}  •  ${inv['commission_percentage'] ?? 0}% commission',
+                                  TranslationUtils.trArgs(
+                                    'pmam_investor_manager_line',
+                                    {
+                                      'manager':
+                                          '${inv['manager_name'] ?? inv['manager']?['name'] ?? '-'}',
+                                      'percent':
+                                          '${inv['commission_percentage'] ?? 0}',
+                                    },
+                                  ),
                                   style: AppTextStyles.bodyText.copyWith(
                                     fontSize: 11.sp,
                                     color: AppColors.textGrey,
@@ -1328,9 +1425,8 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                       _InvestmentInfoRow(
                         TranslationUtils.tr('pmam_total_pnl'),
                         '${pnl >= 0 ? '+' : ''}\$${pnl.toStringAsFixed(2)}',
-                        valueColor: pnl >= 0
-                            ? AppColors.green
-                            : AppColors.error,
+                        valueColor:
+                            pnl >= 0 ? AppColors.green : AppColors.error,
                       ),
                       _InvestmentInfoRow(
                         TranslationUtils.tr('pmam_current_value'),
@@ -1359,89 +1455,65 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                       Obx(() {
                         final busy = _ctrl.isLoading.value;
                         return Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        PmamTradeHistoryScreen(enrollment: inv),
-                                  ),
-                                );
-                              },
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(color: AppColors.primary),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8.r),
-                                ),
-                                padding: EdgeInsets.symmetric(vertical: 8.h),
-                              ),
-                              child: Text(
-                              TranslationUtils.tr(
-                                  'pmam_investor_portal_screen_view_trades'),
-                                style: AppTextStyles.bodyText.copyWith(
-                                  color: AppColors.primary,
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (status == 'pending' && pmamInvestorId > 0) ...[
-                            SizedBox(width: 8.w),
+                          children: [
                             Expanded(
                               child: OutlinedButton(
-                                onPressed: busy
-                                    ? null
-                                    : () =>
-                                        _confirmCancelRequest(pmamInvestorId),
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(
-                                    color: AppColors.error.withValues(
-                                      alpha: 0.5,
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) => PmamTradeHistoryScreen(
+                                            enrollment: inv,
+                                          ),
                                     ),
-                                  ),
+                                  );
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(color: AppColors.primary),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                   padding: EdgeInsets.symmetric(vertical: 8.h),
                                 ),
                                 child: Text(
-                                  TranslationUtils.tr('pmam_cancel_request'),
+                                  TranslationUtils.tr(
+                                    'pmam_investor_portal_screen_view_trades',
+                                  ),
                                   style: AppTextStyles.bodyText.copyWith(
-                                    color: AppColors.error,
+                                    color: AppColors.primary,
                                     fontSize: 12.sp,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             ),
-                          ],
-                          if (status == 'active' && pmamInvestorId > 0) ...[
-                            if (_showAddFunds) ...[
+                            if (status == 'pending' && pmamInvestorId > 0) ...[
                               SizedBox(width: 8.w),
                               Expanded(
                                 child: OutlinedButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () =>
-                                          _showAddFundsDialog(pmamInvestorId),
+                                  onPressed:
+                                      busy
+                                          ? null
+                                          : () => _confirmCancelRequest(
+                                            pmamInvestorId,
+                                          ),
                                   style: OutlinedButton.styleFrom(
                                     side: BorderSide(
-                                      color: AppColors.primary.withOpacity(0.6),
+                                      color: AppColors.error.withValues(
+                                        alpha: 0.5,
+                                      ),
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(8.r),
                                     ),
-                                    padding:
-                                        EdgeInsets.symmetric(vertical: 8.h),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 8.h,
+                                    ),
                                   ),
                                   child: Text(
-                                    TranslationUtils.tr(
-                                        'pmam_investor_portal_screen_add_funds'),
+                                    TranslationUtils.tr('pmam_cancel_request'),
                                     style: AppTextStyles.bodyText.copyWith(
-                                      color: AppColors.primary,
+                                      color: AppColors.error,
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -1449,36 +1521,80 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                 ),
                               ),
                             ],
-                            SizedBox(width: 8.w),
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: busy
-                                    ? null
-                                    : () => _confirmUnsubscribe(pmamInvestorId),
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(
-                                    color: AppColors.error.withValues(
-                                      alpha: 0.5,
+                            if (status == 'active' && pmamInvestorId > 0) ...[
+                              if (_showAddFunds) ...[
+                                SizedBox(width: 8.w),
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed:
+                                        busy
+                                            ? null
+                                            : () => _showAddFundsDialog(
+                                              pmamInvestorId,
+                                            ),
+                                    style: OutlinedButton.styleFrom(
+                                      side: BorderSide(
+                                        color: AppColors.primary.withOpacity(
+                                          0.6,
+                                        ),
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          8.r,
+                                        ),
+                                      ),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 8.h,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      TranslationUtils.tr(
+                                        'pmam_investor_portal_screen_add_funds',
+                                      ),
+                                      style: AppTextStyles.bodyText.copyWith(
+                                        color: AppColors.primary,
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8.r),
-                                  ),
-                                  padding: EdgeInsets.symmetric(vertical: 8.h),
                                 ),
-                                child: Text(
-                                TranslationUtils.tr('pmam_unsubscribe'),
-                                  style: AppTextStyles.bodyText.copyWith(
-                                    color: AppColors.error,
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w600,
+                              ],
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed:
+                                      busy
+                                          ? null
+                                          : () => _confirmUnsubscribe(
+                                            pmamInvestorId,
+                                          ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                      color: AppColors.error.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8.r),
+                                    ),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 8.h,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    TranslationUtils.tr('pmam_unsubscribe'),
+                                    style: AppTextStyles.bodyText.copyWith(
+                                      color: AppColors.error,
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
-                      );
+                        );
                       }),
                     ],
                   ),
@@ -1508,32 +1624,35 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                 side: BorderSide.none,
               ),
               title: Text(
-                TranslationUtils.tr(
-                    'pmam_investor_portal_screen_fund_entries'),
+                TranslationUtils.tr('pmam_investor_portal_screen_fund_entries'),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
-              subtitle: fundEntries.isEmpty
-                  ? null
-                  : Padding(
-                      padding: EdgeInsets.only(top: 2.h),
-                      child: Text(
-                        fundEntries.length == 1
-                            ? TranslationUtils.trArgs(
-                                'pmam_transaction_found_one', {'count': '1'})
-                            : TranslationUtils.trArgs(
+              subtitle:
+                  fundEntries.isEmpty
+                      ? null
+                      : Padding(
+                        padding: EdgeInsets.only(top: 2.h),
+                        child: Text(
+                          fundEntries.length == 1
+                              ? TranslationUtils.trArgs(
+                                'pmam_transaction_found_one',
+                                {'count': '1'},
+                              )
+                              : TranslationUtils.trArgs(
                                 'pmam_transaction_found_other',
-                                {'count': '${fundEntries.length}'}),
-                        style: AppTextStyles.bodyText.copyWith(
-                          fontSize: 10.sp,
-                          color: AppColors.textGrey,
-                          fontWeight: FontWeight.w600,
+                                {'count': '${fundEntries.length}'},
+                              ),
+                          style: AppTextStyles.bodyText.copyWith(
+                            fontSize: 10.sp,
+                            color: AppColors.textGrey,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
               children: [
                 if (fundEntries.isEmpty)
                   Padding(
@@ -1553,8 +1672,9 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                         SizedBox(width: 10.w),
                         Expanded(
                           child: Text(
-                  TranslationUtils.tr(
-                      'pmam_investor_portal_screen_no_fund_entries_found'),
+                            TranslationUtils.tr(
+                              'pmam_investor_portal_screen_no_fund_entries_found',
+                            ),
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 12.sp,
                               color: AppColors.textGrey,
@@ -1588,9 +1708,8 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                       '-')
                                   .toString();
                           final rawAmount = e['amount'] ?? e['invested_amount'];
-                          final amountText = rawAmount == null
-                              ? '-'
-                              : _fmtMoney(rawAmount);
+                          final amountText =
+                              rawAmount == null ? '-' : _fmtMoney(rawAmount);
                           final type =
                               (e['type_label'] ??
                                       e['type'] ??
@@ -1600,20 +1719,20 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                           final status = (e['status'] ?? '-').toString();
                           final statusLower = status.toLowerCase();
                           final isDeposit = type.toLowerCase() == 'deposit';
-                          final statusColor = statusLower == 'active'
-                              ? AppColors.green
-                              : statusLower == 'withdrawn'
-                              ? AppColors.error
-                              : AppColors.textGrey;
+                          final statusColor =
+                              statusLower == 'active'
+                                  ? AppColors.green
+                                  : statusLower == 'withdrawn'
+                                  ? AppColors.error
+                                  : AppColors.textGrey;
                           final date =
                               e['entry_time'] ??
                               e['date'] ??
                               e['created_at'] ??
                               e['open_time'];
 
-                          final transactionColor = isDeposit
-                              ? AppColors.green
-                              : AppColors.error;
+                          final transactionColor =
+                              isDeposit ? AppColors.green : AppColors.error;
                           final prefixSign = isDeposit ? '+' : '-';
 
                           return Container(
@@ -1683,23 +1802,29 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           text: TextSpan(
-                                            style: AppTextStyles.bodyText.copyWith(
-                                              fontSize: 11.sp,
-                                              color: AppColors.textGrey,
-                                            ),
+                                            style: AppTextStyles.bodyText
+                                                .copyWith(
+                                                  fontSize: 11.sp,
+                                                  color: AppColors.textGrey,
+                                                ),
                                             children: [
                                               TextSpan(
                                                 text: TranslationUtils.tr(
-                                                    'pmam_plan_colon'),
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontWeight: FontWeight.w700,
+                                                  'pmam_plan_colon',
                                                 ),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                               ),
                                               TextSpan(
                                                 text: plan,
-                                                style: AppTextStyles.bodyText.copyWith(
-                                                  fontWeight: FontWeight.w500,
-                                                ),
+                                                style: AppTextStyles.bodyText
+                                                    .copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -1722,11 +1847,12 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                           status == '-'
                                               ? '-'
                                               : status.toUpperCase(),
-                                          style: AppTextStyles.bodyText.copyWith(
-                                            fontSize: 9.sp,
-                                            color: statusColor,
-                                            fontWeight: FontWeight.w800,
-                                          ),
+                                          style: AppTextStyles.bodyText
+                                              .copyWith(
+                                                fontSize: 9.sp,
+                                                color: statusColor,
+                                                fontWeight: FontWeight.w800,
+                                              ),
                                         ),
                                       ),
                                     ],
@@ -1751,23 +1877,27 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                       SizedBox(width: 6.w),
                                       RichText(
                                         text: TextSpan(
-                                          style: AppTextStyles.bodyText.copyWith(
-                                            fontSize: 11.sp,
-                                            color: AppColors.textGrey,
-                                          ),
+                                          style: AppTextStyles.bodyText
+                                              .copyWith(
+                                                fontSize: 11.sp,
+                                                color: AppColors.textGrey,
+                                              ),
                                           children: [
                                             TextSpan(
                                               text: TranslationUtils.tr(
-                                                  'pmam_date_colon'),
-                                              style: AppTextStyles.bodyText.copyWith(
-                                                fontWeight: FontWeight.w700,
+                                                'pmam_date_colon',
                                               ),
+                                              style: AppTextStyles.bodyText
+                                                  .copyWith(
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
                                             ),
                                             TextSpan(
                                               text: _fmtDateTimeShort(date),
-                                              style: AppTextStyles.bodyText.copyWith(
-                                                fontWeight: FontWeight.w500,
-                                              ),
+                                              style: AppTextStyles.bodyText
+                                                  .copyWith(
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
                                             ),
                                           ],
                                         ),
@@ -1873,11 +2003,10 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                       vertical: 2.h,
                                     ),
                                     decoration: BoxDecoration(
-                                      color:
-                                          (isBuy
-                                                  ? AppColors.green
-                                                  : AppColors.error)
-                                              .withOpacity(0.12),
+                                      color: (isBuy
+                                              ? AppColors.green
+                                              : AppColors.error)
+                                          .withOpacity(0.12),
                                       borderRadius: BorderRadius.circular(20.r),
                                     ),
                                     child: Text(
@@ -1885,15 +2014,18 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                       style: AppTextStyles.bodyText.copyWith(
                                         fontSize: 9.sp,
                                         fontWeight: FontWeight.w800,
-                                        color: isBuy
-                                            ? AppColors.green
-                                            : AppColors.error,
+                                        color:
+                                            isBuy
+                                                ? AppColors.green
+                                                : AppColors.error,
                                       ),
                                     ),
                                   ),
                                   const Spacer(),
                                   Text(
-                      TranslationUtils.trArgs('pmam_lot_value', {'lot': lot}),
+                                    TranslationUtils.trArgs('pmam_lot_value', {
+                                      'lot': lot,
+                                    }),
                                     style: AppTextStyles.bodyText.copyWith(
                                       fontSize: 11.sp,
                                       color: AppColors.textGrey,
@@ -1906,8 +2038,10 @@ class _PmamInvestorPortalScreenState extends State<PmamInvestorPortalScreen>
                                 children: [
                                   Expanded(
                                     child: Text(
-                      TranslationUtils.trArgs(
-                          'pmam_open_value', {'price': openPrice}),
+                                      TranslationUtils.trArgs(
+                                        'pmam_open_value',
+                                        {'price': openPrice},
+                                      ),
                                       style: AppTextStyles.bodyText.copyWith(
                                         fontSize: 11.sp,
                                         color: AppColors.textGrey,
@@ -1977,7 +2111,10 @@ class _SummaryChip extends StatelessWidget {
           SizedBox(height: 2.h),
           Text(
             label,
-            style: AppTextStyles.bodyText.copyWith(fontSize: 10.sp, color: AppColors.textGrey),
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 10.sp,
+              color: AppColors.textGrey,
+            ),
           ),
         ],
       ),
@@ -2013,11 +2150,12 @@ class _SmallFilterChip extends StatelessWidget {
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 12.sp,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected
-                ? AppColors.isDarkMode
-                      ? AppColors.pureBlack
-                      : AppColors.onColoredBackground
-                : AppColors.textGrey,
+            color:
+                selected
+                    ? AppColors.isDarkMode
+                        ? AppColors.pureBlack
+                        : AppColors.onColoredBackground
+                    : AppColors.textGrey,
           ),
         ),
       ),
@@ -2040,7 +2178,10 @@ class _InvestmentInfoRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: AppColors.textGrey),
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 12.sp,
+              color: AppColors.textGrey,
+            ),
           ),
           Text(
             value,

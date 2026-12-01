@@ -37,12 +37,13 @@ class _IbmSettingsScreenState extends State<IbmSettingsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.tradeBackgroundCenterColor,
-      appBar: widget.embedded
-          ? null
-          : IbmTopHeader(
-              title: languageService.tr('ibm_partner_settings'),
-              showBackButton: false,
-            ),
+      appBar:
+          widget.embedded
+              ? null
+              : IbmTopHeader(
+                title: languageService.tr('ibm_partner_settings'),
+                showBackButton: false,
+              ),
       body: Obx(() {
         final groups = controller.clientVisibilityGroups;
         final selectedIds = controller.selectedVisibleGroupIds;
@@ -384,9 +385,16 @@ class _IbmSettingsScreenState extends State<IbmSettingsScreen> {
 
   Widget _buildMyPlanCard(Map<String, dynamic> myPlan) {
     final plan = myPlan['plan'] is Map ? myPlan['plan'] as Map : {};
-    final planName = plan['name']?.toString() ?? plan['plan_name']?.toString() ?? 'Default Partner Plan';
-    final isActive = plan['is_active'] == true || plan['is_active'] == 1 || plan['is_active'] == null;
-    final List<dynamic> groups = myPlan['groups'] is List ? myPlan['groups'] as List : [];
+    final planName =
+        plan['name']?.toString() ??
+        plan['plan_name']?.toString() ??
+        'Default Partner Plan';
+    final isActive =
+        plan['is_active'] == true ||
+        plan['is_active'] == 1 ||
+        plan['is_active'] == null;
+    final List<dynamic> groups =
+        myPlan['groups'] is List ? myPlan['groups'] as List : [];
 
     return Container(
       padding: EdgeInsets.all(14.w),
@@ -412,7 +420,10 @@ class _IbmSettingsScreenState extends State<IbmSettingsScreen> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                 decoration: BoxDecoration(
-                  color: isActive ? const Color(0xFFE8F5E9) : const Color(0xFFFFEBEE),
+                  color:
+                      isActive
+                          ? const Color(0xFFE8F5E9)
+                          : const Color(0xFFFFEBEE),
                   borderRadius: BorderRadius.circular(4.r),
                 ),
                 child: Text(
@@ -422,7 +433,10 @@ class _IbmSettingsScreenState extends State<IbmSettingsScreen> {
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: isActive ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
+                    color:
+                        isActive
+                            ? const Color(0xFF2E7D32)
+                            : const Color(0xFFC62828),
                   ),
                 ),
               ),

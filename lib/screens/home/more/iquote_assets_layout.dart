@@ -56,8 +56,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
   }
 
   Future<void> _toggleOneClickTrading() async {
-    final currentlyOn =
-        OneClickTradingService.instance.enabledNotifier.value;
+    final currentlyOn = OneClickTradingService.instance.enabledNotifier.value;
     if (currentlyOn) {
       await OneClickTradingService.instance.setOneClickTradingEnabled(false);
     } else {
@@ -509,7 +508,12 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
               SizedBox(height: 14.h),
 
               // 2. Action Hub (Deposit, Withdrawal, Demo, Real)
-              _buildQuickActionHub(cardBg, textPrimary, textSecondary, primaryColor),
+              _buildQuickActionHub(
+                cardBg,
+                textPrimary,
+                textSecondary,
+                primaryColor,
+              ),
               SizedBox(height: 12.h),
 
               // 3. KYC Verification Card (Only when unverified)
@@ -529,7 +533,9 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
 
               // 4. Financial Services Group
               _buildSectionHeader(
-                title: languageService?.tr('general_financial') ?? 'Financial Services',
+                title:
+                    languageService?.tr('general_financial') ??
+                    'Financial Services',
                 textPrimary: textPrimary,
               ),
               SizedBox(height: 8.h),
@@ -538,7 +544,9 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
 
               // 5. Account & Security Settings Group
               _buildSectionHeader(
-                title: languageService?.tr('general_account_security') ?? 'Account & Security',
+                title:
+                    languageService?.tr('general_account_security') ??
+                    'Account & Security',
                 textPrimary: textPrimary,
               ),
               SizedBox(height: 8.h),
@@ -551,7 +559,10 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
     );
   }
 
-  Widget _buildSectionHeader({required String title, required Color textPrimary}) {
+  Widget _buildSectionHeader({
+    required String title,
+    required Color textPrimary,
+  }) {
     return Row(
       children: [
         Container(
@@ -577,11 +588,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
   }
 
   // ── 1. Top Profile Header ───────────────────────────────────────────────
-  Widget _buildTopHeader(
-    Color cardBg,
-    Color textPrimary,
-    Color textSecondary,
-  ) {
+  Widget _buildTopHeader(Color cardBg, Color textPrimary, Color textSecondary) {
     final AuthController? authController =
         Get.isRegistered<AuthController>() ? Get.find<AuthController>() : null;
     final MoreController? moreController =
@@ -596,16 +603,16 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppColors.primary.withValues(alpha: AppColors.isDarkMode ? 0.18 : 0.10),
+            AppColors.primary.withValues(
+              alpha: AppColors.isDarkMode ? 0.18 : 0.10,
+            ),
             cardBg,
             cardBg,
           ],
           stops: const [0.0, 0.55, 1.0],
         ),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.22),
-        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.10),
@@ -794,9 +801,10 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
   ) {
     final AuthController? authController =
         Get.isRegistered<AuthController>() ? Get.find<AuthController>() : null;
-    final languageService = Get.isRegistered<LanguageService>()
-        ? Get.find<LanguageService>()
-        : null;
+    final languageService =
+        Get.isRegistered<LanguageService>()
+            ? Get.find<LanguageService>()
+            : null;
 
     return Obx(() {
       final isLoggedIn =
@@ -819,7 +827,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Text(
-                    'Sign In',
+                    TranslationUtils.tr('login_screen_sign_in'),
                     style: AppTextStyles.bodyText.copyWith(
                       color: textPrimary,
                       fontSize: 14.sp,
@@ -842,7 +850,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   child: Text(
-                    'Get Started',
+                    TranslationUtils.tr('onboarding_get_started'),
                     style: AppTextStyles.bodyText.copyWith(
                       color: Colors.white,
                       fontSize: 14.sp,
@@ -863,25 +871,35 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
             children: [
               Expanded(
                 child: _primaryActionCard(
-                  title: languageService?.tr('iquote_assets_deposit') ?? 'Deposit',
-                  subtitle: languageService?.tr('iquote_assets_deposit_subtitle') ?? 'Instant Add Funds',
+                  title:
+                      languageService?.tr('iquote_assets_deposit') ?? 'Deposit',
+                  subtitle:
+                      languageService?.tr('iquote_assets_deposit_subtitle') ??
+                      'Instant Add Funds',
                   icon: Icons.add_circle_rounded,
                   gradient: const LinearGradient(
                     colors: [Color(0xFF10B981), Color(0xFF059669)],
                   ),
-                  onTap: () => Get.to(
-                    () => FinanceFlowSwitch.deposit(
-                      accountNumber: '',
-                      legacy: () => PaymentMethodsScreen(accountNumber: ''),
-                    ),
-                  ),
+                  onTap:
+                      () => Get.to(
+                        () => FinanceFlowSwitch.deposit(
+                          accountNumber: '',
+                          legacy: () => PaymentMethodsScreen(accountNumber: ''),
+                        ),
+                      ),
                 ),
               ),
               SizedBox(width: 12.w),
               Expanded(
                 child: _primaryActionCard(
-                  title: languageService?.tr('iquote_assets_withdrawal') ?? 'Withdrawal',
-                  subtitle: languageService?.tr('iquote_assets_withdrawal_subtitle') ?? 'Fast Payouts',
+                  title:
+                      languageService?.tr('iquote_assets_withdrawal') ??
+                      'Withdrawal',
+                  subtitle:
+                      languageService?.tr(
+                        'iquote_assets_withdrawal_subtitle',
+                      ) ??
+                      'Fast Payouts',
                   icon: Icons.arrow_circle_up_rounded,
                   gradient: const LinearGradient(
                     colors: [Color(0xFFF97316), Color(0xFFEA580C)],
@@ -898,33 +916,47 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
             children: [
               Expanded(
                 child: _secondaryActionCard(
-                  title: languageService?.tr('iquote_assets_demo_trading') ?? 'Demo Trading',
-                  subtitle: languageService?.tr('iquote_assets_demo_trading_subtitle') ?? 'Practice with \$10k',
+                  title:
+                      languageService?.tr('iquote_assets_demo_trading') ??
+                      'Demo Trading',
+                  subtitle:
+                      languageService?.tr(
+                        'iquote_assets_demo_trading_subtitle',
+                      ) ??
+                      'Practice with \$10k',
                   icon: Icons.play_arrow_rounded,
                   iconColor: const Color(0xFFF59E0B),
                   cardBg: cardBg,
                   textPrimary: textPrimary,
                   textSecondary: textSecondary,
-                  onTap: () => Get.toNamed(
-                    AppPages.CHOOSE_ACCOUNT,
-                    arguments: {'isDemo': true},
-                  ),
+                  onTap:
+                      () => Get.toNamed(
+                        AppPages.CHOOSE_ACCOUNT,
+                        arguments: {'isDemo': true},
+                      ),
                 ),
               ),
               SizedBox(width: 12.w),
               Expanded(
                 child: _secondaryActionCard(
-                  title: languageService?.tr('iquote_assets_live_account') ?? 'Live Account',
-                  subtitle: languageService?.tr('iquote_assets_live_account_subtitle') ?? 'Trade Real Markets',
+                  title:
+                      languageService?.tr('iquote_assets_live_account') ??
+                      'Live Account',
+                  subtitle:
+                      languageService?.tr(
+                        'iquote_assets_live_account_subtitle',
+                      ) ??
+                      'Trade Real Markets',
                   icon: Icons.account_balance_wallet_rounded,
                   iconColor: const Color(0xFF10B981),
                   cardBg: cardBg,
                   textPrimary: textPrimary,
                   textSecondary: textSecondary,
-                  onTap: () => Get.toNamed(
-                    AppPages.CHOOSE_ACCOUNT,
-                    arguments: {'isDemo': false},
-                  ),
+                  onTap:
+                      () => Get.toNamed(
+                        AppPages.CHOOSE_ACCOUNT,
+                        arguments: {'isDemo': false},
+                      ),
                 ),
               ),
             ],
@@ -1017,9 +1049,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: AppColors.border.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -1082,10 +1112,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
   }
 
   // ── 3. Dynamic Financial Services Group ───────────────────────────────────
-  Widget _buildDynamicServicesGroup(
-    Color cardBg,
-    Color textPrimary,
-  ) {
+  Widget _buildDynamicServicesGroup(Color cardBg, Color textPrimary) {
     return Obx(() {
       final modulesService =
           Get.isRegistered<EnabledModulesService>()
@@ -1107,7 +1134,9 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
           icon: Icons.dashboard_rounded,
           iconColor: const Color(0xFF3B82F6),
           title: languageService?.tr('dashboard_title') ?? 'Trading Dashboard',
-          subtitle: languageService?.tr('iquote_assets_dashboard_subtitle') ?? 'Overview of balances & metrics',
+          subtitle:
+              languageService?.tr('iquote_assets_dashboard_subtitle') ??
+              'Overview of balances & metrics',
           textPrimary: textPrimary,
           onTap: () => showDashboardBottomSheet(context),
         ),
@@ -1119,42 +1148,52 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
           icon: Icons.account_balance_wallet_rounded,
           iconColor: const Color(0xFF10B981),
           title: languageService?.tr('general_finance') ?? 'Finance & Wallet',
-          subtitle: languageService?.tr('iquote_assets_finance_subtitle') ?? 'Transfer, history & methods',
+          subtitle:
+              languageService?.tr('iquote_assets_finance_subtitle') ??
+              'Transfer, history & methods',
           textPrimary: textPrimary,
           onTap: () => Get.toNamed(AppPages.FINANCE),
         ),
       );
 
       // IB Dashboard
-      if (EnabledModulesService.flags.ib) items.add(
-        _buildModernOptionTile(
-          icon: Icons.handshake_rounded,
-          iconColor: const Color(0xFFF97316),
-          title: languageService?.tr('more_dashboard') ?? 'IB Partner Portal',
-          subtitle: languageService?.tr('iquote_assets_ib_subtitle') ?? 'Commissions & client tree',
-          badgeText:
-              languageService?.tr('iquote_assets_badge_earn') ?? 'Earn',
-          badgeColor: const Color(0xFFF97316),
-          textPrimary: textPrimary,
-          onTap: () async => await _handleSwitchToIB(),
-        ),
-      );
+      if (EnabledModulesService.flags.ib)
+        items.add(
+          _buildModernOptionTile(
+            icon: Icons.handshake_rounded,
+            iconColor: const Color(0xFFF97316),
+            title: languageService?.tr('more_dashboard') ?? 'IB Partner Portal',
+            subtitle:
+                languageService?.tr('iquote_assets_ib_subtitle') ??
+                'Commissions & client tree',
+            badgeText:
+                languageService?.tr('iquote_assets_badge_earn') ?? 'Earn',
+            badgeColor: const Color(0xFFF97316),
+            textPrimary: textPrimary,
+            onTap: () async => await _handleSwitchToIB(),
+          ),
+        );
 
       if (showPromotional) {
         items.add(
           _buildModernOptionTile(
             icon: Icons.card_giftcard_rounded,
             iconColor: const Color(0xFFEC4899),
-            title: languageService?.tr('general_promotional') ?? 'Promotions & Rewards',
-            subtitle: languageService?.tr('iquote_assets_promotions_subtitle') ?? 'Bonuses, scratch cards & offers',
+            title:
+                languageService?.tr('general_promotional') ??
+                'Promotions & Rewards',
+            subtitle:
+                languageService?.tr('iquote_assets_promotions_subtitle') ??
+                'Bonuses, scratch cards & offers',
             badgeText:
                 languageService?.tr('iquote_assets_badge_bonus') ?? 'Bonus',
             badgeColor: const Color(0xFFEC4899),
             textPrimary: textPrimary,
-            onTap: () => Get.to(
-              () => const PromotionalScreen(),
-              transition: Transition.rightToLeft,
-            ),
+            onTap:
+                () => Get.to(
+                  () => const PromotionalScreen(),
+                  transition: Transition.rightToLeft,
+                ),
           ),
         );
       }
@@ -1165,9 +1204,10 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
             icon: Icons.auto_awesome_rounded,
             iconColor: const Color(0xFF6366F1),
             title: languageService?.tr('more_copy_trading') ?? 'Copy Trading',
-            subtitle: languageService?.tr('iquote_assets_copy_trading_subtitle') ?? 'Follow top verified master traders',
-            badgeText:
-                languageService?.tr('iquote_assets_badge_pro') ?? 'Pro',
+            subtitle:
+                languageService?.tr('iquote_assets_copy_trading_subtitle') ??
+                'Follow top verified master traders',
+            badgeText: languageService?.tr('iquote_assets_badge_pro') ?? 'Pro',
             badgeColor: const Color(0xFF6366F1),
             textPrimary: textPrimary,
             onTap: () => Get.toNamed(AppPages.COPY_TRADING_MAIN),
@@ -1180,8 +1220,12 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
         _buildModernOptionTile(
           icon: Icons.notifications_active_rounded,
           iconColor: const Color(0xFFF59E0B),
-          title: languageService?.trf('general_notifications', 'Notifications') ?? 'Notifications',
-          subtitle: languageService?.tr('iquote_assets_notifications_subtitle') ?? 'Price alerts & account updates',
+          title:
+              languageService?.trf('general_notifications', 'Notifications') ??
+              'Notifications',
+          subtitle:
+              languageService?.tr('iquote_assets_notifications_subtitle') ??
+              'Price alerts & account updates',
           textPrimary: textPrimary,
           onTap: () => Get.toNamed(AppPages.NOTIFICATIONS),
         ),
@@ -1193,7 +1237,9 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
             icon: Icons.emoji_events_rounded,
             iconColor: const Color(0xFFEAB308),
             title: DemoContestMenu.label,
-            subtitle: languageService?.tr('iquote_assets_contests_subtitle') ?? 'Compete risk-free for real cash prizes',
+            subtitle:
+                languageService?.tr('iquote_assets_contests_subtitle') ??
+                'Compete risk-free for real cash prizes',
             badgeText: languageService?.tr('iquote_assets_badge_win') ?? 'Win',
             badgeColor: const Color(0xFFEAB308),
             textPrimary: textPrimary,
@@ -1207,8 +1253,18 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
           _buildModernOptionTile(
             icon: Icons.insights_rounded,
             iconColor: const Color(0xFF3B82F6),
-            title: languageService?.trf('trading_central_title', 'Trading Central') ?? 'Trading Central',
-            subtitle: languageService?.trf('trading_central_subtitle', 'Market analysis, calendar & education') ?? 'Market analysis, calendar & education',
+            title:
+                languageService?.trf(
+                  'trading_central_title',
+                  'Trading Central',
+                ) ??
+                'Trading Central',
+            subtitle:
+                languageService?.trf(
+                  'trading_central_subtitle',
+                  'Market analysis, calendar & education',
+                ) ??
+                'Market analysis, calendar & education',
             textPrimary: textPrimary,
             onTap: () => Get.toNamed(AppPages.TRADING_CENTRAL),
           ),
@@ -1219,9 +1275,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
@@ -1243,10 +1297,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
   }
 
   // ── 4. Account & Security Settings Group ───────────────────────────────────
-  Widget _buildSecuritySettingsGroup(
-    Color cardBg,
-    Color textPrimary,
-  ) {
+  Widget _buildSecuritySettingsGroup(Color cardBg, Color textPrimary) {
     final AuthController? authController =
         Get.isRegistered<AuthController>() ? Get.find<AuthController>() : null;
     final languageService =
@@ -1262,9 +1313,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: AppColors.border.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -1276,24 +1325,27 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
       child: Column(
         children: [
           // 1. Support / Customer Service
-            _buildModernOptionTile(
-              icon: Icons.support_agent_rounded,
-              iconColor: const Color(0xFF10B981),
-              title: languageService?.tr('ticket_title') ??
-                  languageService?.tr('support') ??
-                  '24/7 Support & Helpdesk',
-              subtitle: languageService?.tr('iquote_assets_support_subtitle') ?? 'Submit tickets & live assistance',
-              textPrimary: textPrimary,
-              onTap: () => Get.toNamed(AppPages.TICKET_LIST),
-            ),
-            _buildDivider(),
-          
+          _buildModernOptionTile(
+            icon: Icons.support_agent_rounded,
+            iconColor: const Color(0xFF10B981),
+            title:
+                languageService?.tr('ticket_title') ??
+                languageService?.tr('support') ??
+                '24/7 Support & Helpdesk',
+            subtitle:
+                languageService?.tr('iquote_assets_support_subtitle') ??
+                'Submit tickets & live assistance',
+            textPrimary: textPrimary,
+            onTap: () => Get.toNamed(AppPages.TICKET_LIST),
+          ),
+          _buildDivider(),
 
           // 2. Theme Switcher
           _buildModernOptionTile(
-            icon: AppColors.isDarkMode
-                ? Icons.light_mode_rounded
-                : Icons.dark_mode_rounded,
+            icon:
+                AppColors.isDarkMode
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded,
             iconColor: const Color(0xFFF59E0B),
             title: languageService?.tr('theme') ?? 'Theme Appearance',
             subtitle:
@@ -1309,14 +1361,17 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
 
           // 3. One Click Trading with Switch
           ValueListenableBuilder<bool>(
-            valueListenable:
-                OneClickTradingService.instance.enabledNotifier,
+            valueListenable: OneClickTradingService.instance.enabledNotifier,
             builder: (context, enabled, _) {
               return _buildModernOptionTile(
                 icon: Icons.touch_app_rounded,
                 iconColor: AppColors.primary,
-                title: Get.find<LanguageService>().tr('more_screen_one_click_trading'),
-                subtitle: languageService?.tr('iquote_assets_one_click_subtitle') ?? 'Instant order execution without confirmation',
+                title: Get.find<LanguageService>().tr(
+                  'more_screen_one_click_trading',
+                ),
+                subtitle:
+                    languageService?.tr('iquote_assets_one_click_subtitle') ??
+                    'Instant order execution without confirmation',
                 textPrimary: textPrimary,
                 trailing: Switch.adaptive(
                   value: enabled,
@@ -1332,8 +1387,11 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
           _buildModernOptionTile(
             icon: Icons.fingerprint_rounded,
             iconColor: const Color(0xFF06B6D4),
-            title: languageService?.tr('biometric_login') ?? 'Biometric & Face ID',
-            subtitle: languageService?.tr('iquote_assets_biometric_subtitle') ?? 'Secure fingerprint or face unlock',
+            title:
+                languageService?.tr('biometric_login') ?? 'Biometric & Face ID',
+            subtitle:
+                languageService?.tr('iquote_assets_biometric_subtitle') ??
+                'Secure fingerprint or face unlock',
             textPrimary: textPrimary,
             trailing: Switch.adaptive(
               value: _isBiometricEnabled,
@@ -1348,7 +1406,9 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
             icon: Icons.lock_reset_rounded,
             iconColor: const Color(0xFFF97316),
             title: languageService?.tr('change_password') ?? 'Change Password',
-            subtitle: languageService?.tr('iquote_assets_change_password_subtitle') ?? 'Update your security credentials',
+            subtitle:
+                languageService?.tr('iquote_assets_change_password_subtitle') ??
+                'Update your security credentials',
             textPrimary: textPrimary,
             onTap: () => Get.toNamed(AppPages.CHANGE_PASSWORD),
           ),
@@ -1358,8 +1418,12 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
           _buildModernOptionTile(
             icon: Icons.security_rounded,
             iconColor: const Color(0xFF8B5CF6),
-            title: languageService?.tr('two_factor_authentication') ?? 'Two-Factor Auth (2FA)',
-            subtitle: languageService?.tr('iquote_assets_two_factor_subtitle') ?? 'Additional security layer for withdrawals',
+            title:
+                languageService?.tr('two_factor_authentication') ??
+                'Two-Factor Auth (2FA)',
+            subtitle:
+                languageService?.tr('iquote_assets_two_factor_subtitle') ??
+                'Additional security layer for withdrawals',
             textPrimary: textPrimary,
             onTap: () => Get.toNamed(AppPages.TWO_FACTOR_AUTH),
           ),
@@ -1386,7 +1450,11 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
               icon: Icons.delete_outline_rounded,
               iconColor: const Color(0xFFEF4444),
               title: languageService?.tr('delete_account') ?? 'Delete Account',
-              subtitle: languageService?.tr('iquote_assets_delete_account_subtitle') ?? 'Permanently close account and data',
+              subtitle:
+                  languageService?.tr(
+                    'iquote_assets_delete_account_subtitle',
+                  ) ??
+                  'Permanently close account and data',
               textPrimary: const Color(0xFFEF4444),
               onTap: () => _showDeleteAccountDialog(context, authController),
             ),
@@ -1397,7 +1465,9 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
               icon: Icons.logout_rounded,
               iconColor: const Color(0xFFEF4444),
               title: languageService?.tr('more_logout') ?? 'Log Out',
-              subtitle: languageService?.tr('iquote_assets_logout_subtitle') ?? 'Sign out from this session',
+              subtitle:
+                  languageService?.tr('iquote_assets_logout_subtitle') ??
+                  'Sign out from this session',
               textPrimary: const Color(0xFFEF4444),
               onTap: () => _showLogoutDialog(context, authController),
             ),
@@ -1435,9 +1505,7 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
                   color: iconColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(11.r),
                 ),
-                child: Center(
-                  child: Icon(icon, color: iconColor, size: 20.sp),
-                ),
+                child: Center(child: Icon(icon, color: iconColor, size: 20.sp)),
               ),
               SizedBox(width: 12.w),
 
@@ -1463,9 +1531,13 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
                         if (badgeText != null) ...[
                           SizedBox(width: 6.w),
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.5.h),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 6.w,
+                              vertical: 1.5.h,
+                            ),
                             decoration: BoxDecoration(
-                              color: (badgeColor ?? AppColors.primary).withValues(alpha: 0.14),
+                              color: (badgeColor ?? AppColors.primary)
+                                  .withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(6.r),
                             ),
                             child: Text(
@@ -1648,7 +1720,9 @@ class _VerifyAccountCard extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: completion / 100,
                         minHeight: 4.h,
-                        backgroundColor: AppColors.border.withValues(alpha: 0.4),
+                        backgroundColor: AppColors.border.withValues(
+                          alpha: 0.4,
+                        ),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           AppColors.primary,
                         ),

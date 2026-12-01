@@ -826,7 +826,11 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        '${widget.position.action} ${widget.position.volume} ${_getDisplaySymbol(widget.position.symbol)} at ${widget.position.entryPrice}',
+                        TranslationUtils.trArgs('edit_order_position_summary', {
+                          'order':
+                              '${widget.position.action} ${widget.position.volume} ${_getDisplaySymbol(widget.position.symbol)}',
+                          'price': '${widget.position.entryPrice}',
+                        }),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.label.copyWith(

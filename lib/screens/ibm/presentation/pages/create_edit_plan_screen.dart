@@ -11,11 +11,7 @@ class CreateEditPlanScreen extends StatefulWidget {
   final int? planId;
   final bool readOnly;
 
-  const CreateEditPlanScreen({
-    super.key,
-    this.planId,
-    this.readOnly = false,
-  });
+  const CreateEditPlanScreen({super.key, this.planId, this.readOnly = false});
 
   @override
   State<CreateEditPlanScreen> createState() => _CreateEditPlanScreenState();
@@ -99,36 +95,96 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
         'group_id': 1,
         'name': 'Standard',
         'categories': [
-          {'category_id': 1, 'name': 'Forex / Currency', 'max_rate': 10.0, 'max_allowed': 10.0},
-          {'category_id': 2, 'name': 'Metals / Commodities', 'max_rate': 10.0, 'max_allowed': 10.0},
-          {'category_id': 3, 'name': 'Indices', 'max_rate': 5.0, 'max_allowed': 5.0},
-          {'category_id': 4, 'name': 'Crypto', 'max_rate': 15.0, 'max_allowed': 15.0},
+          {
+            'category_id': 1,
+            'name': 'Forex / Currency',
+            'max_rate': 10.0,
+            'max_allowed': 10.0,
+          },
+          {
+            'category_id': 2,
+            'name': 'Metals / Commodities',
+            'max_rate': 10.0,
+            'max_allowed': 10.0,
+          },
+          {
+            'category_id': 3,
+            'name': 'Indices',
+            'max_rate': 5.0,
+            'max_allowed': 5.0,
+          },
+          {
+            'category_id': 4,
+            'name': 'Crypto',
+            'max_rate': 15.0,
+            'max_allowed': 15.0,
+          },
         ],
       },
       {
         'group_id': 2,
         'name': 'PRO',
         'categories': [
-          {'category_id': 1, 'name': 'Forex / Currency', 'max_rate': 8.0, 'max_allowed': 8.0},
-          {'category_id': 2, 'name': 'Metals / Commodities', 'max_rate': 8.0, 'max_allowed': 8.0},
-          {'category_id': 3, 'name': 'Indices', 'max_rate': 4.0, 'max_allowed': 4.0},
-          {'category_id': 4, 'name': 'Crypto', 'max_rate': 10.0, 'max_allowed': 10.0},
+          {
+            'category_id': 1,
+            'name': 'Forex / Currency',
+            'max_rate': 8.0,
+            'max_allowed': 8.0,
+          },
+          {
+            'category_id': 2,
+            'name': 'Metals / Commodities',
+            'max_rate': 8.0,
+            'max_allowed': 8.0,
+          },
+          {
+            'category_id': 3,
+            'name': 'Indices',
+            'max_rate': 4.0,
+            'max_allowed': 4.0,
+          },
+          {
+            'category_id': 4,
+            'name': 'Crypto',
+            'max_rate': 10.0,
+            'max_allowed': 10.0,
+          },
         ],
       },
       {
         'group_id': 3,
         'name': 'PRO 25',
         'categories': [
-          {'category_id': 1, 'name': 'Forex / Currency', 'max_rate': 6.0, 'max_allowed': 6.0},
-          {'category_id': 2, 'name': 'Metals / Commodities', 'max_rate': 6.0, 'max_allowed': 6.0},
+          {
+            'category_id': 1,
+            'name': 'Forex / Currency',
+            'max_rate': 6.0,
+            'max_allowed': 6.0,
+          },
+          {
+            'category_id': 2,
+            'name': 'Metals / Commodities',
+            'max_rate': 6.0,
+            'max_allowed': 6.0,
+          },
         ],
       },
       {
         'group_id': 4,
         'name': 'Standard 30',
         'categories': [
-          {'category_id': 1, 'name': 'Forex / Currency', 'max_rate': 10.0, 'max_allowed': 10.0},
-          {'category_id': 2, 'name': 'Metals / Commodities', 'max_rate': 10.0, 'max_allowed': 10.0},
+          {
+            'category_id': 1,
+            'name': 'Forex / Currency',
+            'max_rate': 10.0,
+            'max_allowed': 10.0,
+          },
+          {
+            'category_id': 2,
+            'name': 'Metals / Commodities',
+            'max_rate': 10.0,
+            'max_allowed': 10.0,
+          },
         ],
       },
     ];
@@ -148,7 +204,8 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
     }
 
     // Parse symbol catalogue
-    if (payload['symbol_catalogue'] is Map && payload['symbol_catalogue']['names'] is Map) {
+    if (payload['symbol_catalogue'] is Map &&
+        payload['symbol_catalogue']['names'] is Map) {
       final names = payload['symbol_catalogue']['names'] as Map;
       names.forEach((k, v) {
         final id = int.tryParse(k.toString());
@@ -161,27 +218,49 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
     }
 
     if (widget.planId != null) {
-      final planData = payload['plan'] is Map ? payload['plan'] as Map : payload;
-      _nameController.text = planData['name']?.toString() ?? planData['plan_name']?.toString() ?? '';
+      final planData =
+          payload['plan'] is Map ? payload['plan'] as Map : payload;
+      _nameController.text =
+          planData['name']?.toString() ??
+          planData['plan_name']?.toString() ??
+          '';
       _descController.text = planData['description']?.toString() ?? '';
-      _isActive = planData['is_active'] == true || planData['is_active'] == 1 || planData['is_active'] == null;
+      _isActive =
+          planData['is_active'] == true ||
+          planData['is_active'] == 1 ||
+          planData['is_active'] == null;
     }
 
     // Parse selected/draft groups
-    final draftList = payload['draft'] ?? payload['groups'] ?? payload['plan_groups'] ?? [];
+    final draftList =
+        payload['draft'] ?? payload['groups'] ?? payload['plan_groups'] ?? [];
     if (draftList is List) {
       for (var group in draftList) {
         if (group is! Map) continue;
-        int groupId = int.tryParse((group['group_id'] ?? group['id'] ?? group['plan_group_id'] ?? 0).toString()) ?? 0;
-        int planGroupId = int.tryParse((group['plan_group_id'] ?? groupId).toString()) ?? groupId;
+        int groupId =
+            int.tryParse(
+              (group['group_id'] ?? group['id'] ?? group['plan_group_id'] ?? 0)
+                  .toString(),
+            ) ??
+            0;
+        int planGroupId =
+            int.tryParse((group['plan_group_id'] ?? groupId).toString()) ??
+            groupId;
         if (groupId != 0) {
           final ratesMap = <String, dynamic>{};
           if (group['rates'] is Map) {
-            (group['rates'] as Map).forEach((k, v) => ratesMap[k.toString()] = v);
+            (group['rates'] as Map).forEach(
+              (k, v) => ratesMap[k.toString()] = v,
+            );
           } else if (group['categories'] is List) {
             for (var c in group['categories']) {
               if (c is Map) {
-                final catId = (c['symbol_category_id'] ?? c['category_id'] ?? c['id'] ?? '').toString();
+                final catId =
+                    (c['symbol_category_id'] ??
+                            c['category_id'] ??
+                            c['id'] ??
+                            '')
+                        .toString();
                 final rate = c['rate'] ?? c['given'] ?? c['amount'] ?? 0;
                 ratesMap[catId] = rate;
               }
@@ -190,7 +269,9 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
 
           final symRatesMap = <String, dynamic>{};
           if (group['symbol_rates'] is Map) {
-            (group['symbol_rates'] as Map).forEach((k, v) => symRatesMap[k.toString()] = v);
+            (group['symbol_rates'] as Map).forEach(
+              (k, v) => symRatesMap[k.toString()] = v,
+            );
           } else if (group['symbols'] is List) {
             for (var s in group['symbols']) {
               if (s is Map) {
@@ -231,14 +312,20 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
       // Also check if any group in caps has given rates
       for (var cap in _availableCaps) {
         if (cap is! Map) continue;
-        int gId = int.tryParse((cap['group_id'] ?? cap['id'] ?? 0).toString()) ?? 0;
+        int gId =
+            int.tryParse((cap['group_id'] ?? cap['id'] ?? 0).toString()) ?? 0;
         if (gId != 0 && !_selectedGroups.containsKey(gId)) {
           bool hasGiven = false;
           final rMap = <String, dynamic>{};
           if (cap['categories'] is List) {
             for (var c in cap['categories']) {
               if (c is Map && c['given'] != null) {
-                final catId = (c['symbol_category_id'] ?? c['category_id'] ?? c['id'] ?? '').toString();
+                final catId =
+                    (c['symbol_category_id'] ??
+                            c['category_id'] ??
+                            c['id'] ??
+                            '')
+                        .toString();
                 rMap[catId] = c['given'];
                 hasGiven = true;
               }
@@ -255,7 +342,8 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
           }
         }
       }
-    } else if (payload['template'] is Map && payload['template']['caps'] is List) {
+    } else if (payload['template'] is Map &&
+        payload['template']['caps'] is List) {
       _availableCaps = List.from(payload['template']['caps']);
     } else if (payload['groups'] is List && _availableCaps.isEmpty) {
       _availableCaps = List.from(payload['groups']);
@@ -394,18 +482,19 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
         backgroundColor: AppColors.whiteColor,
         elevation: 1,
         iconTheme: IconThemeData(color: AppColors.textPrimary),
-        bottom: widget.readOnly
-            ? null
-            : TabBar(
-                controller: _tabController,
-                labelColor: AppColors.primary,
-                unselectedLabelColor: AppColors.textSecondary,
-                indicatorColor: AppColors.primary,
-                tabs: [
-                  Tab(text: TranslationUtils.tr('ibm_step_1_details')),
-                  Tab(text: TranslationUtils.tr('ibm_step_2_groups_rates')),
-                ],
-              ),
+        bottom:
+            widget.readOnly
+                ? null
+                : TabBar(
+                  controller: _tabController,
+                  labelColor: AppColors.primary,
+                  unselectedLabelColor: AppColors.textSecondary,
+                  indicatorColor: AppColors.primary,
+                  tabs: [
+                    Tab(text: TranslationUtils.tr('ibm_step_1_details')),
+                    Tab(text: TranslationUtils.tr('ibm_step_2_groups_rates')),
+                  ],
+                ),
       ),
       body:
           _isLoading
@@ -442,64 +531,64 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
                 child: SafeArea(
                   top: false,
                   child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    TextButton(
-                      onPressed: () => Get.back(),
-                      style: TextButton.styleFrom(minimumSize: Size.zero),
-                      child: Text(
-                        TranslationUtils.tr('account_management_cancel'),
-                        style: TextStyle(color: AppColors.textSecondary),
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      TextButton(
+                        onPressed: () => Get.back(),
+                        style: TextButton.styleFrom(minimumSize: Size.zero),
+                        child: Text(
+                          TranslationUtils.tr('account_management_cancel'),
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
                       ),
-                    ),
-                    ElevatedButton(
-                      onPressed:
-                          _isSubmitting
-                              ? null
-                              : () {
-                                if (_tabController.index == 0) {
-                                  if (_formKey.currentState!.validate()) {
-                                    _tabController.animateTo(1);
+                      ElevatedButton(
+                        onPressed:
+                            _isSubmitting
+                                ? null
+                                : () {
+                                  if (_tabController.index == 0) {
+                                    if (_formKey.currentState!.validate()) {
+                                      _tabController.animateTo(1);
+                                    }
+                                  } else {
+                                    _submit();
                                   }
-                                } else {
-                                  _submit();
-                                }
-                              },
-                      style: ElevatedButton.styleFrom(
-                        minimumSize:
-                            Size.zero, // Override global infinite width
-                        backgroundColor: AppColors.primary,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 24.w,
-                          vertical: 12.h,
+                                },
+                        style: ElevatedButton.styleFrom(
+                          minimumSize:
+                              Size.zero, // Override global infinite width
+                          backgroundColor: AppColors.primary,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 24.w,
+                            vertical: 12.h,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
+                        child:
+                            _isSubmitting
+                                ? SizedBox(
+                                  width: 20.w,
+                                  height: 20.w,
+                                  child: CircularProgressIndicator(
+                                    color: AppColors.whiteColor,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : Text(
+                                  _tabController.index == 0
+                                      ? TranslationUtils.tr(
+                                        'ibm_next_groups_and_rates',
+                                      )
+                                      : TranslationUtils.tr('ibm_save_plan'),
+                                  style: TextStyle(
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                       ),
-                      child:
-                          _isSubmitting
-                              ? SizedBox(
-                                width: 20.w,
-                                height: 20.w,
-                                child: CircularProgressIndicator(
-                                  color: AppColors.whiteColor,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                              : Text(
-                                _tabController.index == 0
-                                    ? TranslationUtils.tr(
-                                      'ibm_next_groups_and_rates',
-                                    )
-                                    : TranslationUtils.tr('ibm_save_plan'),
-                                style: TextStyle(
-                                  color: AppColors.whiteColor,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                    ),
-                  ],
+                    ],
                   ),
                 ),
               ),
@@ -577,13 +666,14 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
             ),
             value: _isActive,
             contentPadding: EdgeInsets.zero,
-            onChanged: widget.readOnly
-                ? null
-                : (val) {
-                    setState(() {
-                      _isActive = val;
-                    });
-                  },
+            onChanged:
+                widget.readOnly
+                    ? null
+                    : (val) {
+                      setState(() {
+                        _isActive = val;
+                      });
+                    },
           ),
         ],
       ),
@@ -621,10 +711,7 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.all(16.w),
-            child: _buildDetailsFields(),
-          ),
+          Padding(padding: EdgeInsets.all(16.w), child: _buildDetailsFields()),
           _buildInfoBanner(),
           if (_availableCaps.isEmpty)
             Padding(
@@ -743,7 +830,11 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
                             });
                           },
                           style: TextButton.styleFrom(minimumSize: Size.zero),
-                          icon: Icon(Icons.close, size: 16.w, color: Colors.red),
+                          icon: Icon(
+                            Icons.close,
+                            size: 16.w,
+                            color: Colors.red,
+                          ),
                           label: Text(
                             TranslationUtils.tr('general_remove'),
                             style: const TextStyle(color: Colors.red),
@@ -823,7 +914,7 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
                 Expanded(
                   flex: 3,
                   child: Text(
-                    'INSTRUMENT',
+                    TranslationUtils.tr('ibm_instrument').toUpperCase(),
                     style: TextStyle(
                       fontSize: 10.sp,
                       fontWeight: FontWeight.bold,
@@ -939,7 +1030,11 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
                       flex: 3,
                       child: TextFormField(
                         initialValue:
-                            currentRate > 0 ? (currentRate % 1 == 0 ? currentRate.toInt().toString() : currentRate.toString()) : '',
+                            currentRate > 0
+                                ? (currentRate % 1 == 0
+                                    ? currentRate.toInt().toString()
+                                    : currentRate.toString())
+                                : '',
                         readOnly: widget.readOnly,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
@@ -999,7 +1094,7 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
                   Expanded(
                     flex: 3,
                     child: Text(
-                      'SYMBOL',
+                      TranslationUtils.tr('ibm_symbol').toUpperCase(),
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.bold,
@@ -1100,7 +1195,11 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
                       flex: 3,
                       child: TextFormField(
                         initialValue:
-                            currentRate > 0 ? (currentRate % 1 == 0 ? currentRate.toInt().toString() : currentRate.toString()) : '',
+                            currentRate > 0
+                                ? (currentRate % 1 == 0
+                                    ? currentRate.toInt().toString()
+                                    : currentRate.toString())
+                                : '',
                         readOnly: widget.readOnly,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
@@ -1168,9 +1267,15 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
                       controller: blockController,
                       decoration: InputDecoration(
                         hintText: TranslationUtils.tr('ibm_symbol_name_hint'),
-                        hintStyle: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
+                        hintStyle: TextStyle(
+                          fontSize: 12.sp,
+                          color: AppColors.textSecondary,
+                        ),
                         border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 8.h,
+                        ),
                       ),
                     ),
                   ),
@@ -1192,8 +1297,13 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
                   style: ElevatedButton.styleFrom(
                     minimumSize: Size.zero,
                     backgroundColor: AppColors.primary,
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.r)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 8.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
                   ),
                 ),
               ],
@@ -1209,24 +1319,35 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
             Wrap(
               spacing: 6.w,
               runSpacing: 6.h,
-              children: blockedSymbols.map((sym) {
-                return Chip(
-                  label: Text(sym.toString(), style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600)),
-                  deleteIcon:
-                      widget.readOnly ? null : const Icon(Icons.close, size: 14),
-                  onDeleted: widget.readOnly
-                      ? null
-                      : () {
-                          setState(() {
-                            blockedSymbols.remove(sym);
-                            _selectedGroups[groupId]!['blocked'] = blockedSymbols;
-                          });
-                        },
-                  backgroundColor: Colors.red.shade50,
-                  deleteIconColor: Colors.red,
-                  side: BorderSide(color: Colors.red.shade200),
-                );
-              }).toList(),
+              children:
+                  blockedSymbols.map((sym) {
+                    return Chip(
+                      label: Text(
+                        sym.toString(),
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      deleteIcon:
+                          widget.readOnly
+                              ? null
+                              : const Icon(Icons.close, size: 14),
+                      onDeleted:
+                          widget.readOnly
+                              ? null
+                              : () {
+                                setState(() {
+                                  blockedSymbols.remove(sym);
+                                  _selectedGroups[groupId]!['blocked'] =
+                                      blockedSymbols;
+                                });
+                              },
+                      backgroundColor: Colors.red.shade50,
+                      deleteIconColor: Colors.red,
+                      side: BorderSide(color: Colors.red.shade200),
+                    );
+                  }).toList(),
             ),
           ],
         ],

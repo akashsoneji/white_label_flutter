@@ -64,15 +64,15 @@ class _IbmWalletScreenState extends State<IbmWalletScreen>
         leading: Builder(
           builder:
               (ctx) => IconButton(
-          icon: SvgPicture.asset(
-            'assets/svg/ib_dashboard/home.svg',
-            colorFilter: ColorFilter.mode(
-              AppColors.textPrimary,
-              BlendMode.srcIn,
-            ),
-          ),
-          onPressed: () => Get.offAllNamed(AppPages.TRADING),
-        ),
+                icon: SvgPicture.asset(
+                  'assets/svg/ib_dashboard/home.svg',
+                  colorFilter: ColorFilter.mode(
+                    AppColors.textPrimary,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                onPressed: () => Get.offAllNamed(AppPages.TRADING),
+              ),
         ),
         titleSpacing: 0,
         title: Text(
@@ -222,9 +222,7 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
 
   String _currency() {
     final w = _wallet0();
-    return (w['currency'] ??
-            _ibmController.walletData['currency'] ??
-            'USD')
+    return (w['currency'] ?? _ibmController.walletData['currency'] ?? 'USD')
         .toString();
   }
 
@@ -420,31 +418,32 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
     final reasonCtrl = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(TranslationUtils.tr('ibm_cancel_payout')),
-        content: TextField(
-          controller: reasonCtrl,
-          decoration: InputDecoration(
-            labelText: TranslationUtils.tr('ibm_reason_optional'),
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(TranslationUtils.tr('ibm_keep')),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: AppColors.whiteColor,
-              elevation: 0,
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(TranslationUtils.tr('ibm_cancel_payout')),
+            content: TextField(
+              controller: reasonCtrl,
+              decoration: InputDecoration(
+                labelText: TranslationUtils.tr('ibm_reason_optional'),
+                border: const OutlineInputBorder(),
+              ),
             ),
-            child: Text(TranslationUtils.tr('ibm_cancel_payout')),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(TranslationUtils.tr('ibm_keep')),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: AppColors.whiteColor,
+                  elevation: 0,
+                ),
+                child: Text(TranslationUtils.tr('ibm_cancel_payout')),
+              ),
+            ],
           ),
-        ],
-      ),
     );
 
     final reason = reasonCtrl.text.trim();
@@ -479,13 +478,17 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
     return Obx(() {
       final wallet = _ibmController.walletData;
       final w0 = _wallet0(wallet);
-      final availableBalance = w0['balance'] ??
+      final availableBalance =
+          w0['balance'] ??
           w0['available'] ??
           wallet['unpaid_balance'] ??
           wallet['balance'] ??
           0;
       final pendingPayout =
-          w0['pending_payout'] ?? wallet['pending_payout'] ?? wallet['locked'] ?? 0;
+          w0['pending_payout'] ??
+          wallet['pending_payout'] ??
+          wallet['locked'] ??
+          0;
       final earnedAllTime =
           w0['lifetime_earned'] ?? wallet['lifetime_earned'] ?? 0;
       final paidOut = w0['lifetime_paid'] ?? wallet['lifetime_paid'] ?? 0;
@@ -587,7 +590,8 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
                   Obx(() {
                     final w = _ibmController.walletData;
                     final block = _wallet0(w);
-                    final isFrozen = (block['is_frozen'] ?? w['is_frozen']) == true;
+                    final isFrozen =
+                        (block['is_frozen'] ?? w['is_frozen']) == true;
                     // Doc §7: can_withdraw && !is_frozen && !open_payout_status
                     // && balance >= minimum_payout. can_withdraw defaults true
                     // when the server omits it.
@@ -598,25 +602,26 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
                         (block['can_withdraw'] ?? w['can_withdraw']) != false;
                     final openPayoutStatus =
                         block['open_payout_status'] ?? w['open_payout_status'];
-                    final hasOpenPayout = openPayoutStatus != null &&
+                    final hasOpenPayout =
+                        openPayoutStatus != null &&
                         openPayoutStatus.toString().isNotEmpty;
-                    final canRequest = canWithdrawFlag &&
+                    final canRequest =
+                        canWithdrawFlag &&
                         !isFrozen &&
                         !hasOpenPayout &&
                         _asNum(availableBalance) >= _minPayout();
                     return ElevatedButton(
-                      onPressed: 
-                      canRequest
-                          ?
-                           () {
-                              if (FeatureMaintenance.blockIfActive(
-                                MaintenanceFeature.ibWithdrawal,
-                              )) {
-                                return;
+                      onPressed:
+                          canRequest
+                              ? () {
+                                if (FeatureMaintenance.blockIfActive(
+                                  MaintenanceFeature.ibWithdrawal,
+                                )) {
+                                  return;
+                                }
+                                Get.toNamed(AppPages.WITHDRAWAL);
                               }
-                              Get.toNamed(AppPages.WITHDRAWAL);
-                            }
-                          : null,
+                              : null,
                       style: ElevatedButton.styleFrom(
                         minimumSize: Size.zero,
                         backgroundColor: AppColors.primary,
@@ -702,256 +707,260 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
             ),
             SizedBox(height: 14.h),
             if (_selectedSubTab == 'Earnings') ...[
-            Divider(color: AppColors.divider),
-            SizedBox(height: 10.h),
-            Row(
-              children: [
-                PopupMenuButton<String>(
-                  onSelected: _onFilterSelected,
-                  offset: const Offset(0, 30),
-                  color: AppColors.card,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  itemBuilder: (BuildContext context) {
-                    return _filterOptions.keys.map((String choice) {
-                      return PopupMenuItem<String>(
-                        value: choice,
-                        child: Row(
-                          children: [
-                            if (_selectedFilter == choice)
-                              Icon(
-                                Icons.check,
-                                size: 16.w,
-                                color: AppColors.textPrimary,
-                              )
-                            else
-                              SizedBox(width: 16.w),
-                            SizedBox(width: 8.w),
-                            Text(
-                              _filterLabel(choice),
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }).toList();
-                  },
-                  child: Container(
-                    height: 36.h,
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.symmetric(horizontal: 12.w),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.divider),
-                      borderRadius: BorderRadius.circular(6.r),
+              Divider(color: AppColors.divider),
+              SizedBox(height: 10.h),
+              Row(
+                children: [
+                  PopupMenuButton<String>(
+                    onSelected: _onFilterSelected,
+                    offset: const Offset(0, 30),
+                    color: AppColors.card,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
-                    child: Text(
-                      _filterLabel(_selectedFilter),
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: SizedBox(
-                    height: 36.h,
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (value) {
-                        setState(() {});
-                        _onSearchChanged(value);
-                      },
-                      textInputAction: TextInputAction.search,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: AppColors.textPrimary,
-                      ),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: TranslationUtils.tr(
-                          'ibm_search_symbol_or_account',
-                        ),
-                        hintStyle: TextStyle(
-                          fontSize: 12.sp,
-                          color: AppColors.textGrey,
-                        ),
-                        prefixIcon: Icon(
-                          Icons.search,
-                          size: 16.w,
-                          color: AppColors.textGrey,
-                        ),
-                        prefixIconConstraints: BoxConstraints(minWidth: 32.w),
-                        suffixIcon: _searchController.text.isEmpty
-                            ? null
-                            : GestureDetector(
-                                onTap: () {
-                                  _searchController.clear();
-                                  setState(() {});
-                                  _onSearchChanged('');
-                                },
-                                child: Icon(
-                                  Icons.close,
+                    itemBuilder: (BuildContext context) {
+                      return _filterOptions.keys.map((String choice) {
+                        return PopupMenuItem<String>(
+                          value: choice,
+                          child: Row(
+                            children: [
+                              if (_selectedFilter == choice)
+                                Icon(
+                                  Icons.check,
                                   size: 16.w,
-                                  color: AppColors.textGrey,
+                                  color: AppColors.textPrimary,
+                                )
+                              else
+                                SizedBox(width: 16.w),
+                              SizedBox(width: 8.w),
+                              Text(
+                                _filterLabel(choice),
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
-                        suffixIconConstraints: BoxConstraints(minWidth: 32.w),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 8.h,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(6.r),
-                          borderSide: BorderSide(color: AppColors.divider),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(6.r),
-                          borderSide: BorderSide(color: AppColors.primary),
+                            ],
+                          ),
+                        );
+                      }).toList();
+                    },
+                    child: Container(
+                      height: 36.h,
+                      alignment: Alignment.center,
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.divider),
+                        borderRadius: BorderRadius.circular(6.r),
+                      ),
+                      child: Text(
+                        _filterLabel(_selectedFilter),
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: 10.h),
-            Row(
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _isExporting ? null : _exportCommissionHistory,
-                  icon: _isExporting
-                      ? SizedBox(
-                          width: 14.w,
-                          height: 14.w,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: _exportColor,
-                          ),
-                        )
-                      : Icon(
-                          Icons.description_rounded,
-                          size: 16.w,
-                          color: _exportColor,
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: SizedBox(
+                      height: 36.h,
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (value) {
+                          setState(() {});
+                          _onSearchChanged(value);
+                        },
+                        textInputAction: TextInputAction.search,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: AppColors.textPrimary,
                         ),
-                  label: Text(
-                    TranslationUtils.tr('ibm_commission_history'),
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: _exportColor,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          hintText: TranslationUtils.tr(
+                            'ibm_search_symbol_or_account',
+                          ),
+                          hintStyle: TextStyle(
+                            fontSize: 12.sp,
+                            color: AppColors.textGrey,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            size: 16.w,
+                            color: AppColors.textGrey,
+                          ),
+                          prefixIconConstraints: BoxConstraints(minWidth: 32.w),
+                          suffixIcon:
+                              _searchController.text.isEmpty
+                                  ? null
+                                  : GestureDetector(
+                                    onTap: () {
+                                      _searchController.clear();
+                                      setState(() {});
+                                      _onSearchChanged('');
+                                    },
+                                    child: Icon(
+                                      Icons.close,
+                                      size: 16.w,
+                                      color: AppColors.textGrey,
+                                    ),
+                                  ),
+                          suffixIconConstraints: BoxConstraints(minWidth: 32.w),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 8.h,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(6.r),
+                            borderSide: BorderSide(color: AppColors.divider),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(6.r),
+                            borderSide: BorderSide(color: AppColors.primary),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: Size(0, 36.h),
-                    padding: EdgeInsets.symmetric(horizontal: 12.w),
-                    backgroundColor: _exportColor.withValues(alpha: 0.1),
-                    side: BorderSide(
-                      color: _exportColor.withValues(alpha: 0.35),
+                ],
+              ),
+              SizedBox(height: 10.h),
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _isExporting ? null : _exportCommissionHistory,
+                    icon:
+                        _isExporting
+                            ? SizedBox(
+                              width: 14.w,
+                              height: 14.w,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _exportColor,
+                              ),
+                            )
+                            : Icon(
+                              Icons.description_rounded,
+                              size: 16.w,
+                              color: _exportColor,
+                            ),
+                    label: Text(
+                      TranslationUtils.tr('ibm_commission_history'),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                        color: _exportColor,
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6.r),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Text(
-                    TranslationUtils.tr('ibm_every_line_is_one_movement'),
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10.sp,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 16.h),
-            if (_isLoading)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 24.h),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primary, // Theme primary color
-                  ),
-                ),
-              )
-            else if (_error != null)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 24.h),
-                child: Center(
-                  child: Text(
-                    _error!,
-                    style: TextStyle(color: Colors.red, fontSize: 14.sp),
-                  ),
-                ),
-              )
-            else if (_transactions.isEmpty)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 24.h),
-                child: Center(
-                  child: Text(
-                    TranslationUtils.tr('transaction_history_no_transactions'),
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14.sp,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: Size(0, 36.h),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      backgroundColor: _exportColor.withValues(alpha: 0.1),
+                      side: BorderSide(
+                        color: _exportColor.withValues(alpha: 0.35),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6.r),
+                      ),
                     ),
                   ),
-                ),
-              )
-            else
-              ..._transactions.map((tx) {
-                final trade = tx['trade'];
-                final symbol = trade?['symbol'] ?? tx['symbol'] ?? 'WALLET';
-                final type =
-                    trade?['side']?.toString().toUpperCase() ??
-                    tx['type']?.toString().toUpperCase() ??
-                    'UNKNOWN';
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    child: Text(
+                      TranslationUtils.tr('ibm_every_line_is_one_movement'),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10.sp,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 16.h),
+              if (_isLoading)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24.h),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primary, // Theme primary color
+                    ),
+                  ),
+                )
+              else if (_error != null)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24.h),
+                  child: Center(
+                    child: Text(
+                      _error!,
+                      style: TextStyle(color: Colors.red, fontSize: 14.sp),
+                    ),
+                  ),
+                )
+              else if (_transactions.isEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24.h),
+                  child: Center(
+                    child: Text(
+                      TranslationUtils.tr(
+                        'transaction_history_no_transactions',
+                      ),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                ..._transactions.map((tx) {
+                  final trade = tx['trade'];
+                  final symbol = trade?['symbol'] ?? tx['symbol'] ?? 'WALLET';
+                  final type =
+                      trade?['side']?.toString().toUpperCase() ??
+                      tx['type']?.toString().toUpperCase() ??
+                      'UNKNOWN';
 
-                String details =
-                    tx['description'] ??
-                    TranslationUtils.tr('ibm_transaction_details_fallback');
-                if (trade != null) {
-                  final account = trade['account'] ?? '';
-                  final lots = trade['lots']?.toString() ?? '';
-                  final entryPrice = trade['entry_price']?.toString() ?? '';
-                  final exitPrice = trade['exit_price']?.toString() ?? '';
-                  details = TranslationUtils.trArgs('ibm_trade_detail_row', {
-                    'account': '$account',
-                    'lots': lots,
-                    'entry': entryPrice,
-                    'exit': exitPrice,
-                  });
-                }
+                  String details =
+                      tx['description'] ??
+                      TranslationUtils.tr('ibm_transaction_details_fallback');
+                  if (trade != null) {
+                    final account = trade['account'] ?? '';
+                    final lots = trade['lots']?.toString() ?? '';
+                    final entryPrice = trade['entry_price']?.toString() ?? '';
+                    final exitPrice = trade['exit_price']?.toString() ?? '';
+                    details = TranslationUtils.trArgs('ibm_trade_detail_row', {
+                      'account': '$account',
+                      'lots': lots,
+                      'entry': entryPrice,
+                      'exit': exitPrice,
+                    });
+                  }
 
-                // Handle positive/negative amounts
-                final direction = tx['direction'] == 'credit' ? '+' : '-';
-                final txCurrency = tx['currency']?.toString() ?? _currency();
-                final amountStr =
-                    '$direction ${IbmCurrency.format(_asNum(tx['amount']), currencyCode: txCurrency)}';
+                  // Handle positive/negative amounts
+                  final direction = tx['direction'] == 'credit' ? '+' : '-';
+                  final txCurrency = tx['currency']?.toString() ?? _currency();
+                  final amountStr =
+                      '$direction ${IbmCurrency.format(_asNum(tx['amount']), currencyCode: txCurrency)}';
 
-                final balanceStr = IbmCurrency.format(
-                  _asNum(tx['balance_after']),
-                  currencyCode: txCurrency,
-                );
+                  final balanceStr = IbmCurrency.format(
+                    _asNum(tx['balance_after']),
+                    currencyCode: txCurrency,
+                  );
 
-                final date = tx['created_at'] ?? 'N/A';
+                  final date = tx['created_at'] ?? 'N/A';
 
-                return _buildTransactionItem(
-                  symbol,
-                  type,
-                  details,
-                  amountStr,
-                  balanceStr,
-                  date,
-                );
-              }).toList(),
+                  return _buildTransactionItem(
+                    symbol,
+                    type,
+                    details,
+                    amountStr,
+                    balanceStr,
+                    date,
+                  );
+                }).toList(),
             ] else if (_selectedSubTab == 'Payouts')
               _buildPayoutsBody()
             else if (_selectedSubTab == 'Distribute to Client')
@@ -981,87 +990,95 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
       );
     }
     return Column(
-      children: payouts.whereType<Map>().map((p) {
-        final currency = p['currency']?.toString() ?? _currency();
-        final status = p['status']?.toString() ?? '';
-        final isCancellable = const ['pending', 'open', 'requested']
-            .contains(status.toLowerCase());
-        final payoutId = p['id'] is int
-            ? p['id'] as int
-            : int.tryParse(p['id']?.toString() ?? '') ?? 0;
-        return Container(
-          margin: EdgeInsets.only(bottom: 8.h),
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(color: AppColors.divider),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      IbmCurrency.format(
-                        _asNum(p['amount']),
-                        currencyCode: currency,
-                      ),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14.sp,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'Requested ${p['requested_at'] ?? '—'}',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11.sp,
-                      ),
-                    ),
-                    Text(
-                      'Paid ${p['paid_at'] ?? '—'}',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11.sp,
-                      ),
-                    ),
-                  ],
-                ),
+      children:
+          payouts.whereType<Map>().map((p) {
+            final currency = p['currency']?.toString() ?? _currency();
+            final status = p['status']?.toString() ?? '';
+            final isCancellable = const [
+              'pending',
+              'open',
+              'requested',
+            ].contains(status.toLowerCase());
+            final payoutId =
+                p['id'] is int
+                    ? p['id'] as int
+                    : int.tryParse(p['id']?.toString() ?? '') ?? 0;
+            return Container(
+              margin: EdgeInsets.only(bottom: 8.h),
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(color: AppColors.divider),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              child: Row(
                 children: [
-                  Text(
-                    status.isEmpty ? '—' : status,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          IbmCurrency.format(
+                            _asNum(p['amount']),
+                            currencyCode: currency,
+                          ),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14.sp,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          '${TranslationUtils.tr('ibm_requested')} ${p['requested_at'] ?? '—'}',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11.sp,
+                          ),
+                        ),
+                        Text(
+                          '${TranslationUtils.tr('ibm_paid')} ${p['paid_at'] ?? '—'}',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11.sp,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (isCancellable)
-                    TextButton(
-                      onPressed: () => _cancelPayout(payoutId),
-                      style: TextButton.styleFrom(
-                        minimumSize: Size.zero,
-                        padding: EdgeInsets.symmetric(horizontal: 4.w),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        status.isEmpty ? '—' : status,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                      child: Text(
-                        TranslationUtils.tr('account_management_cancel'),
-                        style: TextStyle(color: Colors.red, fontSize: 12.sp),
-                      ),
-                    ),
+                      if (isCancellable)
+                        TextButton(
+                          onPressed: () => _cancelPayout(payoutId),
+                          style: TextButton.styleFrom(
+                            minimumSize: Size.zero,
+                            padding: EdgeInsets.symmetric(horizontal: 4.w),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            TranslationUtils.tr('account_management_cancel'),
+                            style: TextStyle(
+                              color: Colors.red,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
-        );
-      }).toList(),
+            );
+          }).toList(),
     );
   }
 
@@ -1098,8 +1115,8 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
       );
     }
     final planInner = plan['plan'] is Map ? plan['plan'] as Map : null;
-    final name = (planInner?['name'] ?? plan['name'] ?? 'Commission plan')
-        .toString();
+    final name =
+        (planInner?['name'] ?? plan['name'] ?? 'Commission plan').toString();
     final rawGroups = plan['groups'] ?? planInner?['groups'] ?? const [];
     final List groups = rawGroups is List ? rawGroups : const [];
     return Column(
@@ -1133,8 +1150,9 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
                 border: Border.all(color: AppColors.divider),
               ),
               child: Theme(
-                data: Theme.of(context)
-                    .copyWith(dividerColor: Colors.transparent),
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   tilePadding: EdgeInsets.symmetric(horizontal: 14.w),
                   childrenPadding: EdgeInsets.zero,
@@ -1177,14 +1195,17 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
                     Container(
                       width: double.infinity,
                       padding: EdgeInsets.all(14.w),
-                      color: AppColors.isDarkMode
-                          ? const Color(0xFF1E1E1E)
-                          : const Color(0xFFF9F9F9),
+                      color:
+                          AppColors.isDarkMode
+                              ? const Color(0xFF1E1E1E)
+                              : const Color(0xFFF9F9F9),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            TranslationUtils.tr('ibm_rebate_by_instrument_type'),
+                            TranslationUtils.tr(
+                              'ibm_rebate_by_instrument_type',
+                            ),
                             style: TextStyle(
                               fontSize: 10.sp,
                               color: AppColors.textSecondary,
@@ -1235,84 +1256,88 @@ class _MyCommissionTabState extends State<MyCommissionTab> {
                                 ),
                               );
                             }),
-                          Builder(builder: (_) {
-                            final rawOverrides = g['symbol_overrides'];
-                            final List overrides =
-                                rawOverrides is List ? rawOverrides : const [];
-                            final rawBlocked = g['blocked_symbols'];
-                            final List blocked =
-                                rawBlocked is List ? rawBlocked : const [];
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (overrides.isNotEmpty) ...[
-                                  SizedBox(height: 12.h),
-                                  Text(
-                                    TranslationUtils.tr(
-                                      'ibm_symbol_specific_rates',
+                          Builder(
+                            builder: (_) {
+                              final rawOverrides = g['symbol_overrides'];
+                              final List overrides =
+                                  rawOverrides is List
+                                      ? rawOverrides
+                                      : const [];
+                              final rawBlocked = g['blocked_symbols'];
+                              final List blocked =
+                                  rawBlocked is List ? rawBlocked : const [];
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (overrides.isNotEmpty) ...[
+                                    SizedBox(height: 12.h),
+                                    Text(
+                                      TranslationUtils.tr(
+                                        'ibm_symbol_specific_rates',
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 10.sp,
+                                        color: AppColors.textSecondary,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 0.5,
+                                      ),
                                     ),
-                                    style: TextStyle(
-                                      fontSize: 10.sp,
-                                      color: AppColors.textSecondary,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                  SizedBox(height: 10.h),
-                                  ...overrides.whereType<Map>().map((o) {
-                                    final currency =
-                                        o['currency']?.toString() ??
-                                            _currency();
-                                    return Padding(
-                                      padding: EdgeInsets.only(bottom: 8.h),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              (o['symbol'] ?? 'Unknown')
-                                                  .toString(),
-                                              style: TextStyle(
-                                                fontSize: 13.sp,
-                                                color: AppColors.textPrimary,
+                                    SizedBox(height: 10.h),
+                                    ...overrides.whereType<Map>().map((o) {
+                                      final currency =
+                                          o['currency']?.toString() ??
+                                          _currency();
+                                      return Padding(
+                                        padding: EdgeInsets.only(bottom: 8.h),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                (o['symbol'] ?? 'Unknown')
+                                                    .toString(),
+                                                style: TextStyle(
+                                                  fontSize: 13.sp,
+                                                  color: AppColors.textPrimary,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          Text(
-                                            IbmCurrency.format(
-                                              _asNum(o['rate_per_lot']),
-                                              currencyCode: currency,
+                                            Text(
+                                              IbmCurrency.format(
+                                                _asNum(o['rate_per_lot']),
+                                                currencyCode: currency,
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: 13.sp,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.green,
+                                              ),
                                             ),
-                                            style: TextStyle(
-                                              fontSize: 13.sp,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.green,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }),
-                                ],
-                                SizedBox(height: 10.h),
-                                Text(
-                                  blocked.isEmpty
-                                      ? TranslationUtils.tr(
-                                        'ibm_all_symbols_allowed_on_group',
-                                      )
-                                      : TranslationUtils.trArgs(
-                                        'ibm_symbols_blocked_on_group',
-                                        {'count': '${blocked.length}'},
-                                      ),
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: AppColors.textSecondary,
+                                          ],
+                                        ),
+                                      );
+                                    }),
+                                  ],
+                                  SizedBox(height: 10.h),
+                                  Text(
+                                    blocked.isEmpty
+                                        ? TranslationUtils.tr(
+                                          'ibm_all_symbols_allowed_on_group',
+                                        )
+                                        : TranslationUtils.trArgs(
+                                          'ibm_symbols_blocked_on_group',
+                                          {'count': '${blocked.length}'},
+                                        ),
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            );
-                          }),
+                                ],
+                              );
+                            },
+                          ),
                         ],
                       ),
                     ),
@@ -1558,9 +1583,7 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: Text(
-                  TranslationUtils.tr('account_management_cancel'),
-                ),
+                child: Text(TranslationUtils.tr('account_management_cancel')),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
@@ -1598,10 +1621,11 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
   ) async {
     final result = await showDialog<_RenamePlanResult>(
       context: context,
-      builder: (_) => _RenamePlanDialog(
-        initialName: currentName,
-        initialDescription: currentDescription,
-      ),
+      builder:
+          (_) => _RenamePlanDialog(
+            initialName: currentName,
+            initialDescription: currentDescription,
+          ),
     );
     if (result == null) return;
 
@@ -1619,7 +1643,8 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
     } else {
       if (mounted) setState(() => _isLoading = false);
       CustomToastService.showError(
-        message: res.message ?? TranslationUtils.tr('ibm_failed_to_rename_plan'),
+        message:
+            res.message ?? TranslationUtils.tr('ibm_failed_to_rename_plan'),
       );
     }
   }
@@ -1863,11 +1888,12 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
                           ),
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => _renamePlan(
-                                plan['plan_id'] ?? 0,
-                                name,
-                                description,
-                              ),
+                              onTap:
+                                  () => _renamePlan(
+                                    plan['plan_id'] ?? 0,
+                                    name,
+                                    description,
+                                  ),
                               child: _buildActionIcon(
                                 Icons.drive_file_rename_outline,
                                 TranslationUtils.tr('ibm_rename'),
@@ -1882,10 +1908,11 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
                           ),
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => _showAssignBottomSheet(
-                                plan['plan_id'] ?? 0,
-                                name,
-                              ),
+                              onTap:
+                                  () => _showAssignBottomSheet(
+                                    plan['plan_id'] ?? 0,
+                                    name,
+                                  ),
                               child: _buildActionIcon(
                                 Icons.person_add,
                                 TranslationUtils.tr('ibm_assign'),
@@ -1900,11 +1927,13 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
                           ),
                           Expanded(
                             child: GestureDetector(
-                              onTap: () =>
-                                  _deletePlan(plan['plan_id'] ?? 0, name),
+                              onTap:
+                                  () => _deletePlan(plan['plan_id'] ?? 0, name),
                               child: _buildActionIcon(
                                 Icons.delete_outline,
-                                TranslationUtils.tr('account_management_delete'),
+                                TranslationUtils.tr(
+                                  'account_management_delete',
+                                ),
                                 Colors.red,
                               ),
                             ),
@@ -1961,8 +1990,9 @@ class _RenamePlanDialog extends StatefulWidget {
 
 class _RenamePlanDialogState extends State<_RenamePlanDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameController =
-      TextEditingController(text: widget.initialName);
+  late final TextEditingController _nameController = TextEditingController(
+    text: widget.initialName,
+  );
   late final TextEditingController _descriptionController =
       TextEditingController(text: widget.initialDescription);
 
@@ -2000,9 +2030,11 @@ class _RenamePlanDialogState extends State<_RenamePlanDialog> {
                 decoration: InputDecoration(
                   labelText: TranslationUtils.tr('ibm_plan_name'),
                 ),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? TranslationUtils.tr('ibm_plan_name_required')
-                    : null,
+                validator:
+                    (value) =>
+                        (value == null || value.trim().isEmpty)
+                            ? TranslationUtils.tr('ibm_plan_name_required')
+                            : null,
               ),
               TextFormField(
                 controller: _descriptionController,

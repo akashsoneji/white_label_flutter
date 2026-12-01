@@ -59,8 +59,7 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
       // If the controller already exists from a previous open, Get.put returns
       // the existing instance and onInit() does NOT run again. We must
       // explicitly refetch so data reflects the current active MT5 account.
-      final alreadyRegistered =
-          Get.isRegistered<SearchInstrumentsController>();
+      final alreadyRegistered = Get.isRegistered<SearchInstrumentsController>();
       _searchController2 = Get.put(SearchInstrumentsController());
       _searchController2.filterByCategory('All');
       if (alreadyRegistered) {
@@ -84,9 +83,10 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
             if (!widget.favoritesOnly) _buildCategoryFilters(),
 
             Expanded(
-              child: widget.favoritesOnly
-                  ? _buildFavoritesLiveList()
-                  : _buildNormalList(),
+              child:
+                  widget.favoritesOnly
+                      ? _buildFavoritesLiveList()
+                      : _buildNormalList(),
             ),
           ],
         ),
@@ -277,14 +277,12 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
                       vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.primary
-                          : Colors.transparent,
+                      color:
+                          isSelected ? AppColors.primary : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.border,
+                        color:
+                            isSelected ? AppColors.primary : AppColors.border,
                         width: 1,
                       ),
                     ),
@@ -293,12 +291,12 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
                         category,
                         style: AppTextStyles.input.copyWith(
                           fontSize: 12.sp,
-                          color: isSelected
-                              ? AppColors.onPrimary
-                              : AppColors.textPrimary,
-                          fontWeight: isSelected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+                          color:
+                              isSelected
+                                  ? AppColors.onPrimary
+                                  : AppColors.textPrimary,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w400,
                         ),
                       ),
                     ),
@@ -376,21 +374,21 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
               return GestureDetector(
                 // toggleFavorite POSTs the full list (old + this symbol) and
                 // subscribes / unsubscribes on the stream only after success.
-                onTap: () => ic.toggleFavorite(
-                  symbol.displaySymbol,
-                  searchSymbol: symbol,
-                  hydrateAfterChange: false,
-                ),
+                onTap:
+                    () => ic.toggleFavorite(
+                      symbol.displaySymbol,
+                      searchSymbol: symbol,
+                      hydrateAfterChange: false,
+                    ),
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(start: 8.w),
                   child: Icon(
-                    isFavorite
-                        ? Icons.check_circle
-                        : Icons.add_circle_outline,
+                    isFavorite ? Icons.check_circle : Icons.add_circle_outline,
                     size: 24.h,
-                    color: isFavorite
-                        ? AppColors.primary
-                        : AppColors.textGrey.withValues(alpha: 0.5),
+                    color:
+                        isFavorite
+                            ? AppColors.primary
+                            : AppColors.textGrey.withValues(alpha: 0.5),
                   ),
                 ),
               );
@@ -440,8 +438,11 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.star_border_rounded,
-              size: 64.h, color: AppColors.textGrey),
+          Icon(
+            Icons.star_border_rounded,
+            size: 64.h,
+            color: AppColors.textGrey,
+          ),
           SizedBox(height: 16.h),
           Text(
             languageService.tr('search_instruments_screen_no_favourites_added'),
@@ -476,9 +477,10 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
   }
 
   Widget _buildFlagIcon(String symbol) {
-    final cleanSymbol = symbol.contains('.')
-        ? symbol.substring(0, symbol.lastIndexOf('.'))
-        : symbol;
+    final cleanSymbol =
+        symbol.contains('.')
+            ? symbol.substring(0, symbol.lastIndexOf('.'))
+            : symbol;
     final flagPath = 'assets/svg/flags/${cleanSymbol.toLowerCase()}.svg';
 
     return Container(
@@ -495,13 +497,14 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
           width: 32.w,
           height: 32.h,
           fit: BoxFit.cover,
-          placeholderBuilder: (context) => Container(
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Icon(Icons.flag, color: AppColors.primary, size: 20.w),
-          ),
+          placeholderBuilder:
+              (context) => Container(
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Icon(Icons.flag, color: AppColors.primary, size: 20.w),
+              ),
         ),
       ),
     );

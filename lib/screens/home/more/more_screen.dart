@@ -387,7 +387,7 @@ class _MoreScreenState extends State<MoreScreen> with WidgetsBindingObserver {
                   ),
                   SizedBox(height: 1.h),
                   Text(
-                    'Broker: ${(profile['broker_name'] ?? '').toString()}',
+                    '${languageService.tr('more_broker_label')}: ${(profile['broker_name'] ?? '').toString()}',
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 12.sp,
                       color: AppColors.textGrey.withValues(alpha: 0.9),
@@ -782,8 +782,9 @@ class _MoreScreenState extends State<MoreScreen> with WidgetsBindingObserver {
                                             controller.dashboardModel.value;
                                         final stage =
                                             model?.data?.stageCompletion;
-                                        final completion =
-                                            _calculateCompletion(stage);
+                                        final completion = _calculateCompletion(
+                                          stage,
+                                        );
                                         return Icon(
                                           (completion == 100)
                                               ? Icons.verified
@@ -964,7 +965,8 @@ class _MoreScreenState extends State<MoreScreen> with WidgetsBindingObserver {
                         () => Get.to(
                           () => FinanceFlowSwitch.deposit(
                             accountNumber: '',
-                            legacy: () => PaymentMethodsScreen(accountNumber: ''),
+                            legacy:
+                                () => PaymentMethodsScreen(accountNumber: ''),
                           ),
                         ),
                   ),
@@ -989,14 +991,12 @@ class _MoreScreenState extends State<MoreScreen> with WidgetsBindingObserver {
                 ],
               ),
 
-// Verification Card (if not completed)
+              // Verification Card (if not completed)
               SizedBox(height: 16.h),
 
               // Services Section
-              _SectionHeader(
-                title: languageService.tr('general_financial'),
-              ),
-Obx(() {
+              _SectionHeader(title: languageService.tr('general_financial')),
+              Obx(() {
                 final modulesService = Get.find<EnabledModulesService>();
                 final modules = modulesService.modules.value;
                 if (modules == null && modulesService.isLoading.value) {
@@ -1102,11 +1102,7 @@ Obx(() {
                   );
                 }
 
-                return Wrap(
-                  spacing: 10.w,
-                  runSpacing: 10.w,
-                  children: items,
-                );
+                return Wrap(spacing: 10.w, runSpacing: 10.w, children: items);
               }),
 
               SizedBox(height: 14.h),
@@ -1120,14 +1116,12 @@ Obx(() {
               SizedBox(height: 14.h),
 
               // App Settings Section
-              _SectionHeader(
-                title: 'App Settings',
-              ),
+              _SectionHeader(title: languageService.tr('more_app_settings')),
               _CardGroup(
                 children: [
                   _MenuItem(
                     icon: 'settings',
-                    label: 'App Settings',
+                    label: languageService.tr('more_app_settings'),
                     onTap: () => Get.toNamed(AppPages.SETTING),
                     iconData: Icons.settings_outlined,
                   ),
@@ -1142,11 +1136,11 @@ Obx(() {
               ),
               _CardGroup(
                 children: [
-                    _MenuItem(
-                      icon: 'support',
-                      label: languageService.tr('ticket_title'),
-                      onTap: () => Get.toNamed(AppPages.TICKET_LIST),
-                    ),
+                  _MenuItem(
+                    icon: 'support',
+                    label: languageService.tr('ticket_title'),
+                    onTap: () => Get.toNamed(AppPages.TICKET_LIST),
+                  ),
                   // Shown only when `GET user/live-chat` says enabled; label
                   // comes from the broker's admin setting.
                   Obx(() {
@@ -1156,9 +1150,10 @@ Obx(() {
                     }
                     return _MenuItem(
                       icon: 'support/live-chat',
-                      label: liveChat.label.isNotEmpty
-                          ? liveChat.label
-                          : languageService.tr('live_chat'),
+                      label:
+                          liveChat.label.isNotEmpty
+                              ? liveChat.label
+                              : languageService.tr('live_chat'),
                       onTap: LiveChatService.open,
                     );
                   }),
@@ -1735,7 +1730,6 @@ class _ServiceTile extends StatelessWidget {
   }
 }
 
-
 class _QuickActionButton extends StatelessWidget {
   final String icon;
   final String label;
@@ -2037,9 +2031,7 @@ class _OneClickTradingMenuItemState extends State<_OneClickTradingMenuItem> {
               height: 24.h,
               decoration: BoxDecoration(
                 color:
-                    _isEnabled
-                        ? AppColors.primary
-                        : AppColors.switchTrackOff,
+                    _isEnabled ? AppColors.primary : AppColors.switchTrackOff,
                 borderRadius: BorderRadius.circular(20.r),
               ),
               child: AnimatedAlign(
@@ -2204,7 +2196,10 @@ class _BiometricLoginMenuItemState extends State<_BiometricLoginMenuItem> {
                           child: Text(
                             _languageService.tr('biometric_open_settings'),
                             style: AppTextStyles.bodyText.copyWith(
-                              color: AppColors.isDarkMode ? AppColors.textPrimaryLight : AppColors.pureWhite,
+                              color:
+                                  AppColors.isDarkMode
+                                      ? AppColors.textPrimaryLight
+                                      : AppColors.pureWhite,
                               fontSize: 14.5.sp,
                               fontWeight: FontWeight.w600,
                             ),
@@ -2316,9 +2311,7 @@ class _BiometricLoginMenuItemState extends State<_BiometricLoginMenuItem> {
                 height: 24.h,
                 decoration: BoxDecoration(
                   color:
-                      _isEnabled
-                          ? AppColors.primary
-                          : AppColors.switchTrackOff,
+                      _isEnabled ? AppColors.primary : AppColors.switchTrackOff,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: AnimatedAlign(

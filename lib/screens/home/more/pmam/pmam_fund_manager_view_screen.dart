@@ -109,12 +109,11 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
     try {
       // Doc flow: the profile always refreshes enrollments + eligible accounts
       // so "Invest now" vs "My investment" reflects the latest status.
-      Future.wait([
-        _ctrl.loadEnrollments(),
-        _ctrl.loadEligibleAccounts(),
-      ]).then((_) {
-        if (mounted) setState(() {});
-      });
+      Future.wait([_ctrl.loadEnrollments(), _ctrl.loadEligibleAccounts()]).then(
+        (_) {
+          if (mounted) setState(() {});
+        },
+      );
       final resp = await PmamService.getManagerProfile(_managerCode);
       if (!resp.success) {
         _profile = {};
@@ -124,18 +123,21 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
         );
       } else if (resp.data is Map) {
         final root = Map<String, dynamic>.from(resp.data as Map);
-        final data = (root['data'] is Map)
-            ? Map<String, dynamic>.from(root['data'] as Map)
-            : <String, dynamic>{};
+        final data =
+            (root['data'] is Map)
+                ? Map<String, dynamic>.from(root['data'] as Map)
+                : <String, dynamic>{};
         _profile = data;
         final plansRaw = data['plans'];
-        _plans = (plansRaw is List)
-            ? plansRaw
-                  .whereType<Map>()
-                  .map((e) => Map<String, dynamic>.from(e))
-                  .toList()
-            : <Map<String, dynamic>>[];
-        _selectedPlan = _plans.firstWhereOrNull(
+        _plans =
+            (plansRaw is List)
+                ? plansRaw
+                    .whereType<Map>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList()
+                : <Map<String, dynamic>>[];
+        _selectedPlan =
+            _plans.firstWhereOrNull(
               (p) => int.tryParse('${p['id']}') == _initialPlanId,
             ) ??
             (_plans.isNotEmpty ? _plans.first : null);
@@ -145,8 +147,9 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
       }
     } catch (_) {
       _profile = {};
-      _profileError =
-          TranslationUtils.tr('pmam_fund_manager_view_manager_not_found');
+      _profileError = TranslationUtils.tr(
+        'pmam_fund_manager_view_manager_not_found',
+      );
     } finally {
       if (mounted) setState(() => _loadingProfile = false);
     }
@@ -176,9 +179,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
 
       final openResp = results[0];
       final tradesFailed = results[1];
-      final failed = !openResp.success
-          ? openResp
-          : (!tradesFailed.success ? tradesFailed : null);
+      final failed =
+          !openResp.success
+              ? openResp
+              : (!tradesFailed.success ? tradesFailed : null);
       if (failed != null) {
         _planError = PmamController.friendlyError(
           failed.message,
@@ -189,10 +193,11 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
         final root = Map<String, dynamic>.from(openResp.data as Map);
         final data = root['data'];
         if (data is List) {
-          _openPositions = data
-              .whereType<Map>()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList();
+          _openPositions =
+              data
+                  .whereType<Map>()
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList();
         }
       }
 
@@ -203,16 +208,18 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
         if (data is Map) {
           final rows = data['trades'];
           if (rows is List) {
-            _trades = rows
-                .whereType<Map>()
-                .map((e) => Map<String, dynamic>.from(e))
-                .toList();
+            _trades =
+                rows
+                    .whereType<Map>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList();
           }
         } else if (data is List) {
-          _trades = data
-              .whereType<Map>()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList();
+          _trades =
+              data
+                  .whereType<Map>()
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList();
         }
       }
     } catch (_) {
@@ -264,11 +271,8 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
     final purchase = result.purchase;
     var message = result.message;
     if (purchase != null) {
-      message += '\n${TranslationUtils.trArgs('pmam_addon_purchased', {
-            'name': (purchase['option_name'] ?? '').toString(),
-            'amount': _num(purchase['amount']).toStringAsFixed(2),
-            'wallet': _num(purchase['wallet_balance_after']).toStringAsFixed(2),
-          })}';
+      message +=
+          '\n${TranslationUtils.trArgs('pmam_addon_purchased', {'name': (purchase['option_name'] ?? '').toString(), 'amount': _num(purchase['amount']).toStringAsFixed(2), 'wallet': _num(purchase['wallet_balance_after']).toStringAsFixed(2)})}';
       if (Get.isRegistered<WalletController>()) {
         Get.find<WalletController>().fetchWalletData();
       }
@@ -305,9 +309,8 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
 
     void selectAccount(Map<String, dynamic>? acc) {
       selectedAccount = acc;
-      amountCtrl.text = acc == null
-          ? ''
-          : _num(acc['available_balance']).toStringAsFixed(2);
+      amountCtrl.text =
+          acc == null ? '' : _num(acc['available_balance']).toStringAsFixed(2);
     }
 
     // Doc flow: eligible accounts + purchase options on every drawer open.
@@ -342,546 +345,653 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
       context: btnCtx,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => _SheetControllerOwner(
-        controller: amountCtrl,
-        child: StatefulBuilder(
-        builder: (ctx, setState) {
-          setSheetState = setState;
+      builder:
+          (ctx) => _SheetControllerOwner(
+            controller: amountCtrl,
+            child: StatefulBuilder(
+              builder: (ctx, setState) {
+                setSheetState = setState;
 
-          final planId = int.tryParse(sheetPlan['id'].toString()) ?? 0;
-          if (!firstLoadTriggered && planId > 0) {
-            firstLoadTriggered = true;
-            WidgetsBinding.instance
-                .addPostFrameCallback((_) => loadSheetData(planId));
-          }
+                final planId = int.tryParse(sheetPlan['id'].toString()) ?? 0;
+                if (!firstLoadTriggered && planId > 0) {
+                  firstLoadTriggered = true;
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => loadSheetData(planId),
+                  );
+                }
 
-          final double commission = _num(sheetPlan['commission_percentage']);
-          final double minInvest = _num(sheetPlan['minimum_investment']);
-          final double minAllowed = minInvest < 1 ? 1 : minInvest;
-          final String planName =
-              (sheetPlan['plan_name'] ?? 'Plan').toString();
+                final double commission = _num(
+                  sheetPlan['commission_percentage'],
+                );
+                final double minInvest = _num(sheetPlan['minimum_investment']);
+                final double minAllowed = minInvest < 1 ? 1 : minInvest;
+                final String planName =
+                    (sheetPlan['plan_name'] ?? 'Plan').toString();
 
-          final double available = _num(selectedAccount?['available_balance']);
-          final String amountText = amountCtrl.text.trim();
-          final double amount = double.tryParse(amountText) ?? 0;
+                final double available = _num(
+                  selectedAccount?['available_balance'],
+                );
+                final String amountText = amountCtrl.text.trim();
+                final double amount = double.tryParse(amountText) ?? 0;
 
-          String? amountError;
-          if (selectedAccount != null) {
-            if (available < minAllowed) {
-              amountError = TranslationUtils.tr(
-                  'pmam_fund_manager_view_insufficient_balance_for_this_plan');
-            } else if (amountText.isNotEmpty && amount < minAllowed) {
-              amountError = TranslationUtils.trArgs(
-                  'pmam_amount_below_minimum',
-                  {'amount': minAllowed.toStringAsFixed(2)});
-            } else if (amount > available) {
-              amountError = TranslationUtils.tr('pmam_amount_above_available');
-            }
-          }
+                String? amountError;
+                if (selectedAccount != null) {
+                  if (available < minAllowed) {
+                    amountError = TranslationUtils.tr(
+                      'pmam_fund_manager_view_insufficient_balance_for_this_plan',
+                    );
+                  } else if (amountText.isNotEmpty && amount < minAllowed) {
+                    amountError = TranslationUtils.trArgs(
+                      'pmam_amount_below_minimum',
+                      {'amount': minAllowed.toStringAsFixed(2)},
+                    );
+                  } else if (amount > available) {
+                    amountError = TranslationUtils.tr(
+                      'pmam_amount_above_available',
+                    );
+                  }
+                }
 
-          final PmamPurchaseOption? addon =
-              addons.options.firstWhereOrNull((o) => o.id == selectedAddonId);
-          final double localShortage =
-              addon == null ? 0 : addon.feeInUsd - addons.walletBalance;
-          final double shortage =
-              serverShortage ?? (localShortage > 0 ? localShortage : 0);
+                final PmamPurchaseOption? addon = addons.options
+                    .firstWhereOrNull((o) => o.id == selectedAddonId);
+                final double localShortage =
+                    addon == null ? 0 : addon.feeInUsd - addons.walletBalance;
+                final double shortage =
+                    serverShortage ?? (localShortage > 0 ? localShortage : 0);
 
-          final bool canInvest = selectedAccount != null &&
-              !submitting &&
-              amountText.isNotEmpty &&
-              amountError == null &&
-              shortage <= 0;
+                final bool canInvest =
+                    selectedAccount != null &&
+                    !submitting &&
+                    amountText.isNotEmpty &&
+                    amountError == null &&
+                    shortage <= 0;
 
-          Future<void> submit() async {
-            updateSheet(() => submitting = true);
-            final result = await _ctrl.requestJoin(
-              planId: planId,
-              accountId: int.tryParse('${selectedAccount!['id']}') ?? 0,
-              amount: amount,
-              purchaseOptionId: addon?.id,
-            );
-            if (result.ok) {
-              if (sheetOpen) Navigator.pop(ctx);
-              _onJoined(result);
-              return;
-            }
-            if (result.shortage != null) {
-              updateSheet(() {
-                submitting = false;
-                serverShortage = result.shortage;
-              });
-              return;
-            }
-            CustomToastService.showError(message: result.message);
-            // A stale or switched-off add-on is a 422 too: refresh the list.
-            final fresh = await _ctrl.loadPurchaseOptions();
-            updateSheet(() {
-              submitting = false;
-              addons = fresh;
-              if (!fresh.options.any((o) => o.id == selectedAddonId)) {
-                selectedAddonId = 0;
-              }
-            });
-          }
+                Future<void> submit() async {
+                  updateSheet(() => submitting = true);
+                  final result = await _ctrl.requestJoin(
+                    planId: planId,
+                    accountId: int.tryParse('${selectedAccount!['id']}') ?? 0,
+                    amount: amount,
+                    purchaseOptionId: addon?.id,
+                  );
+                  if (result.ok) {
+                    if (sheetOpen) Navigator.pop(ctx);
+                    _onJoined(result);
+                    return;
+                  }
+                  if (result.shortage != null) {
+                    updateSheet(() {
+                      submitting = false;
+                      serverShortage = result.shortage;
+                    });
+                    return;
+                  }
+                  CustomToastService.showError(message: result.message);
+                  // A stale or switched-off add-on is a 422 too: refresh the list.
+                  final fresh = await _ctrl.loadPurchaseOptions();
+                  updateSheet(() {
+                    submitting = false;
+                    addons = fresh;
+                    if (!fresh.options.any((o) => o.id == selectedAddonId)) {
+                      selectedAddonId = 0;
+                    }
+                  });
+                }
 
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(ctx).viewInsets.bottom,
-            ),
-            child: Container(
-              width: double.infinity,
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(ctx).height * 0.9,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // ── Header ──
-                  Padding(
-                    padding:
-                        EdgeInsetsDirectional.fromSTEB(20.w, 16.h, 12.w, 12.h),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                  ),
+                  child: Container(
+                    width: double.infinity,
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.sizeOf(ctx).height * 0.9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(20.r),
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          TranslationUtils.tr(
-                              'pmam_fund_manager_view_invest_in_plan'),
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                        // ── Header ──
+                        Padding(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            20.w,
+                            16.h,
+                            12.w,
+                            12.h,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                TranslationUtils.tr(
+                                  'pmam_fund_manager_view_invest_in_plan',
+                                ),
+                                style: AppTextStyles.bodyText.copyWith(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                icon: Icon(
+                                  Icons.close,
+                                  size: 22.sp,
+                                  color: AppColors.textGrey,
+                                ),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                            ],
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          icon: Icon(
-                            Icons.close,
-                            size: 22.sp,
-                            color: AppColors.textGrey,
+                        Divider(height: 1, color: AppColors.border),
+
+                        // ── Body ──
+                        Flexible(
+                          child: SingleChildScrollView(
+                            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // ── Select Plan ──
+                                Text(
+                                  TranslationUtils.tr(
+                                    'pmam_fund_manager_view_select_plan',
+                                  ),
+                                  style: labelStyle,
+                                ),
+                                SizedBox(height: 8.h),
+                                if (_plans.length > 1)
+                                  AppSelectField<Map<String, dynamic>>(
+                                    value: sheetPlan,
+                                    hint: TranslationUtils.tr(
+                                      'pmam_select_a_plan',
+                                    ),
+                                    sheetTitle: TranslationUtils.tr(
+                                      'pmam_fund_manager_view_select_plan',
+                                    ),
+                                    backgroundColor: AppColors.card,
+                                    valueEquals:
+                                        (a, b) =>
+                                            a['id'].toString() ==
+                                            b['id'].toString(),
+                                    options:
+                                        _plans.map((p) {
+                                          final pName =
+                                              (p['plan_name'] ?? 'Plan')
+                                                  .toString();
+                                          final pComm = _num(
+                                            p['commission_percentage'],
+                                          );
+                                          return AppSelectOption<
+                                            Map<String, dynamic>
+                                          >(
+                                            value: p,
+                                            title:
+                                                '$pName - ${pComm.toStringAsFixed(2)}% ${TranslationUtils.tr('general_commission')}',
+                                          );
+                                        }).toList(),
+                                    onChanged: (val) {
+                                      if (val == null) return;
+                                      updateSheet(() {
+                                        sheetPlan = val;
+                                        selectAccount(null);
+                                      });
+                                      final newPlanId =
+                                          int.tryParse(val['id'].toString()) ??
+                                          0;
+                                      if (newPlanId > 0)
+                                        loadSheetData(newPlanId);
+                                    },
+                                  )
+                                else
+                                  Container(
+                                    width: double.infinity,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 14.w,
+                                      vertical: 13.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10.r),
+                                      border: Border.all(
+                                        color: AppColors.border,
+                                      ),
+                                      color: AppColors.onColoredBackground,
+                                    ),
+                                    child: Text(
+                                      '$planName - ${commission.toStringAsFixed(2)}% ${TranslationUtils.tr('general_commission')}',
+                                      style: AppTextStyles.bodyText.copyWith(
+                                        fontSize: 13.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color:
+                                            AppColors.isDarkMode
+                                                ? AppColors.pureBlack
+                                                : AppColors.textPrimaryLight,
+                                      ),
+                                    ),
+                                  ),
+                                SizedBox(height: 6.h),
+                                Text(
+                                  '${TranslationUtils.tr('pmam_manager_detail_screen_min_investment')} \$${minInvest.toStringAsFixed(2)}',
+                                  style: hintStyle,
+                                ),
+                                SizedBox(height: 20.h),
+
+                                // ── Trading Account ──
+                                Text(
+                                  TranslationUtils.tr(
+                                    'copy_trading_edit_plan_trading_account',
+                                  ),
+                                  style: labelStyle,
+                                ),
+                                SizedBox(height: 8.h),
+                                if (accountsLoading)
+                                  Center(
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12.h),
+                                      child: CommonLoadingWidget(
+                                        size: 22,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                  )
+                                else if (_ctrl.eligibleAccounts.isEmpty) ...[
+                                  _sheetNotice(
+                                    TranslationUtils.tr(
+                                      'pmam_no_eligible_investor_account',
+                                    ),
+                                    AppColors.textGrey,
+                                  ),
+                                  SizedBox(height: 12.h),
+                                  // No live account to invest from: close the sheet
+                                  // and open the live-account picker. Reopening
+                                  // Invest Now reloads the eligible accounts.
+                                  ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pop(ctx);
+                                      Get.toNamed(AppPages.CHOOSE_ACCOUNT);
+                                    },
+                                    icon: Icon(
+                                      Icons.add_rounded,
+                                      size: 18.sp,
+                                      color: AppColors.onColoredBackground,
+                                    ),
+                                    label: Text(
+                                      TranslationUtils.tr(
+                                        'create_account_create_button',
+                                      ),
+                                      style: AppTextStyles.bodyText.copyWith(
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.onColoredBackground,
+                                      ),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.brandPrimary,
+                                      elevation: 0,
+                                      minimumSize: Size(double.infinity, 46.h),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ] else
+                                  AppSelectField<Map<String, dynamic>>(
+                                    value: selectedAccount,
+                                    hint: TranslationUtils.tr(
+                                      'create_account_select_account',
+                                    ),
+                                    sheetTitle: TranslationUtils.tr(
+                                      'pmam_manager_detail_screen_select_trading_account',
+                                    ),
+                                    backgroundColor: AppColors.card,
+                                    valueEquals:
+                                        (a, b) =>
+                                            a['id'].toString() ==
+                                            b['id'].toString(),
+                                    options:
+                                        _ctrl.eligibleAccounts.map((acc) {
+                                          final no =
+                                              acc['meta_account_number']
+                                                  ?.toString() ??
+                                              '-';
+                                          final avail = _num(
+                                            acc['available_balance'],
+                                          );
+                                          return AppSelectOption<
+                                            Map<String, dynamic>
+                                          >(
+                                            value: acc,
+                                            title: no,
+                                            subtitle:
+                                                '${TranslationUtils.tr('ibm_available')}: \$${avail.toStringAsFixed(2)}',
+                                          );
+                                        }).toList(),
+                                    onChanged:
+                                        (val) => updateSheet(
+                                          () => selectAccount(val),
+                                        ),
+                                  ),
+
+                                // ── Amount ──
+                                if (selectedAccount != null) ...[
+                                  SizedBox(height: 16.h),
+                                  Text(
+                                    TranslationUtils.tr(
+                                      'pmam_investment_amount',
+                                    ),
+                                    style: labelStyle,
+                                  ),
+                                  SizedBox(height: 8.h),
+                                  TextField(
+                                    controller: amountCtrl,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                        RegExp(r'^\d*\.?\d{0,2}'),
+                                      ),
+                                    ],
+                                    onChanged: (_) => updateSheet(() {}),
+                                    style: AppTextStyles.bodyText.copyWith(
+                                      fontSize: 14.sp,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                    decoration: InputDecoration(
+                                      isDense: true,
+                                      prefixText: '\$ ',
+                                      errorText: amountError,
+                                      errorMaxLines: 2,
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 14.w,
+                                        vertical: 12.h,
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                        borderSide: BorderSide(
+                                          color: AppColors.border,
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                        borderSide: BorderSide(
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                      errorBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                        borderSide: BorderSide(
+                                          color: AppColors.error,
+                                        ),
+                                      ),
+                                      focusedErrorBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                        borderSide: BorderSide(
+                                          color: AppColors.error,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    '${TranslationUtils.tr('ibm_available')}: \$${available.toStringAsFixed(2)}',
+                                    style: hintStyle,
+                                  ),
+                                ],
+
+                                // ── Add-on (only when the server enables it) ──
+                                if (addons.isAvailable) ...[
+                                  SizedBox(height: 16.h),
+                                  Text(
+                                    TranslationUtils.tr('pmam_addon_label'),
+                                    style: labelStyle,
+                                  ),
+                                  SizedBox(height: 8.h),
+                                  AppSelectField<int>(
+                                    value: selectedAddonId,
+                                    hint: TranslationUtils.tr(
+                                      'pmam_addon_none',
+                                    ),
+                                    sheetTitle: TranslationUtils.tr(
+                                      'pmam_addon_label',
+                                    ),
+                                    backgroundColor: AppColors.card,
+                                    valueEquals: (a, b) => a == b,
+                                    options: [
+                                      AppSelectOption<int>(
+                                        value: 0,
+                                        title: TranslationUtils.tr(
+                                          'pmam_addon_none',
+                                        ),
+                                      ),
+                                      ...addons.options.map(
+                                        (o) => AppSelectOption<int>(
+                                          value: o.id,
+                                          title:
+                                              '${o.name} — \$${o.feeInUsd.toStringAsFixed(2)}',
+                                          subtitle:
+                                              o.description.isEmpty
+                                                  ? null
+                                                  : o.description,
+                                        ),
+                                      ),
+                                    ],
+                                    onChanged:
+                                        (val) => updateSheet(() {
+                                          selectedAddonId = val ?? 0;
+                                          serverShortage = null;
+                                        }),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    TranslationUtils.trArgs(
+                                      'pmam_wallet_balance',
+                                      {
+                                        'amount': addons.walletBalance
+                                            .toStringAsFixed(2),
+                                      },
+                                    ),
+                                    style: hintStyle,
+                                  ),
+                                ],
+
+                                // ── Wallet shortage (local check or server 422) ──
+                                if (shortage > 0) ...[
+                                  SizedBox(height: 10.h),
+                                  _sheetNotice(
+                                    TranslationUtils.trArgs(
+                                      'pmam_wallet_shortage',
+                                      {'amount': shortage.toStringAsFixed(2)},
+                                    ),
+                                    AppColors.error,
+                                    action: TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(ctx);
+                                        Get.toNamed(AppPages.WALLET);
+                                      },
+                                      child: Text(
+                                        TranslationUtils.tr(
+                                          'pmam_deposit_to_wallet',
+                                        ),
+                                        style: AppTextStyles.bodyText.copyWith(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                SizedBox(height: 20.h),
+
+                                // ── Summary card ──
+                                if (selectedAccount != null)
+                                  Container(
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10.r),
+                                      border: Border.all(
+                                        color: AppColors.border,
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _summaryRow(
+                                          TranslationUtils.tr(
+                                            'pmam_plan_label',
+                                          ),
+                                          planName,
+                                          isFirst: true,
+                                        ),
+                                        _summaryDivider(),
+                                        _summaryRow(
+                                          TranslationUtils.tr(
+                                            'general_commission',
+                                          ),
+                                          '${commission.toStringAsFixed(2)}%',
+                                        ),
+                                        _summaryDivider(),
+                                        _summaryRow(
+                                          TranslationUtils.tr(
+                                            'pmam_investment_amount',
+                                          ),
+                                          '\$${amount.toStringAsFixed(2)}',
+                                          isLast: addon == null,
+                                        ),
+                                        if (addon != null) ...[
+                                          _summaryDivider(),
+                                          _summaryRow(
+                                            TranslationUtils.tr(
+                                              'pmam_addon_label',
+                                            ),
+                                            '${addon.name} — \$${addon.feeInUsd.toStringAsFixed(2)}',
+                                            isLast: true,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
+                        ),
+
+                        SizedBox(height: 20.h),
+                        Divider(height: 1, color: AppColors.border),
+
+                        // ── Bottom buttons ──
+                        SafeArea(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 20.w,
+                              vertical: 16.h,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () => Navigator.pop(ctx),
+                                    style: OutlinedButton.styleFrom(
+                                      side: BorderSide(color: AppColors.border),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                      ),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 13.h,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      TranslationUtils.tr(
+                                        'account_management_cancel',
+                                      ),
+                                      style: AppTextStyles.bodyText.copyWith(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 12.w),
+                                Expanded(
+                                  flex: 2,
+                                  child: ElevatedButton(
+                                    onPressed: canInvest ? submit : null,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.textPrimary,
+                                      disabledBackgroundColor: AppColors
+                                          .textPrimary
+                                          .withValues(alpha: 0.4),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
+                                      ),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 13.h,
+                                      ),
+                                      elevation: 0,
+                                    ),
+                                    child:
+                                        submitting
+                                            ? SizedBox(
+                                              height: 18.h,
+                                              child: CommonLoadingWidget(
+                                                size: 18,
+                                                color: AppColors.card,
+                                              ),
+                                            )
+                                            : Text(
+                                              TranslationUtils.tr(
+                                                'pmam_fund_manager_view_confirm_investment',
+                                              ),
+                                              style: AppTextStyles.bodyText
+                                                  .copyWith(
+                                                    color:
+                                                        AppColors.isDarkMode
+                                                            ? AppColors
+                                                                .pureBlack
+                                                            : AppColors
+                                                                .onColoredBackground,
+                                                    fontSize: 14.sp,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                            ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Divider(height: 1, color: AppColors.border),
-
-                  // ── Body ──
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // ── Select Plan ──
-                          Text(
-                            TranslationUtils.tr(
-                                'pmam_fund_manager_view_select_plan'),
-                            style: labelStyle,
-                          ),
-                          SizedBox(height: 8.h),
-                          if (_plans.length > 1)
-                            AppSelectField<Map<String, dynamic>>(
-                              value: sheetPlan,
-                              hint: TranslationUtils.tr('pmam_select_a_plan'),
-                              sheetTitle: TranslationUtils.tr(
-                                  'pmam_fund_manager_view_select_plan'),
-                              backgroundColor: AppColors.card,
-                              valueEquals: (a, b) =>
-                                  a['id'].toString() == b['id'].toString(),
-                              options: _plans.map((p) {
-                                final pName =
-                                    (p['plan_name'] ?? 'Plan').toString();
-                                final pComm = _num(p['commission_percentage']);
-                                return AppSelectOption<Map<String, dynamic>>(
-                                  value: p,
-                                  title:
-                                      '$pName - ${pComm.toStringAsFixed(2)}% ${TranslationUtils.tr('general_commission')}',
-                                );
-                              }).toList(),
-                              onChanged: (val) {
-                                if (val == null) return;
-                                updateSheet(() {
-                                  sheetPlan = val;
-                                  selectAccount(null);
-                                });
-                                final newPlanId =
-                                    int.tryParse(val['id'].toString()) ?? 0;
-                                if (newPlanId > 0) loadSheetData(newPlanId);
-                              },
-                            )
-                          else
-                            Container(
-                              width: double.infinity,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 14.w,
-                                vertical: 13.h,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10.r),
-                                border: Border.all(color: AppColors.border),
-                                color: AppColors.onColoredBackground,
-                              ),
-                              child: Text(
-                                '$planName - ${commission.toStringAsFixed(2)}% ${TranslationUtils.tr('general_commission')}',
-                                style: AppTextStyles.bodyText.copyWith(
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.isDarkMode
-                                      ? AppColors.pureBlack
-                                      : AppColors.textPrimaryLight,
-                                ),
-                              ),
-                            ),
-                          SizedBox(height: 6.h),
-                          Text(
-                            '${TranslationUtils.tr('pmam_manager_detail_screen_min_investment')} \$${minInvest.toStringAsFixed(2)}',
-                            style: hintStyle,
-                          ),
-                          SizedBox(height: 20.h),
-
-                          // ── Trading Account ──
-                          Text(
-                            TranslationUtils.tr(
-                                'copy_trading_edit_plan_trading_account'),
-                            style: labelStyle,
-                          ),
-                          SizedBox(height: 8.h),
-                          if (accountsLoading)
-                            Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(12.h),
-                                child: CommonLoadingWidget(
-                                  size: 22,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            )
-                          else if (_ctrl.eligibleAccounts.isEmpty) ...[
-                            _sheetNotice(
-                              TranslationUtils.tr(
-                                  'pmam_no_eligible_investor_account'),
-                              AppColors.textGrey,
-                            ),
-                            SizedBox(height: 12.h),
-                            // No live account to invest from: close the sheet
-                            // and open the live-account picker. Reopening
-                            // Invest Now reloads the eligible accounts.
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                Navigator.pop(ctx);
-                                Get.toNamed(AppPages.CHOOSE_ACCOUNT);
-                              },
-                              icon: Icon(
-                                Icons.add_rounded,
-                                size: 18.sp,
-                                color: AppColors.onColoredBackground,
-                              ),
-                              label: Text(
-                                TranslationUtils.tr(
-                                    'create_account_create_button'),
-                                style: AppTextStyles.bodyText.copyWith(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.onColoredBackground,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.brandPrimary,
-                                elevation: 0,
-                                minimumSize: Size(double.infinity, 46.h),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
-                              ),
-                            ),
-                          ]
-                          else
-                            AppSelectField<Map<String, dynamic>>(
-                              value: selectedAccount,
-                              hint: TranslationUtils.tr(
-                                  'create_account_select_account'),
-                              sheetTitle: TranslationUtils.tr(
-                                  'pmam_manager_detail_screen_select_trading_account'),
-                              backgroundColor: AppColors.card,
-                              valueEquals: (a, b) =>
-                                  a['id'].toString() == b['id'].toString(),
-                              options: _ctrl.eligibleAccounts.map((acc) {
-                                final no =
-                                    acc['meta_account_number']?.toString() ??
-                                        '-';
-                                final avail = _num(acc['available_balance']);
-                                return AppSelectOption<Map<String, dynamic>>(
-                                  value: acc,
-                                  title: no,
-                                  subtitle:
-                                      '${TranslationUtils.tr('ibm_available')}: \$${avail.toStringAsFixed(2)}',
-                                );
-                              }).toList(),
-                              onChanged: (val) =>
-                                  updateSheet(() => selectAccount(val)),
-                            ),
-
-                          // ── Amount ──
-                          if (selectedAccount != null) ...[
-                            SizedBox(height: 16.h),
-                            Text(
-                              TranslationUtils.tr('pmam_investment_amount'),
-                              style: labelStyle,
-                            ),
-                            SizedBox(height: 8.h),
-                            TextField(
-                              controller: amountCtrl,
-                              keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d*\.?\d{0,2}'),
-                                ),
-                              ],
-                              onChanged: (_) => updateSheet(() {}),
-                              style: AppTextStyles.bodyText.copyWith(
-                                fontSize: 14.sp,
-                                color: AppColors.textPrimary,
-                              ),
-                              decoration: InputDecoration(
-                                isDense: true,
-                                prefixText: '\$ ',
-                                errorText: amountError,
-                                errorMaxLines: 2,
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 14.w,
-                                  vertical: 12.h,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  borderSide:
-                                      BorderSide(color: AppColors.border),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  borderSide:
-                                      BorderSide(color: AppColors.primary),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  borderSide:
-                                      BorderSide(color: AppColors.error),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  borderSide:
-                                      BorderSide(color: AppColors.error),
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 4.h),
-                            Text(
-                              '${TranslationUtils.tr('ibm_available')}: \$${available.toStringAsFixed(2)}',
-                              style: hintStyle,
-                            ),
-                          ],
-
-                          // ── Add-on (only when the server enables it) ──
-                          if (addons.isAvailable) ...[
-                            SizedBox(height: 16.h),
-                            Text(
-                              TranslationUtils.tr('pmam_addon_label'),
-                              style: labelStyle,
-                            ),
-                            SizedBox(height: 8.h),
-                            AppSelectField<int>(
-                              value: selectedAddonId,
-                              hint: TranslationUtils.tr('pmam_addon_none'),
-                              sheetTitle: TranslationUtils.tr('pmam_addon_label'),
-                              backgroundColor: AppColors.card,
-                              valueEquals: (a, b) => a == b,
-                              options: [
-                                AppSelectOption<int>(
-                                  value: 0,
-                                  title: TranslationUtils.tr('pmam_addon_none'),
-                                ),
-                                ...addons.options.map(
-                                  (o) => AppSelectOption<int>(
-                                    value: o.id,
-                                    title:
-                                        '${o.name} — \$${o.feeInUsd.toStringAsFixed(2)}',
-                                    subtitle: o.description.isEmpty
-                                        ? null
-                                        : o.description,
-                                  ),
-                                ),
-                              ],
-                              onChanged: (val) => updateSheet(() {
-                                selectedAddonId = val ?? 0;
-                                serverShortage = null;
-                              }),
-                            ),
-                            SizedBox(height: 4.h),
-                            Text(
-                              TranslationUtils.trArgs('pmam_wallet_balance', {
-                                'amount':
-                                    addons.walletBalance.toStringAsFixed(2),
-                              }),
-                              style: hintStyle,
-                            ),
-                          ],
-
-                          // ── Wallet shortage (local check or server 422) ──
-                          if (shortage > 0) ...[
-                            SizedBox(height: 10.h),
-                            _sheetNotice(
-                              TranslationUtils.trArgs('pmam_wallet_shortage', {
-                                'amount': shortage.toStringAsFixed(2),
-                              }),
-                              AppColors.error,
-                              action: TextButton(
-                                onPressed: () {
-                                  Navigator.pop(ctx);
-                                  Get.toNamed(AppPages.WALLET);
-                                },
-                                child: Text(
-                                  TranslationUtils.tr('pmam_deposit_to_wallet'),
-                                  style: AppTextStyles.bodyText.copyWith(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                          SizedBox(height: 20.h),
-
-                          // ── Summary card ──
-                          if (selectedAccount != null)
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10.r),
-                                border: Border.all(color: AppColors.border),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _summaryRow(
-                                    TranslationUtils.tr('pmam_plan_label'),
-                                    planName,
-                                    isFirst: true,
-                                  ),
-                                  _summaryDivider(),
-                                  _summaryRow(
-                                    TranslationUtils.tr('general_commission'),
-                                    '${commission.toStringAsFixed(2)}%',
-                                  ),
-                                  _summaryDivider(),
-                                  _summaryRow(
-                                    TranslationUtils.tr(
-                                        'pmam_investment_amount'),
-                                    '\$${amount.toStringAsFixed(2)}',
-                                    isLast: addon == null,
-                                  ),
-                                  if (addon != null) ...[
-                                    _summaryDivider(),
-                                    _summaryRow(
-                                      TranslationUtils.tr('pmam_addon_label'),
-                                      '${addon.name} — \$${addon.feeInUsd.toStringAsFixed(2)}',
-                                      isLast: true,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(height: 20.h),
-                  Divider(height: 1, color: AppColors.border),
-
-                  // ── Bottom buttons ──
-                  SafeArea(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 20.w,
-                        vertical: 16.h,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.pop(ctx),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(color: AppColors.border),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
-                                padding: EdgeInsets.symmetric(vertical: 13.h),
-                              ),
-                              child: Text(
-                                TranslationUtils.tr('account_management_cancel'),
-                                style: AppTextStyles.bodyText.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            flex: 2,
-                            child: ElevatedButton(
-                              onPressed: canInvest ? submit : null,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.textPrimary,
-                                disabledBackgroundColor: AppColors.textPrimary
-                                    .withValues(alpha: 0.4),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
-                                padding: EdgeInsets.symmetric(vertical: 13.h),
-                                elevation: 0,
-                              ),
-                              child: submitting
-                                  ? SizedBox(
-                                      height: 18.h,
-                                      child: CommonLoadingWidget(
-                                        size: 18,
-                                        color: AppColors.card,
-                                      ),
-                                    )
-                                  : Text(
-                                      TranslationUtils.tr(
-                                          'pmam_fund_manager_view_confirm_investment'),
-                                      style: AppTextStyles.bodyText.copyWith(
-                                        color: AppColors.isDarkMode
-                                            ? AppColors.pureBlack
-                                            : AppColors.onColoredBackground,
-                                        fontSize: 14.sp,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             ),
-          );
-        },
-        ),
-      ),
+          ),
     ).whenComplete(() => sheetOpen = false);
   }
 
@@ -927,7 +1037,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
         children: [
           Text(
             label,
-            style: AppTextStyles.bodyText.copyWith(fontSize: 11.sp, color: AppColors.textGrey),
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 11.sp,
+              color: AppColors.textGrey,
+            ),
           ),
           SizedBox(height: 4.h),
           Text(
@@ -970,39 +1083,41 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
           ),
         ),
       ),
-      body: _loadingProfile
-          ? Center(child: CircularProgressIndicator())
-          : _profile.isEmpty
-          ? _buildEmpty()
-          : RefreshIndicator(
-              onRefresh: _loadProfile,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 24.h),
-                children: [
-                  _buildTopCard(),
-                  if (_planError.isNotEmpty) ...[
+      body:
+          _loadingProfile
+              ? Center(child: CircularProgressIndicator())
+              : _profile.isEmpty
+              ? _buildEmpty()
+              : RefreshIndicator(
+                onRefresh: _loadProfile,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 24.h),
+                  children: [
+                    _buildTopCard(),
+                    if (_planError.isNotEmpty) ...[
+                      SizedBox(height: 10.h),
+                      _buildPlanErrorBanner(),
+                    ],
                     SizedBox(height: 10.h),
-                    _buildPlanErrorBanner(),
+                    _buildPerformanceChart(),
+                    SizedBox(height: 10.h),
+                    _buildOpenPositionsSection(),
+                    SizedBox(height: 10.h),
+                    _buildTradeHistory(),
                   ],
-                  SizedBox(height: 10.h),
-                  _buildPerformanceChart(),
-                  SizedBox(height: 10.h),
-                  _buildOpenPositionsSection(),
-                  SizedBox(height: 10.h),
-                  _buildTradeHistory(),
-                ],
+                ),
               ),
-            ),
     );
   }
 
   Widget _buildTopCard() {
     final name = (_profile['manager_name'] ?? '—').toString();
     final since = (_profile['member_since'] ?? '').toString();
-    final s = (_profile['performance_summary'] is Map)
-        ? Map<String, dynamic>.from(_profile['performance_summary'] as Map)
-        : <String, dynamic>{};
+    final s =
+        (_profile['performance_summary'] is Map)
+            ? Map<String, dynamic>.from(_profile['performance_summary'] as Map)
+            : <String, dynamic>{};
 
     final profit = _num(s['total_profit']);
     final pnl = _num(s['total_pnl_value']);
@@ -1018,9 +1133,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
     if (_selectedPlan != null) {
       commission = _num(_selectedPlan!['commission_percentage']);
       minInv = _num(_selectedPlan!['minimum_investment']);
-      risk = (_selectedPlan!['risk_information'] ??
-              TranslationUtils.tr('pmam_risk_1_title'))
-          .toString();
+      risk =
+          (_selectedPlan!['risk_information'] ??
+                  TranslationUtils.tr('pmam_risk_1_title'))
+              .toString();
       description = (_selectedPlan!['strategy_description'] ?? '').toString();
       if (_selectedPlan!['performance'] is Map) {
         drawdown = _num(_selectedPlan!['performance']['max_drawdown']);
@@ -1130,9 +1246,12 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                               Text(
                                 since.isNotEmpty
                                     ? TranslationUtils.trArgs(
-                                        'pmam_member_since', {'date': since})
+                                      'pmam_member_since',
+                                      {'date': since},
+                                    )
                                     : TranslationUtils.tr(
-                                        'pmam_verified_manager'),
+                                      'pmam_verified_manager',
+                                    ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.bodyText.copyWith(
@@ -1195,9 +1314,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: hasInvestment
-                          ? const Color(0xFF10B981)
-                          : AppColors.textPrimary,
+                      backgroundColor:
+                          hasInvestment
+                              ? const Color(0xFF10B981)
+                              : AppColors.textPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -1209,11 +1329,13 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                       hasInvestment
                           ? TranslationUtils.tr('pmam_my_investment')
                           : TranslationUtils.tr(
-                              'pmam_manager_detail_screen_invest_now'),
+                            'pmam_manager_detail_screen_invest_now',
+                          ),
                       style: AppTextStyles.bodyText.copyWith(
-                        color: AppColors.isDarkMode
-                            ? AppColors.pureBlack
-                            : AppColors.onColoredBackground,
+                        color:
+                            AppColors.isDarkMode
+                                ? AppColors.pureBlack
+                                : AppColors.onColoredBackground,
                         fontWeight: FontWeight.w700,
                         fontSize: 12.sp,
                       ),
@@ -1293,7 +1415,7 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'DESCRIPTION',
+                    TranslationUtils.tr('general_description').toUpperCase(),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w700,
@@ -1355,7 +1477,14 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
     return Container(width: 1, height: 30.h, color: AppColors.border);
   }
 
-  static const List<String> _chartRanges = ['1W', '1M', '3M', '6M', '1Y', 'All'];
+  static const List<String> _chartRanges = [
+    '1W',
+    '1M',
+    '3M',
+    '6M',
+    '1Y',
+    'All',
+  ];
 
   /// Cumulative closed-trade P&L inside the selected range. Built from
   /// `managers/{code}/trades` because `managers/{code}` has no time series.
@@ -1363,8 +1492,9 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
   List<FlSpot> _buildPnlSpots() {
     final closedTrades = <(DateTime, double)>[];
     for (final trade in _trades) {
-      final closedAt =
-          DateTime.tryParse((trade['close_time'] ?? '').toString());
+      final closedAt = DateTime.tryParse(
+        (trade['close_time'] ?? '').toString(),
+      );
       if (closedAt == null) continue;
       closedTrades.add((closedAt, _num(trade['profit'])));
     }
@@ -1379,9 +1509,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
       '1Y' => 365,
       _ => null,
     };
-    final rangeStart = rangeDays == null
-        ? closedTrades.first.$1
-        : DateTime.now().subtract(Duration(days: rangeDays));
+    final rangeStart =
+        rangeDays == null
+            ? closedTrades.first.$1
+            : DateTime.now().subtract(Duration(days: rangeDays));
     final inRange = closedTrades.where((t) => !t.$1.isBefore(rangeStart));
     if (inRange.isEmpty) return [];
 
@@ -1428,38 +1559,41 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
               Flexible(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: _chartRanges.map((range) {
-                    final isSelected = range == _chartRange;
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _chartRange = range),
-                      child: Container(
-                        margin: EdgeInsetsDirectional.only(start: 3.w),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 7.w,
-                          vertical: 3.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.textPrimary
-                              : AppColors.chipSurface,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          range,
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 9.sp,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected
-                                ? AppColors.isDarkMode
-                                      ? AppColors.pureBlack
-                                      : Colors.white
-                                : AppColors.textGrey,
+                  children:
+                      _chartRanges.map((range) {
+                        final isSelected = range == _chartRange;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => _chartRange = range),
+                          child: Container(
+                            margin: EdgeInsetsDirectional.only(start: 3.w),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 7.w,
+                              vertical: 3.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color:
+                                  isSelected
+                                      ? AppColors.textPrimary
+                                      : AppColors.chipSurface,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              range,
+                              style: AppTextStyles.bodyText.copyWith(
+                                fontSize: 9.sp,
+                                fontWeight: FontWeight.bold,
+                                color:
+                                    isSelected
+                                        ? AppColors.isDarkMode
+                                            ? AppColors.pureBlack
+                                            : Colors.white
+                                        : AppColors.textGrey,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                        );
+                      }).toList(),
                 ),
               ),
             ],
@@ -1536,11 +1670,12 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
               showTitles: true,
               reservedSize: 22,
               interval: xInterval,
-              getTitlesWidget: (value, meta) => _bottomTitle(
-                value == minX
-                    ? TranslationUtils.tr('transaction_history_start')
-                    : _chartDateLabel(value),
-              ),
+              getTitlesWidget:
+                  (value, meta) => _bottomTitle(
+                    value == minX
+                        ? TranslationUtils.tr('transaction_history_start')
+                        : _chartDateLabel(value),
+                  ),
             ),
           ),
           leftTitles: AxisTitles(
@@ -1583,7 +1718,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
       padding: EdgeInsets.only(top: 8.0),
       child: Text(
         text,
-        style: AppTextStyles.bodyText.copyWith(color: AppColors.textGreyLight, fontSize: 9.sp),
+        style: AppTextStyles.bodyText.copyWith(
+          color: AppColors.textGreyLight,
+          fontSize: 9.sp,
+        ),
       ),
     );
   }
@@ -1618,8 +1756,9 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    TranslationUtils.trArgs('pmam_count_live',
-                        {'count': '${_openPositions.length}'}),
+                    TranslationUtils.trArgs('pmam_count_live', {
+                      'count': '${_openPositions.length}',
+                    }),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.bold,
@@ -1642,8 +1781,12 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
               child: Center(
                 child: Text(
                   TranslationUtils.tr(
-                      'pmam_fund_manager_view_no_open_positions'),
-                  style: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: AppColors.textGrey),
+                    'pmam_fund_manager_view_no_open_positions',
+                  ),
+                  style: AppTextStyles.bodyText.copyWith(
+                    fontSize: 12.sp,
+                    color: AppColors.textGrey,
+                  ),
                 ),
               ),
             )
@@ -1653,23 +1796,31 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
               child: Row(
                 children: [
                   Expanded(
-                      flex: 3,
-                      child: _colHeader(
-                          TranslationUtils.tr('meta_watchlist_symbol'))),
+                    flex: 3,
+                    child: _colHeader(
+                      TranslationUtils.tr('meta_watchlist_symbol'),
+                    ),
+                  ),
                   Expanded(
-                      flex: 2,
-                      child: _colHeader(TranslationUtils.tr('common_type'))),
+                    flex: 2,
+                    child: _colHeader(TranslationUtils.tr('common_type')),
+                  ),
                   Expanded(
-                      flex: 3,
-                      child: _colHeader(
-                          TranslationUtils.tr('scratch_card_screen_lot'))),
+                    flex: 3,
+                    child: _colHeader(
+                      TranslationUtils.tr('scratch_card_screen_lot'),
+                    ),
+                  ),
                   Expanded(
-                      flex: 4,
-                      child: _colHeader(
-                          TranslationUtils.tr('trading_order_open_price'))),
+                    flex: 4,
+                    child: _colHeader(
+                      TranslationUtils.tr('trading_order_open_price'),
+                    ),
+                  ),
                   Expanded(
-                      flex: 4,
-                      child: _colHeader(TranslationUtils.tr('open_time'))),
+                    flex: 4,
+                    child: _colHeader(TranslationUtils.tr('open_time')),
+                  ),
                 ],
               ),
             ),
@@ -1677,11 +1828,12 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: _showAllOpenPositions
-                  ? _openPositions.length
-                  : (_openPositions.length > 5 ? 5 : _openPositions.length),
-              separatorBuilder: (_, _) =>
-                  const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              itemCount:
+                  _showAllOpenPositions
+                      ? _openPositions.length
+                      : (_openPositions.length > 5 ? 5 : _openPositions.length),
+              separatorBuilder:
+                  (_, _) => const Divider(height: 1, color: Color(0xFFE5E7EB)),
               itemBuilder: (context, index) {
                 final p = _openPositions[index];
                 final symbol = (p['symbol'] ?? '—').toString();
@@ -1716,11 +1868,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                             vertical: 2.h,
                           ),
                           decoration: BoxDecoration(
-                            color:
-                                (isBuy
-                                        ? const Color(0xFF10B981)
-                                        : const Color(0xFFEF4444))
-                                    .withValues(alpha: 0.1),
+                            color: (isBuy
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFEF4444))
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -1728,9 +1879,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 9.sp,
                               fontWeight: FontWeight.w700,
-                              color: isBuy
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFFEF4444),
+                              color:
+                                  isBuy
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFFEF4444),
                             ),
                           ),
                         ),
@@ -1834,8 +1986,9 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    TranslationUtils.trArgs(
-                        'pmam_count_trades', {'count': '${_trades.length}'}),
+                    TranslationUtils.trArgs('pmam_count_trades', {
+                      'count': '${_trades.length}',
+                    }),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.bold,
@@ -1852,22 +2005,33 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
             child: Row(
               children: [
                 Expanded(
-                    flex: 3,
-                    child:
-                        _colHeader(TranslationUtils.tr('meta_watchlist_symbol'))),
+                  flex: 3,
+                  child: _colHeader(
+                    TranslationUtils.tr('meta_watchlist_symbol'),
+                  ),
+                ),
                 Expanded(
-                    flex: 2,
-                    child: _colHeader(TranslationUtils.tr('common_type'))),
+                  flex: 2,
+                  child: _colHeader(TranslationUtils.tr('common_type')),
+                ),
                 Expanded(
-                    flex: 2, child: _colHeader(TranslationUtils.tr('pmam_pnl'))),
+                  flex: 2,
+                  child: _colHeader(TranslationUtils.tr('pmam_pnl')),
+                ),
                 Expanded(
-                    flex: 3,
-                    child: _colHeader(TranslationUtils.tr(
-                        'pmam_investor_portal_screen_close_time'))),
+                  flex: 3,
+                  child: _colHeader(
+                    TranslationUtils.tr(
+                      'pmam_investor_portal_screen_close_time',
+                    ),
+                  ),
+                ),
                 Expanded(
-                    flex: 2,
-                    child: _colHeader(
-                        TranslationUtils.tr('bonus_screen_duration'))),
+                  flex: 2,
+                  child: _colHeader(
+                    TranslationUtils.tr('bonus_screen_duration'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -1881,18 +2045,24 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
             Padding(
               padding: EdgeInsets.all(16.h),
               child: Center(
-                  child: Text(TranslationUtils.tr(
-                      'pmam_fund_manager_view_no_trades_available'))),
+                child: Text(
+                  TranslationUtils.tr(
+                    'pmam_fund_manager_view_no_trades_available',
+                  ),
+                ),
+              ),
             )
           else
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: _showAllTrades
-                  ? _trades.length
-                  : (_trades.length > 5 ? 5 : _trades.length),
-              separatorBuilder: (context, index) =>
-                  const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              itemCount:
+                  _showAllTrades
+                      ? _trades.length
+                      : (_trades.length > 5 ? 5 : _trades.length),
+              separatorBuilder:
+                  (context, index) =>
+                      const Divider(height: 1, color: Color(0xFFE5E7EB)),
               itemBuilder: (context, index) {
                 final t = _trades[index];
                 return _buildTradeRow(t);
@@ -1986,11 +2156,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color:
-                        (isBuy
-                                ? const Color(0xFF10B981)
-                                : const Color(0xFFEF4444))
-                            .withValues(alpha: 0.1),
+                    color: (isBuy
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFFEF4444))
+                        .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -1998,9 +2167,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.w700,
-                      color: isBuy
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFFEF4444),
+                      color:
+                          isBuy
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFFEF4444),
                     ),
                   ),
                 ),
@@ -2016,9 +2186,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,
-                color: isProfit
-                    ? const Color(0xFF10B981)
-                    : const Color(0xFFEF4444),
+                color:
+                    isProfit
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFEF4444),
               ),
             ),
           ),
@@ -2026,14 +2197,20 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
             flex: 3,
             child: Text(
               closeTime.isNotEmpty ? closeTime : '-',
-              style: AppTextStyles.bodyText.copyWith(fontSize: 10.sp, color: AppColors.textGrey),
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 10.sp,
+                color: AppColors.textGrey,
+              ),
             ),
           ),
           Expanded(
             flex: 2,
             child: Text(
               duration,
-              style: AppTextStyles.bodyText.copyWith(fontSize: 10.sp, color: AppColors.textGrey),
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 10.sp,
+                color: AppColors.textGrey,
+              ),
             ),
           ),
         ],
@@ -2063,9 +2240,10 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
             ),
           ),
           TextButton(
-            onPressed: _selectedPlan == null
-                ? null
-                : () => _loadPlanData(_selectedPlan!),
+            onPressed:
+                _selectedPlan == null
+                    ? null
+                    : () => _loadPlanData(_selectedPlan!),
             child: Text(
               TranslationUtils.tr('common_retry'),
               style: AppTextStyles.bodyText.copyWith(
@@ -2094,8 +2272,7 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
             ),
             SizedBox(height: 12.h),
             Text(
-                  TranslationUtils.tr(
-                      'pmam_fund_manager_view_manager_not_found'),
+              TranslationUtils.tr('pmam_fund_manager_view_manager_not_found'),
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w700,
@@ -2105,19 +2282,27 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
             SizedBox(height: 6.h),
             Text(
               _managerCode.isEmpty
-                      ? TranslationUtils.tr('pmam_no_manager_id_provided')
-                      : _profileError.isNotEmpty
-                          ? _profileError
-                          : TranslationUtils.trArgs('pmam_unable_to_load_profile',
-                              {'code': _managerCode}),
+                  ? TranslationUtils.tr('pmam_no_manager_id_provided')
+                  : _profileError.isNotEmpty
+                  ? _profileError
+                  : TranslationUtils.trArgs('pmam_unable_to_load_profile', {
+                    'code': _managerCode,
+                  }),
               textAlign: TextAlign.center,
-              style: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: AppColors.textGrey),
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 12.sp,
+                color: AppColors.textGrey,
+              ),
             ),
             if (_managerCode.isNotEmpty) ...[
               SizedBox(height: 12.h),
               OutlinedButton.icon(
                 onPressed: _loadProfile,
-                icon: Icon(Icons.refresh, size: 16.sp, color: AppColors.primary),
+                icon: Icon(
+                  Icons.refresh,
+                  size: 16.sp,
+                  color: AppColors.primary,
+                ),
                 label: Text(
                   TranslationUtils.tr('common_retry'),
                   style: AppTextStyles.bodyText.copyWith(

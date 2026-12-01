@@ -356,13 +356,9 @@ Future<void> initServices() async {
   // so no explicit connect() call is needed here. All other flavors still rely
   // on the legacy per-channel sockets above.
   if (FlavorConfig.usesSingleStreamSocket) {
-    Get.put<StreamWebSocketService>(
-      StreamWebSocketService(),
-      permanent: true,
-    );
+    Get.put<StreamWebSocketService>(StreamWebSocketService(), permanent: true);
   }
   await PriceAlertService().initialize();
-
 
   // Initialize app notification controller for global notifications
   Get.put<AppNotificationController>(
@@ -525,7 +521,9 @@ ThemeData _buildLightTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
     ),
     iconTheme: IconThemeData(color: AppColors.textPrimary),
-    textTheme: TextTheme(bodyLarge: AppTextStyles.bodyText.copyWith(color: AppColors.textPrimary)),
+    textTheme: TextTheme(
+      bodyLarge: AppTextStyles.bodyText.copyWith(color: AppColors.textPrimary),
+    ),
     switchTheme: _buildSwitchTheme(
       primary: FlavorConfig.instance.primaryColor,
       isDark: false,
@@ -539,7 +537,10 @@ ThemeData _buildLightTheme() {
 }
 
 // Constant colours: both themes are built in one pass, so mode-aware AppColors getters can't be used here.
-SwitchThemeData _buildSwitchTheme({required Color primary, required bool isDark}) {
+SwitchThemeData _buildSwitchTheme({
+  required Color primary,
+  required bool isDark,
+}) {
   final Color onPrimary =
       primary.computeLuminance() > 0.5 ? Colors.black : Colors.white;
   final Color thumbOn = isDark ? onPrimary : primary;
@@ -713,8 +714,6 @@ ThemeData _buildDarkTheme() {
   );
 }
 
-
-
 class MyGetXApp extends StatelessWidget {
   const MyGetXApp({super.key});
 
@@ -739,9 +738,8 @@ class MyGetXApp extends StatelessWidget {
     return MediaQuery.fromView(
       view: View.of(context),
       child: Builder(
-        builder: (context) => _buildApp(
-          _designSizeFor(MediaQuery.sizeOf(context)),
-        ),
+        builder:
+            (context) => _buildApp(_designSizeFor(MediaQuery.sizeOf(context))),
       ),
     );
   }
@@ -793,7 +791,6 @@ class MyGetXApp extends StatelessWidget {
                         const ConnectivityOverlay(),
                         // Global app lock overlay
                         const AppLockOverlay(),
-
                       ],
                     );
                   },
@@ -819,7 +816,9 @@ class MyGetXApp extends StatelessWidget {
                   navigatorObservers: [KeyboardUnfocusNavigatorObserver()],
                   routingCallback: (routing) {
                     if (Get.isRegistered<DeepLinkService>()) {
-                      Get.find<DeepLinkService>().onRouteChanged(routing?.current);
+                      Get.find<DeepLinkService>().onRouteChanged(
+                        routing?.current,
+                      );
                     }
                   },
                   initialRoute: AppPages.SPLASH,
@@ -914,18 +913,22 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
           // ✅ PRE-LOAD WEBSOCKETS: Initialize TradingWebSocketService immediately in the background
           // so it can connect to the server while the UI is navigating/rendering.
           // This eliminates the delay in showing open positions and symbols.
-          unawaited(Future.microtask(() {
-            if (!Get.isRegistered<TradingWebSocketService>()) {
-              Get.put(TradingWebSocketService(), permanent: true);
-              print('AuthCheckScreen: TradingWebSocketService initialized in background');
-            }
-          }));
+          unawaited(
+            Future.microtask(() {
+              if (!Get.isRegistered<TradingWebSocketService>()) {
+                Get.put(TradingWebSocketService(), permanent: true);
+                print(
+                  'AuthCheckScreen: TradingWebSocketService initialized in background',
+                );
+              }
+            }),
+          );
 
           print('AuthCheckScreen: Navigating to Trading screen (Home)');
           // End startup phase so normal 401 handling (session expired) resumes
           NetworkStartupPhase.end();
           Get.offAllNamed(AppPages.TRADING);
-          
+
           // Handle initial push notification message if any (Killed state)
           if (Get.isRegistered<NotificationService>()) {
             Get.find<NotificationService>().setupInteractedMessage();
@@ -1030,10 +1033,12 @@ Future<void> _initializeFlavor() async {
 
   String selectedRaw =
       clientFromDefine.isNotEmpty ? clientFromDefine : flavorFromDefine;
-      
+
   if (selectedRaw.isEmpty) {
     try {
-      final jsonStr = await rootBundle.loadString('assets/config/brands/brands.json');
+      final jsonStr = await rootBundle.loadString(
+        'assets/config/brands/brands.json',
+      );
       final data = json.decode(jsonStr) as Map<String, dynamic>;
       if (data['default'] != null) {
         selectedRaw = data['default'].toString();
@@ -1042,7 +1047,7 @@ Future<void> _initializeFlavor() async {
       AppLogger.error('Failed to load default flavor from brands.json: $e');
     }
   }
-  
+
   final selected = selectedRaw.trim().toLowerCase();
 
   FlavorConfig.activateByName(selected);
@@ -1053,4 +1058,3 @@ Future<void> _initializeFlavor() async {
     );
   }
 }
-

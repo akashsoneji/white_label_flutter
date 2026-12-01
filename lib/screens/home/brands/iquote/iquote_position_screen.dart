@@ -206,7 +206,7 @@ class _IQuotePositionScreenState extends State<IQuotePositionScreen> {
 
         return Container(
           width: double.infinity,
-padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 12.h),
+          padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 12.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -225,9 +225,13 @@ padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 12.h),
                       final badgeLabel = isDemo ? 'DEMO' : 'LIVE';
 
                       double? profit;
-                      if (active != null && Get.isRegistered<DashboardController>()) {
+                      if (active != null &&
+                          Get.isRegistered<DashboardController>()) {
                         final dashCtrl = Get.find<DashboardController>();
-                        profit = dashCtrl.accountInfoMap[active.metaAccountNumber]?.profit;
+                        profit =
+                            dashCtrl
+                                .accountInfoMap[active.metaAccountNumber]
+                                ?.profit;
                       }
 
                       return Container(
@@ -289,13 +293,17 @@ padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 12.h),
                                   vertical: 2.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: (profit >= 0 ? Colors.green : Colors.red).withValues(alpha: 0.18),
+                                  color: (profit >= 0
+                                          ? Colors.green
+                                          : Colors.red)
+                                      .withValues(alpha: 0.18),
                                   borderRadius: BorderRadius.circular(4.r),
                                 ),
                                 child: Text(
                                   '${profit >= 0 ? '+' : ''}${PrecisionHelper.formatPnL(profit)}',
                                   style: TextStyle(
-                                    color: profit >= 0 ? Colors.green : Colors.red,
+                                    color:
+                                        profit >= 0 ? Colors.green : Colors.red,
                                     fontSize: 10.sp,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -659,8 +667,7 @@ padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 12.h),
           final direction = controller.closedDirection;
           final symbols = controller.historySelectedSymbols;
           final symbolCount = symbols.where((s) => s != 'all').length;
-          final hasAllSymbols =
-              symbols.contains('all') || symbols.isEmpty;
+          final hasAllSymbols = symbols.contains('all') || symbols.isEmpty;
 
           var activeCount = 0;
           if (period != 'today') activeCount++;
@@ -676,20 +683,20 @@ padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 12.h),
           ].join('  •  ');
 
           return Padding(
-padding: EdgeInsetsDirectional.fromSTEB(16.w, 10.h, 16.w, 6.h),
+            padding: EdgeInsetsDirectional.fromSTEB(16.w, 10.h, 16.w, 6.h),
             child: InkWell(
               onTap: _openHistoryFilterSheet,
               borderRadius: BorderRadius.circular(12.r),
               child: Container(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
                 decoration: BoxDecoration(
                   color: _cardColor,
                   borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
-                    color: activeCount > 0
-                        ? _accent.withValues(alpha: 0.6)
-                        : AppColors.divider,
+                    color:
+                        activeCount > 0
+                            ? _accent.withValues(alpha: 0.6)
+                            : AppColors.divider,
                     width: 1,
                   ),
                 ),
@@ -810,10 +817,18 @@ padding: EdgeInsetsDirectional.fromSTEB(16.w, 10.h, 16.w, 6.h),
 
   String _shortDate(DateTime d) {
     const m = [
-      'month_short_jan','month_short_feb','month_short_mar',
-      'month_short_apr','month_short_may','month_short_jun',
-      'month_short_jul','month_short_aug','month_short_sep',
-      'month_short_oct','month_short_nov','month_short_dec'
+      'month_short_jan',
+      'month_short_feb',
+      'month_short_mar',
+      'month_short_apr',
+      'month_short_may',
+      'month_short_jun',
+      'month_short_jul',
+      'month_short_aug',
+      'month_short_sep',
+      'month_short_oct',
+      'month_short_nov',
+      'month_short_dec',
     ];
     final month = TranslationUtils.tr(m[(d.month - 1).clamp(0, 11)]);
     return '${d.day.toString().padLeft(2, '0')} $month';
@@ -832,7 +847,13 @@ padding: EdgeInsetsDirectional.fromSTEB(16.w, 10.h, 16.w, 6.h),
           initialSymbols: controller.historySelectedSymbols,
           initialStart: controller.historyStartDate,
           initialEnd: controller.historyEndDate,
-          onConfirm: (period, symbols, direction, customStart, customEnd) async {
+          onConfirm: (
+            period,
+            symbols,
+            direction,
+            customStart,
+            customEnd,
+          ) async {
             await controller.applyHistoryFilter(
               period: period,
               symbols: symbols,
@@ -869,7 +890,7 @@ padding: EdgeInsetsDirectional.fromSTEB(16.w, 10.h, 16.w, 6.h),
           },
           child: ListView.separated(
             controller: _scrollController,
-padding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 16.w, 90.h),
+            padding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 16.w, 90.h),
             itemCount:
                 positions.length +
                 (controller.hasMoreHistoryPages && selectedTab == 2 ? 1 : 0),
@@ -1010,7 +1031,7 @@ padding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 16.w, 90.h),
         }
       },
       child: Container(
-padding: EdgeInsetsDirectional.fromSTEB(10.w, 5.h, 4.w, 5.h),
+        padding: EdgeInsetsDirectional.fromSTEB(10.w, 5.h, 4.w, 5.h),
         decoration: BoxDecoration(
           color: _cardColor,
           borderRadius: BorderRadius.circular(8.r),
@@ -1022,8 +1043,7 @@ padding: EdgeInsetsDirectional.fromSTEB(10.w, 5.h, 4.w, 5.h),
             Row(
               children: [
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
+                  padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
                   decoration: BoxDecoration(
                     color: (isBuy ? _green : _red).withOpacity(0.15),
                     borderRadius: BorderRadius.circular(3.r),
@@ -1079,7 +1099,7 @@ padding: EdgeInsetsDirectional.fromSTEB(10.w, 5.h, 4.w, 5.h),
                       }
                     },
                     child: Padding(
-padding: EdgeInsetsDirectional.only(start: 4.w, end: 2.w),
+                      padding: EdgeInsetsDirectional.only(start: 4.w, end: 2.w),
                       child: Icon(
                         Icons.close_rounded,
                         color: AppColors.textPrimary,
@@ -1365,8 +1385,9 @@ padding: EdgeInsetsDirectional.only(start: 4.w, end: 2.w),
                               TranslationUtils.tr(
                                 'iquote_position_all_profitable',
                               ),
-                              () => tradingController
-                                  .getTotalProfitableProfitLoss(),
+                              () =>
+                                  tradingController
+                                      .getTotalProfitableProfitLoss(),
                               selectedOption == 'all_profitable',
                               (value) => setState(() => selectedOption = value),
                             ),
@@ -1374,7 +1395,8 @@ padding: EdgeInsetsDirectional.only(start: 4.w, end: 2.w),
                               tradingController,
                               'all_losing',
                               TranslationUtils.tr('iquote_position_all_losing'),
-                              () => tradingController.getTotalLosingProfitLoss(),
+                              () =>
+                                  tradingController.getTotalLosingProfitLoss(),
                               selectedOption == 'all_losing',
                               (value) => setState(() => selectedOption = value),
                             ),
@@ -1401,7 +1423,10 @@ padding: EdgeInsetsDirectional.only(start: 4.w, end: 2.w),
                   ),
                   SafeArea(
                     child: Padding(
-padding: EdgeInsetsDirectional.only(start: 16.w, end: 16.w),
+                      padding: EdgeInsetsDirectional.only(
+                        start: 16.w,
+                        end: 16.w,
+                      ),
                       child: Row(
                         children: [
                           Expanded(
@@ -1417,7 +1442,9 @@ padding: EdgeInsetsDirectional.only(start: 16.w, end: 16.w),
                                 minimumSize: Size(double.infinity, 40.h),
                               ),
                               child: Text(
-                                TranslationUtils.tr('account_management_cancel'),
+                                TranslationUtils.tr(
+                                  'account_management_cancel',
+                                ),
                                 style: AppTextStyles.label.copyWith(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w600,
@@ -1441,13 +1468,14 @@ padding: EdgeInsetsDirectional.only(start: 16.w, end: 16.w),
                               if (isPendingTab) {
                                 final count =
                                     tradingController.pendingPositions.length;
-                                final orderWord = count != 1
-                                    ? TranslationUtils.tr(
-                                        'iquote_position_orders',
-                                      )
-                                    : TranslationUtils.tr(
-                                        'iquote_position_order',
-                                      );
+                                final orderWord =
+                                    count != 1
+                                        ? TranslationUtils.tr(
+                                          'iquote_position_orders',
+                                        )
+                                        : TranslationUtils.tr(
+                                          'iquote_position_order',
+                                        );
                                 buttonText =
                                     '${TranslationUtils.tr('confirm')} ($count $orderWord)';
                               } else {
@@ -1457,41 +1485,44 @@ padding: EdgeInsetsDirectional.only(start: 16.w, end: 16.w),
                               }
 
                               return ElevatedButton(
-                                onPressed: tradingController.isLoading
-                                    ? null
-                                    : () async {
-                                        await _executeClosePositionsDirectly(
-                                          tradingController,
-                                          selectedOption,
-                                        );
-                                        Navigator.of(context).pop();
-                                      },
+                                onPressed:
+                                    tradingController.isLoading
+                                        ? null
+                                        : () async {
+                                          await _executeClosePositionsDirectly(
+                                            tradingController,
+                                            selectedOption,
+                                          );
+                                          Navigator.of(context).pop();
+                                        },
                                 style: ElevatedButton.styleFrom(
                                   padding: EdgeInsets.zero,
-                                  backgroundColor: isPendingTab
-                                      ? AppColors.primary
-                                      : (isPositive
-                                          ? AppColors.success
-                                          : AppColors.error),
+                                  backgroundColor:
+                                      isPendingTab
+                                          ? AppColors.primary
+                                          : (isPositive
+                                              ? AppColors.success
+                                              : AppColors.error),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                   minimumSize: Size(double.infinity, 40.h),
                                 ),
-                                child: tradingController.isLoading
-                                    ? ButtonLoadingWidget(
-                                        size: 16.0,
-                                        color: AppColors.whiteColor,
-                                      )
-                                    : Text(
-                                        buttonText,
-                                        textAlign: TextAlign.center,
-                                        style: AppTextStyles.label.copyWith(
-                                          fontSize: 16.sp,
-                                          fontWeight: FontWeight.w600,
+                                child:
+                                    tradingController.isLoading
+                                        ? ButtonLoadingWidget(
+                                          size: 16.0,
                                           color: AppColors.whiteColor,
+                                        )
+                                        : Text(
+                                          buttonText,
+                                          textAlign: TextAlign.center,
+                                          style: AppTextStyles.label.copyWith(
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.whiteColor,
+                                          ),
                                         ),
-                                      ),
                               );
                             }),
                           ),
@@ -1553,9 +1584,10 @@ padding: EdgeInsetsDirectional.only(start: 16.w, end: 16.w),
                   style: AppTextStyles.label.copyWith(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w600,
-                    color: hasPositions
-                        ? (isPositive ? AppColors.success : AppColors.error)
-                        : AppColors.textGrey,
+                    color:
+                        hasPositions
+                            ? (isPositive ? AppColors.success : AppColors.error)
+                            : AppColors.textGrey,
                   ),
                 );
               }),
@@ -1686,7 +1718,8 @@ padding: EdgeInsetsDirectional.only(start: 16.w, end: 16.w),
         return GetBuilder<TradingController>(
           id: 'position_${position.orderId}',
           builder: (controller) {
-            final fresh = controller.getMarketPositionById(position.orderId) ?? position;
+            final fresh =
+                controller.getMarketPositionById(position.orderId) ?? position;
             final symbol = _formatSymbol(fresh.symbol);
             final leverage = _leverageLabel(fresh);
             final isBuy = fresh.action.toLowerCase() == 'buy';
@@ -1700,7 +1733,7 @@ padding: EdgeInsetsDirectional.only(start: 16.w, end: 16.w),
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Padding(
-padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 16.h),
+                padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 16.h),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1807,7 +1840,8 @@ padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 16.h),
                           child: SizedBox(
                             height: 44.h,
                             child: OutlinedButton(
-                              onPressed: () => Navigator.of(dialogContext).pop(),
+                              onPressed:
+                                  () => Navigator.of(dialogContext).pop(),
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(color: _accent, width: 1.2),
                                 shape: RoundedRectangleBorder(
@@ -1815,7 +1849,9 @@ padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 16.h),
                                 ),
                               ),
                               child: Text(
-                                TranslationUtils.tr('account_management_cancel'),
+                                TranslationUtils.tr(
+                                  'account_management_cancel',
+                                ),
                                 style: TextStyle(
                                   color: _accent,
                                   fontSize: 14.sp,
@@ -1864,7 +1900,6 @@ padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 16.h),
       },
     );
   }
-
 
   Future<void> _confirmClosePosition(
     TradingController tradingController,
@@ -1917,7 +1952,7 @@ padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 16.h),
             children: [
               // Title
               Padding(
-padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 14.h),
+                padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 14.h),
                 child: Center(
                   child: Text(
                     TranslationUtils.tr('iquote_position_cancel_pending'),
@@ -1931,7 +1966,7 @@ padding: EdgeInsetsDirectional.fromSTEB(18.w, 18.h, 18.w, 14.h),
               ),
               Divider(color: AppColors.divider, height: 1),
               Padding(
-padding: EdgeInsetsDirectional.fromSTEB(18.w, 16.h, 18.w, 16.h),
+                padding: EdgeInsetsDirectional.fromSTEB(18.w, 16.h, 18.w, 16.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1962,7 +1997,9 @@ padding: EdgeInsetsDirectional.fromSTEB(18.w, 16.h, 18.w, 16.h),
                                 ),
                               ),
                               child: Text(
-                                TranslationUtils.tr('account_management_cancel'),
+                                TranslationUtils.tr(
+                                  'account_management_cancel',
+                                ),
                                 style: TextStyle(
                                   color: _accent,
                                   fontSize: 14.sp,
@@ -2093,7 +2130,7 @@ class _SwitchAccountSheetState extends State<_SwitchAccountSheet> {
     return SafeArea(
       top: false,
       child: Padding(
-padding: EdgeInsetsDirectional.fromSTEB(14.w, 10.h, 14.w, 20.h),
+        padding: EdgeInsetsDirectional.fromSTEB(14.w, 10.h, 14.w, 20.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2218,7 +2255,7 @@ class _AccountRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(10.r),
       child: Container(
         margin: EdgeInsets.only(bottom: 10.h),
-padding: EdgeInsetsDirectional.fromSTEB(10.w, 10.h, 10.w, 10.h),
+        padding: EdgeInsetsDirectional.fromSTEB(10.w, 10.h, 10.w, 10.h),
         decoration: BoxDecoration(
           color:
               isActive ? AppColors.primary.withOpacity(0.10) : AppColors.card,
@@ -2276,7 +2313,7 @@ padding: EdgeInsetsDirectional.fromSTEB(10.w, 10.h, 10.w, 10.h),
                       borderRadius: BorderRadius.circular(4.r),
                     ),
                     child: Text(
-                      'ACTIVE',
+                      TranslationUtils.tr('chart_active').toUpperCase(),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 10.sp,

@@ -194,6 +194,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crm_app/services/notification_service.dart';
+import 'package:crm_app/services/language_service.dart';
 
 class PriceAlertService {
   static final PriceAlertService _instance = PriceAlertService._internal();
@@ -443,8 +444,13 @@ class PriceAlertService {
 
       await _notifications.show(
         id: alert.id,
-        title: 'Price Alert: ${alert.symbol}',
-        body: '${alert.symbol} has reached ${currentPrice.toStringAsFixed(5)}',
+        title: TranslationUtils.trArgs('price_alert_notification_title', {
+          'symbol': alert.symbol,
+        }),
+        body: TranslationUtils.trArgs('price_alert_notification_body', {
+          'symbol': alert.symbol,
+          'price': currentPrice.toStringAsFixed(5),
+        }),
         notificationDetails: platformChannelSpecifics,
         payload: jsonEncode({
           'symbol': alert.symbol,

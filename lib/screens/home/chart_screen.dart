@@ -602,15 +602,13 @@ class _ChartScreenState extends State<ChartScreen> with WidgetsBindingObserver {
       // Sell Limit
       if (currentBidPrice.value != null &&
           limitPrice <= currentBidPrice.value!) {
-        _limitPriceError.value = TranslationUtils.trArgs(
-          'chart_screen_sell_limit_above_current',
-          {
-            'price': PrecisionHelper.formatPrice(
-              currentBidPrice.value!,
-              decimals: _getCurrentDigits(),
-            ),
-          },
-        );
+        _limitPriceError.value =
+            TranslationUtils.trArgs('chart_screen_sell_limit_above_current', {
+              'price': PrecisionHelper.formatPrice(
+                currentBidPrice.value!,
+                decimals: _getCurrentDigits(),
+              ),
+            });
       } else {
         _limitPriceError.value = null;
       }
@@ -618,15 +616,13 @@ class _ChartScreenState extends State<ChartScreen> with WidgetsBindingObserver {
       // Buy Limit
       if (currentAskPrice.value != null &&
           limitPrice >= currentAskPrice.value!) {
-        _limitPriceError.value = TranslationUtils.trArgs(
-          'chart_screen_buy_limit_below_current',
-          {
-            'price': PrecisionHelper.formatPrice(
-              currentAskPrice.value!,
-              decimals: _getCurrentDigits(),
-            ),
-          },
-        );
+        _limitPriceError.value =
+            TranslationUtils.trArgs('chart_screen_buy_limit_below_current', {
+              'price': PrecisionHelper.formatPrice(
+                currentAskPrice.value!,
+                decimals: _getCurrentDigits(),
+              ),
+            });
       } else {
         _limitPriceError.value = null;
       }
@@ -643,15 +639,13 @@ class _ChartScreenState extends State<ChartScreen> with WidgetsBindingObserver {
       // Sell Limit
       if (currentBidPrice.value != null &&
           stopLossPrice <= currentBidPrice.value!) {
-        _stopLossError.value = TranslationUtils.trArgs(
-          'chart_screen_sl_above_current',
-          {
-            'price': PrecisionHelper.formatPrice(
-              currentBidPrice.value!,
-              decimals: _getCurrentDigits(),
-            ),
-          },
-        );
+        _stopLossError
+            .value = TranslationUtils.trArgs('chart_screen_sl_above_current', {
+          'price': PrecisionHelper.formatPrice(
+            currentBidPrice.value!,
+            decimals: _getCurrentDigits(),
+          ),
+        });
       } else {
         _stopLossError.value = null;
       }
@@ -659,15 +653,13 @@ class _ChartScreenState extends State<ChartScreen> with WidgetsBindingObserver {
       // Buy Limit
       if (currentAskPrice.value != null &&
           stopLossPrice >= currentAskPrice.value!) {
-        _stopLossError.value = TranslationUtils.trArgs(
-          'chart_screen_sl_below_current',
-          {
-            'price': PrecisionHelper.formatPrice(
-              currentAskPrice.value!,
-              decimals: _getCurrentDigits(),
-            ),
-          },
-        );
+        _stopLossError
+            .value = TranslationUtils.trArgs('chart_screen_sl_below_current', {
+          'price': PrecisionHelper.formatPrice(
+            currentAskPrice.value!,
+            decimals: _getCurrentDigits(),
+          ),
+        });
       } else {
         _stopLossError.value = null;
       }
@@ -684,15 +676,13 @@ class _ChartScreenState extends State<ChartScreen> with WidgetsBindingObserver {
       // Sell Limit
       if (currentAskPrice.value != null &&
           takeProfitPrice >= currentAskPrice.value!) {
-        _takeProfitError.value = TranslationUtils.trArgs(
-          'chart_screen_tp_below_current',
-          {
-            'price': PrecisionHelper.formatPrice(
-              currentAskPrice.value!,
-              decimals: _getCurrentDigits(),
-            ),
-          },
-        );
+        _takeProfitError
+            .value = TranslationUtils.trArgs('chart_screen_tp_below_current', {
+          'price': PrecisionHelper.formatPrice(
+            currentAskPrice.value!,
+            decimals: _getCurrentDigits(),
+          ),
+        });
       } else {
         _takeProfitError.value = null;
       }
@@ -700,15 +690,13 @@ class _ChartScreenState extends State<ChartScreen> with WidgetsBindingObserver {
       // Buy Limit
       if (currentBidPrice.value != null &&
           takeProfitPrice <= currentBidPrice.value!) {
-        _takeProfitError.value = TranslationUtils.trArgs(
-          'chart_screen_tp_above_current',
-          {
-            'price': PrecisionHelper.formatPrice(
-              currentBidPrice.value!,
-              decimals: _getCurrentDigits(),
-            ),
-          },
-        );
+        _takeProfitError
+            .value = TranslationUtils.trArgs('chart_screen_tp_above_current', {
+          'price': PrecisionHelper.formatPrice(
+            currentBidPrice.value!,
+            decimals: _getCurrentDigits(),
+          ),
+        });
       } else {
         _takeProfitError.value = null;
       }
@@ -1922,7 +1910,7 @@ Placing Order:
           ),
           SizedBox(width: 16.w),
           Text(
-            'Low: ${firstCandle['low'] != null ? PrecisionHelper.formatPrice(firstCandle['low'], decimals: _getCurrentDigits()) : PrecisionHelper.formatPrice(0.0, decimals: _getCurrentDigits())}',
+            '${TranslationUtils.tr('chart_candle_low')}: ${firstCandle['low'] != null ? PrecisionHelper.formatPrice(firstCandle['low'], decimals: _getCurrentDigits()) : PrecisionHelper.formatPrice(0.0, decimals: _getCurrentDigits())}',
             style: AppTextStyles.label.copyWith(
               fontSize: 12.sp,
               fontWeight: FontWeight.w500,
@@ -1931,7 +1919,7 @@ Placing Order:
           ),
           SizedBox(width: 16.w),
           Text(
-            'High: ${firstCandle['high'] != null ? PrecisionHelper.formatPrice(firstCandle['high'], decimals: _getCurrentDigits()) : PrecisionHelper.formatPrice(0.0, decimals: _getCurrentDigits())}',
+            '${TranslationUtils.tr('chart_candle_high')}: ${firstCandle['high'] != null ? PrecisionHelper.formatPrice(firstCandle['high'], decimals: _getCurrentDigits()) : PrecisionHelper.formatPrice(0.0, decimals: _getCurrentDigits())}',
             style: AppTextStyles.label.copyWith(
               fontSize: 12.sp,
               fontWeight: FontWeight.w500,
@@ -2015,7 +2003,9 @@ Placing Order:
           _datafeedSymbolForSelected =
               resolvedDatafeedSymbol.isNotEmpty
                   ? resolvedDatafeedSymbol
-                  : (selectedSymbol.isNotEmpty ? selectedSymbol : displaySymbol);
+                  : (selectedSymbol.isNotEmpty
+                      ? selectedSymbol
+                      : displaySymbol);
           _isFetchingDatafeedSymbol = false;
         });
       });
@@ -2085,7 +2075,6 @@ Placing Order:
     }
     return instruments.first;
   }
-
 
   /// Once per screen: if the symbol restored from the previous session is no
   /// longer a favourite, switch to the preferred instrument. Goes through
@@ -2440,10 +2429,7 @@ Placing Order:
     );
   }
 
-  Widget _buildTradingControls({
-    bool isLandscape = false,
-    Widget? lotStepper,
-  }) {
+  Widget _buildTradingControls({bool isLandscape = false, Widget? lotStepper}) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 400;
 
@@ -2689,46 +2675,52 @@ Placing Order:
                         });
                       }
                     },
-                    child: isLandscape
-                        ? LandscapeTradeTile(
-                          label: languageService.tr('general_sell').toUpperCase(),
-                          price: bidPrice,
-                          color: AppColors.error,
-                          dimmed: _isPlacingOrder,
-                        )
-                        : AnimatedOpacity(
-                      duration: Duration(milliseconds: 100),
-                      opacity: _isPlacingOrder ? 0.5 : 1.0,
-                      child: Container(
-                        height: 48.h,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: AppColors.error,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'SELL',
-                              style: AppTextStyles.button.copyWith(
-                                fontSize: isSmallScreen ? 12.sp : 16.sp,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.onColoredBackground,
+                    child:
+                        isLandscape
+                            ? LandscapeTradeTile(
+                              label:
+                                  languageService
+                                      .tr('general_sell')
+                                      .toUpperCase(),
+                              price: bidPrice,
+                              color: AppColors.error,
+                              dimmed: _isPlacingOrder,
+                            )
+                            : AnimatedOpacity(
+                              duration: Duration(milliseconds: 100),
+                              opacity: _isPlacingOrder ? 0.5 : 1.0,
+                              child: Container(
+                                height: 48.h,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: AppColors.error,
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      TranslationUtils.tr(
+                                        'general_sell',
+                                      ).toUpperCase(),
+                                      style: AppTextStyles.button.copyWith(
+                                        fontSize: isSmallScreen ? 12.sp : 16.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.onColoredBackground,
+                                      ),
+                                    ),
+                                    Text(
+                                      bidPrice,
+                                      style: AppTextStyles.button.copyWith(
+                                        fontSize: isSmallScreen ? 12.sp : 12.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.onColoredBackground,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            Text(
-                              bidPrice,
-                              style: AppTextStyles.button.copyWith(
-                                fontSize: isSmallScreen ? 12.sp : 12.sp,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.onColoredBackground,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   ),
                 ),
                 isLandscape
@@ -2938,46 +2930,52 @@ Placing Order:
                         });
                       }
                     },
-                    child: isLandscape
-                        ? LandscapeTradeTile(
-                          label: languageService.tr('general_buy').toUpperCase(),
-                          price: askPrice,
-                          color: AppColors.success,
-                          dimmed: _isPlacingOrder,
-                        )
-                        : AnimatedOpacity(
-                      duration: Duration(milliseconds: 100),
-                      opacity: _isPlacingOrder ? 0.5 : 1.0,
-                      child: Container(
-                        height: 48.h,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: AppColors.success,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'BUY',
-                              style: AppTextStyles.button.copyWith(
-                                fontSize: isSmallScreen ? 12.sp : 16.sp,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.onColoredBackground,
+                    child:
+                        isLandscape
+                            ? LandscapeTradeTile(
+                              label:
+                                  languageService
+                                      .tr('general_buy')
+                                      .toUpperCase(),
+                              price: askPrice,
+                              color: AppColors.success,
+                              dimmed: _isPlacingOrder,
+                            )
+                            : AnimatedOpacity(
+                              duration: Duration(milliseconds: 100),
+                              opacity: _isPlacingOrder ? 0.5 : 1.0,
+                              child: Container(
+                                height: 48.h,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: AppColors.success,
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      TranslationUtils.tr(
+                                        'general_buy',
+                                      ).toUpperCase(),
+                                      style: AppTextStyles.button.copyWith(
+                                        fontSize: isSmallScreen ? 12.sp : 16.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.onColoredBackground,
+                                      ),
+                                    ),
+                                    Text(
+                                      askPrice.toString(),
+                                      style: AppTextStyles.button.copyWith(
+                                        fontSize: isSmallScreen ? 12.sp : 12.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.onColoredBackground,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            Text(
-                              askPrice.toString(),
-                              style: AppTextStyles.button.copyWith(
-                                fontSize: isSmallScreen ? 12.sp : 12.sp,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.onColoredBackground,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               ],
@@ -3909,9 +3907,7 @@ Placing Order:
       // Show error notification
       if (Get.isRegistered<AppNotificationController>()) {
         Get.find<AppNotificationController>().showError(
-          message:
-              '${languageService.tr('chart_order_place_failed')}: $error',
-
+          message: '${languageService.tr('chart_order_place_failed')}: $error',
         );
       }
     } finally {
@@ -4594,9 +4590,7 @@ Placing Order:
                       ? Column(
                         children: [
                           _buildSwitchTile(
-                            languageService.tr(
-                              'chart_screen_order_expiration',
-                            ),
+                            languageService.tr('chart_screen_order_expiration'),
                             _orderExpirationEnabled,
                             onChanged: (value) {
                               _orderExpirationEnabled.value = value;

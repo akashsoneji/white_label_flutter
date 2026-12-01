@@ -420,8 +420,14 @@ class _IquoteMarketScreenState extends State<IquoteMarketScreen> {
                 final removed = await _ic.removeFromFavorites(item.symbol);
                 if (removed) {
                   CustomToastService.showSuccess(
-                    message:
-                        '${SymbolDetailsCacheService.displaySymbolOf(item.symbol)} removed from favorites',
+                    message: TranslationUtils.trArgs(
+                      'iquote_chart_removed_from_favorites',
+                      {
+                        'symbol': SymbolDetailsCacheService.displaySymbolOf(
+                          item.symbol,
+                        ),
+                      },
+                    ),
                   );
                 }
               },
@@ -485,8 +491,14 @@ class _IquoteMarketScreenState extends State<IquoteMarketScreen> {
                 final removed = await _ic.removeFromFavorites(item.symbol);
                 if (removed) {
                   CustomToastService.showSuccess(
-                    message:
-                        '${SymbolDetailsCacheService.displaySymbolOf(item.symbol)} removed from favorites',
+                    message: TranslationUtils.trArgs(
+                      'iquote_chart_removed_from_favorites',
+                      {
+                        'symbol': SymbolDetailsCacheService.displaySymbolOf(
+                          item.symbol,
+                        ),
+                      },
+                    ),
                   );
                 }
                 // A dismissed row still in the list throws, so only
@@ -750,117 +762,117 @@ class _IquoteInstrumentRow extends StatelessWidget {
                   Directionality(
                     textDirection: TextDirection.ltr,
                     child: Stack(
-                    alignment: Alignment.center,
-                    clipBehavior: Clip.none,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Buy Button (Green)
-                          Container(
-                            width: 68.w,
-                            height: 34.h,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF33b970),
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(6.r),
-                                bottomLeft: Radius.circular(6.r),
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.none,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Buy Button (Green)
+                            Container(
+                              width: 68.w,
+                              height: 34.h,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF33b970),
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(6.r),
+                                  bottomLeft: Radius.circular(6.r),
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    TranslationUtils.tr('general_buy'),
+                                    style: TextStyle(
+                                      color: Colors.white.withOpacity(0.85),
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                  SizedBox(height: 1.h),
+                                  Text(
+                                    currentAsk.toStringAsFixed(
+                                      digits.clamp(0, 5),
+                                    ),
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  TranslationUtils.tr('general_buy'),
-                                  style: TextStyle(
-                                    color: Colors.white.withOpacity(0.85),
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w400,
-                                  ),
+                            SizedBox(width: 1.w),
+                            // Sell Button (Red)
+                            Container(
+                              width: 68.w,
+                              height: 34.h,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE65366),
+                                borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(6.r),
+                                  bottomRight: Radius.circular(6.r),
                                 ),
-                                SizedBox(height: 1.h),
-                                Text(
-                                  currentAsk.toStringAsFixed(
-                                    digits.clamp(0, 5),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    TranslationUtils.tr('general_sell'),
+                                    style: TextStyle(
+                                      color: Colors.white.withOpacity(0.85),
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w500,
+                                  SizedBox(height: 1.h),
+                                  Text(
+                                    currentBid.toStringAsFixed(
+                                      digits.clamp(0, 5),
+                                    ),
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(width: 1.w),
-                          // Sell Button (Red)
-                          Container(
-                            width: 68.w,
-                            height: 34.h,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE65366),
-                              borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(6.r),
-                                bottomRight: Radius.circular(6.r),
+                                ],
                               ),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  TranslationUtils.tr('general_sell'),
-                                  style: TextStyle(
-                                    color: Colors.white.withOpacity(0.85),
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                                SizedBox(height: 1.h),
-                                Text(
-                                  currentBid.toStringAsFixed(
-                                    digits.clamp(0, 5),
-                                  ),
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
+                          ],
+                        ),
+                        // Overlay Spread Oval Badge in Center
+                        Positioned(
+                          top: 3.h,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 5.w,
+                              vertical: 1.5.h,
                             ),
-                          ),
-                        ],
-                      ),
-                      // Overlay Spread Oval Badge in Center
-                      Positioned(
-                        top: 3.h,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 5.w,
-                            vertical: 1.5.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color:
-                                isDark
-                                    ? const Color(0xFF0F172A)
-                                    : const Color(0xFF1E293B),
-                            borderRadius: BorderRadius.circular(10.r),
-                            border: Border.all(
-                              color: Colors.white24,
-                              width: 0.5,
+                            decoration: BoxDecoration(
+                              color:
+                                  isDark
+                                      ? const Color(0xFF0F172A)
+                                      : const Color(0xFF1E293B),
+                              borderRadius: BorderRadius.circular(10.r),
+                              border: Border.all(
+                                color: Colors.white24,
+                                width: 0.5,
+                              ),
                             ),
-                          ),
-                          child: Text(
-                            spreadText,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.w500,
+                            child: Text(
+                              spreadText,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
                     ),
                   ),
                   // SizedBox(height: 2.h),
@@ -910,16 +922,17 @@ class _FlagIcon extends StatelessWidget {
             child: SvgPicture.asset(
               flagPath,
               fit: BoxFit.cover,
-              placeholderBuilder: (_) => Center(
-                child: Text(
-                  clean.isNotEmpty ? clean[0].toUpperCase() : '?',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+              placeholderBuilder:
+                  (_) => Center(
+                    child: Text(
+                      clean.isNotEmpty ? clean[0].toUpperCase() : '?',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
-                ),
-              ),
             ),
           ),
         ),

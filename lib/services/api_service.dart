@@ -11,6 +11,7 @@ export 'package:crm_app/core/network/api_response.dart';
 import 'package:crm_app/routes/app_pages.dart';
 import 'package:crm_app/services/secure_storage_service.dart';
 import 'package:crm_app/services/http_client_service.dart';
+import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/utils/file_compression_helper.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:crm_app/screens/auth/view_models/auth_controller.dart';
@@ -557,45 +558,47 @@ class ApiService {
       final responseData = jsonDecode(responseBody);
 
       // Check if the API response indicates success/failure
- if (responseData is Map<String, dynamic>) {
- // Check both 'status' and 'success' fields (some APIs use different fields)
- // NOTE: must resolve dynamic → bool BEFORE the comparison so AOT/release
- // builds don't silently mis-evaluate `true == false` due to type promotion
- // or dart2js/AOT tree-shaking edge cases.
- final rawStatus = responseData['status'];
- final rawSuccess = responseData['success'];
- final bool apiStatus = rawStatus is bool
- ? rawStatus
- : (rawStatus?.toString().toLowerCase() == 'true');
- final bool apiSuccess = rawSuccess is bool
- ? rawSuccess
- : (rawSuccess?.toString().toLowerCase() == 'true');
+      if (responseData is Map<String, dynamic>) {
+        // Check both 'status' and 'success' fields (some APIs use different fields)
+        // NOTE: must resolve dynamic → bool BEFORE the comparison so AOT/release
+        // builds don't silently mis-evaluate `true == false` due to type promotion
+        // or dart2js/AOT tree-shaking edge cases.
+        final rawStatus = responseData['status'];
+        final rawSuccess = responseData['success'];
+        final bool apiStatus =
+            rawStatus is bool
+                ? rawStatus
+                : (rawStatus?.toString().toLowerCase() == 'true');
+        final bool apiSuccess =
+            rawSuccess is bool
+                ? rawSuccess
+                : (rawSuccess?.toString().toLowerCase() == 'true');
 
- // Extract message - prioritize 'message' field, fallback to 'error' or default
- String message =
- responseData['message'] ??
- responseData['error'] ??
- responseData['error_message'] ??
- 'Request failed';
+        // Extract message - prioritize 'message' field, fallback to 'error' or default
+        String message =
+            responseData['message'] ??
+            responseData['error'] ??
+            responseData['error_message'] ??
+            'Request failed';
 
- // Treat as error if:
- // 1. status is explicitly false
- // 2. success is explicitly false
- // 3. If neither field present, be conservative (treat as success).
- final bool hasStatusField = responseData.containsKey('status');
- final bool hasSuccessField = responseData.containsKey('success');
+        // Treat as error if:
+        // 1. status is explicitly false
+        // 2. success is explicitly false
+        // 3. If neither field present, be conservative (treat as success).
+        final bool hasStatusField = responseData.containsKey('status');
+        final bool hasSuccessField = responseData.containsKey('success');
 
- bool isError = false;
+        bool isError = false;
 
- if (hasStatusField) {
- isError = !apiStatus;
- }
+        if (hasStatusField) {
+          isError = !apiStatus;
+        }
 
- if (!isError && hasSuccessField) {
- isError = !apiSuccess;
- }
+        if (!isError && hasSuccessField) {
+          isError = !apiSuccess;
+        }
 
- // If neither field exists, check if message suggests an error
+        // If neither field exists, check if message suggests an error
         if (!hasStatusField &&
             !hasSuccessField &&
             message != 'Request failed') {
@@ -809,7 +812,6 @@ class ApiService {
           );
         }
 
-
         // Parse the response body to get the actual error message
         try {
           final errorData = jsonDecode(e.body);
@@ -899,7 +901,10 @@ class ApiService {
       }
 
       // Show custom toast message
-      CustomToastService.showInfo(message: message, title: 'Session Expired');
+      CustomToastService.showInfo(
+        message: message,
+        title: TranslationUtils.tr('api_session_expired_title'),
+      );
 
       // Wait a moment for the user to see the message
       await Future.delayed(Duration(seconds: 2));
@@ -919,8 +924,8 @@ class ApiService {
       // Fallback: just show error message and navigate
       try {
         CustomToastService.showError(
-          message: 'Authentication failed. Please login again.',
-          title: 'Error',
+          message: TranslationUtils.tr('api_auth_failed_login_again'),
+          title: TranslationUtils.tr('general_error'),
         );
         await Future.delayed(Duration(seconds: 1));
         await SecureStorageService.clearAuthData();
@@ -1310,7 +1315,9 @@ class ApiService {
 
       // Add headers
       request.headers.addAll(headers);
-      request.headers.remove('Content-Type'); // Let framework handle multipart boundary
+      request.headers.remove(
+        'Content-Type',
+      ); // Let framework handle multipart boundary
 
       // Add form data
       formData.forEach((key, value) {
@@ -1325,10 +1332,7 @@ class ApiService {
           final fileSize = await file.length();
           if (fileSize > 0) {
             request.files.add(
-              await http.MultipartFile.fromPath(
-                fileKey,
-                file.path,
-              ),
+              await http.MultipartFile.fromPath(fileKey, file.path),
             );
             developer.log(
               'Added named file: ${file.path} as $fileKey',

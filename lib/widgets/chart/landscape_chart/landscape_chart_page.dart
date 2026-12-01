@@ -103,12 +103,8 @@ class _LandscapeViewport extends StatelessWidget {
 
   // Clockwise turn: the page's left edge sits at the screen top, its top at
   // the screen right, its right at the screen bottom, its bottom at the left.
-  static EdgeInsets _turn(EdgeInsets insets) => EdgeInsets.fromLTRB(
-    insets.top,
-    insets.right,
-    insets.bottom,
-    insets.left,
-  );
+  static EdgeInsets _turn(EdgeInsets insets) =>
+      EdgeInsets.fromLTRB(insets.top, insets.right, insets.bottom, insets.left);
 
   // Same turn for a rect in portrait screen coordinates: a portrait point
   // (x, y) lands at (y, portraitWidth - x) on the page.
@@ -315,7 +311,9 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
   void initState() {
     super.initState();
     widget.symbolListenable?.addListener(_onSymbolChanged);
-    _symbolSubscription = widget.symbolStream?.listen((_) => _onSymbolChanged());
+    _symbolSubscription = widget.symbolStream?.listen(
+      (_) => _onSymbolChanged(),
+    );
     widget.isOpen.addListener(_onIsOpenChanged);
     _onIsOpenChanged();
   }
@@ -603,11 +601,7 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
           IconButton(
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: _closePicker,
-            icon: Icon(
-              Icons.close_rounded,
-              size: 20,
-              color: AppColors.primary,
-            ),
+            icon: Icon(Icons.close_rounded, size: 20, color: AppColors.primary),
           ),
         ],
       ),
@@ -628,7 +622,8 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
         if (seen.add(name.toUpperCase())) symbols.add(instrument.symbol);
       }
 
-      if (controller.isLoadingFavorites.value && controller.instruments.isEmpty) {
+      if (controller.isLoadingFavorites.value &&
+          controller.instruments.isEmpty) {
         return const Center(child: CircularProgressIndicator());
       }
       if (symbols.isEmpty) {
@@ -922,9 +917,7 @@ class LandscapeTradeTile extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
-                      color: fg.withValues(
-                        alpha: 0.85,
-                      ),
+                      color: fg.withValues(alpha: 0.85),
                     ),
                   ),
                   const SizedBox(width: 8),

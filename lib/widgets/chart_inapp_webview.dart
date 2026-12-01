@@ -69,7 +69,9 @@ class ChartInAppWebViewState extends State<ChartInAppWebView>
     if (sym.isEmpty) return sym;
     String? acc;
     if (Get.isRegistered<AccountController>()) {
-      acc = Get.find<AccountController>().activeMT5Account?.metaAccountNumber.toString();
+      acc =
+          Get.find<AccountController>().activeMT5Account?.metaAccountNumber
+              .toString();
     }
     return SymbolDetailsCacheService.resolveDatafeedSymbolSync(sym, acc);
   }
@@ -124,13 +126,18 @@ class ChartInAppWebViewState extends State<ChartInAppWebView>
   void _ensureDatafeedResolved() {
     String? acc;
     if (Get.isRegistered<AccountController>()) {
-      acc = Get.find<AccountController>().activeMT5Account?.metaAccountNumber.toString();
+      acc =
+          Get.find<AccountController>().activeMT5Account?.metaAccountNumber
+              .toString();
     }
-    SymbolDetailsCacheService.resolveDatafeedSymbol(widget.symbol, acc).then((resolved) {
+    SymbolDetailsCacheService.resolveDatafeedSymbol(widget.symbol, acc).then((
+      resolved,
+    ) {
       if (!mounted) return;
-      final effective = (resolved.isNotEmpty && resolved != widget.symbol)
-          ? resolved
-          : _resolveSymbol(widget.symbol);
+      final effective =
+          (resolved.isNotEmpty && resolved != widget.symbol)
+              ? resolved
+              : _resolveSymbol(widget.symbol);
       if (effective != widget.symbol && effective.isNotEmpty) {
         if (_pendingSymbol != effective) {
           _pendingSymbol = effective;
@@ -146,7 +153,7 @@ class ChartInAppWebViewState extends State<ChartInAppWebView>
   void didUpdateWidget(covariant ChartInAppWebView oldWidget) {
     super.didUpdateWidget(oldWidget);
     // debugPrint(
-      // '📊 ChartInAppWebView: didUpdateWidget - old: ${oldWidget.symbol}, new: ${widget.symbol}',
+    // '📊 ChartInAppWebView: didUpdateWidget - old: ${oldWidget.symbol}, new: ${widget.symbol}',
     // );
 
     // Base URL changed (e.g. theme toggle) — reload.
@@ -395,12 +402,14 @@ class ChartInAppWebViewState extends State<ChartInAppWebView>
 
     try {
       // debugPrint('📊 ChartInAppWebView: Executing JS for $targetSymbol (attempt 1)');
-      var res = await _controller!.evaluateJavascript(source: jsSource(targetSymbol));
+      var res = await _controller!.evaluateJavascript(
+        source: jsSource(targetSymbol),
+      );
 
       if (res == 'ok') return true;
 
       // debugPrint(
-        // '📊 ChartInAppWebView: Executing JS for $symClean (attempt 2)',
+      // '📊 ChartInAppWebView: Executing JS for $symClean (attempt 2)',
       // );
       res = await _controller!.evaluateJavascript(source: jsSource(symClean));
       if (res == 'ok') return true;
@@ -483,7 +492,10 @@ class ChartInAppWebViewState extends State<ChartInAppWebView>
                         ?.metaAccountNumber;
               }
               result = await _df.resolveSymbol(
-                symbol: payload['sym']?.toString() ?? payload['symbol']?.toString() ?? '',
+                symbol:
+                    payload['sym']?.toString() ??
+                    payload['symbol']?.toString() ??
+                    '',
                 accountNumber: accountNumber,
               );
               break;
@@ -561,39 +573,73 @@ class ChartInAppWebViewState extends State<ChartInAppWebView>
         width: double.infinity,
         height: double.infinity,
         child: Stack(
-        children: [
-          InAppWebView(
-            // Symbol baked into initial URL so the chart opens on the right symbol.
-            initialUrlRequest: URLRequest(
-              url: WebUri(_urlWithSymbol(widget.symbol)),
-            ),
-            initialSettings: InAppWebViewSettings(
-              javaScriptEnabled: true,
-              transparentBackground: true,
-              useShouldOverrideUrlLoading: true,
-              mediaPlaybackRequiresUserGesture: false,
-              allowsInlineMediaPlayback: true,
-              // LOAD_CACHE_ELSE_NETWORK: serves from disk/memory cache when
-              // available (populated by ChartWebViewPrewarmer) and only falls
-              // back to network on a miss.  This is what cuts 4-6s → <1s.
-              cacheEnabled: true,
-              cacheMode: CacheMode.LOAD_CACHE_ELSE_NETWORK,
-              domStorageEnabled: true,
-              databaseEnabled: true,
-              clearCache: false,
-              supportZoom: false,
-            ),
-            onWebViewCreated: (controller) async {
-              final startTime = DateTime.now();
-              debugPrint(
-                '⏱️ Chart WebView: CREATED at ${startTime.toIso8601String()}',
-              );
-              _controller = controller;
-              await _initDatafeedBridge(controller);
-              // If pre-warmed WebView already finished loading:
-              final progress = await controller.getProgress();
-              debugPrint('⏱️ Chart WebView: progress on create = $progress%');
-              if (progress == 100) {
+          children: [
+            InAppWebView(
+              // Symbol baked into initial URL so the chart opens on the right symbol.
+              initialUrlRequest: URLRequest(
+                url: WebUri(_urlWithSymbol(widget.symbol)),
+              ),
+              initialSettings: InAppWebViewSettings(
+                javaScriptEnabled: true,
+                transparentBackground: true,
+                useShouldOverrideUrlLoading: true,
+                mediaPlaybackRequiresUserGesture: false,
+                allowsInlineMediaPlayback: true,
+                // LOAD_CACHE_ELSE_NETWORK: serves from disk/memory cache when
+                // available (populated by ChartWebViewPrewarmer) and only falls
+                // back to network on a miss.  This is what cuts 4-6s → <1s.
+                cacheEnabled: true,
+                cacheMode: CacheMode.LOAD_CACHE_ELSE_NETWORK,
+                domStorageEnabled: true,
+                databaseEnabled: true,
+                clearCache: false,
+                supportZoom: false,
+              ),
+              onWebViewCreated: (controller) async {
+                final startTime = DateTime.now();
+                debugPrint(
+                  '⏱️ Chart WebView: CREATED at ${startTime.toIso8601String()}',
+                );
+                _controller = controller;
+                await _initDatafeedBridge(controller);
+                // If pre-warmed WebView already finished loading:
+                final progress = await controller.getProgress();
+                debugPrint('⏱️ Chart WebView: progress on create = $progress%');
+                if (progress == 100) {
+                  if (!mounted) return;
+                  _loadingTimeout?.cancel();
+                  setState(() {
+                    _isLoading = false;
+                    _hasError = false;
+                    _isReady = true;
+                  });
+                  widget.onReady?.call();
+                  await _syncSymbolWithPage(controller);
+                  if (_pendingSymbol != null) {
+                    _applyPendingSymbol();
+                  }
+                }
+              },
+              shouldOverrideUrlLoading: (controller, action) async {
+                return NavigationActionPolicy.ALLOW;
+              },
+
+              onLoadStart: (controller, url) {
+                debugPrint(
+                  '⏱️ Chart WebView: LOAD START at ${DateTime.now().toIso8601String()} for url: $url',
+                );
+                if (!mounted) return;
+                if (!_isReady) {
+                  setState(() {
+                    _isLoading = true;
+                    _hasError = false;
+                  });
+                }
+              },
+              onLoadStop: (controller, url) async {
+                debugPrint(
+                  '⏱️ Chart WebView: LOAD STOP at ${DateTime.now().toIso8601String()} for url: $url',
+                );
                 if (!mounted) return;
                 _loadingTimeout?.cancel();
                 setState(() {
@@ -603,129 +649,97 @@ class ChartInAppWebViewState extends State<ChartInAppWebView>
                 });
                 widget.onReady?.call();
                 await _syncSymbolWithPage(controller);
+
+                // If a symbol was requested while the WebView was loading, apply it now
                 if (_pendingSymbol != null) {
                   _applyPendingSymbol();
                 }
-              }
-            },
-            shouldOverrideUrlLoading: (controller, action) async {
-              return NavigationActionPolicy.ALLOW;
-            },
-
-            onLoadStart: (controller, url) {
-              debugPrint(
-                '⏱️ Chart WebView: LOAD START at ${DateTime.now().toIso8601String()} for url: $url',
-              );
-              if (!mounted) return;
-              if (!_isReady) {
-                setState(() {
-                  _isLoading = true;
-                  _hasError = false;
-                });
-              }
-            },
-            onLoadStop: (controller, url) async {
-              debugPrint(
-                '⏱️ Chart WebView: LOAD STOP at ${DateTime.now().toIso8601String()} for url: $url',
-              );
-              if (!mounted) return;
-              _loadingTimeout?.cancel();
-              setState(() {
-                _isLoading = false;
-                _hasError = false;
-                _isReady = true;
-              });
-              widget.onReady?.call();
-              await _syncSymbolWithPage(controller);
-
-              // If a symbol was requested while the WebView was loading, apply it now
-              if (_pendingSymbol != null) {
-                _applyPendingSymbol();
-              }
-            },
-            onReceivedError: (controller, request, error) {
-              if (!mounted) return;
-              if (request.isForMainFrame == true) {
+              },
+              onReceivedError: (controller, request, error) {
+                if (!mounted) return;
+                if (request.isForMainFrame == true) {
+                  setState(() {
+                    _hasError = true;
+                    _isLoading = false;
+                    _isReady = false;
+                  });
+                }
+              },
+              androidOnRenderProcessGone: (controller, detail) async {
+                if (!mounted) return;
+                if (kDebugMode)
+                  debugPrint('Chart WebView renderer died: $detail');
                 setState(() {
                   _hasError = true;
                   _isLoading = false;
                   _isReady = false;
                 });
-              }
-            },
-            androidOnRenderProcessGone: (controller, detail) async {
-              if (!mounted) return;
-              if (kDebugMode)
-                debugPrint('Chart WebView renderer died: $detail');
-              setState(() {
-                _hasError = true;
-                _isLoading = false;
-                _isReady = false;
-              });
-            },
-          ),
+              },
+            ),
 
-          // ── Loading overlay ─────────────────────────────────────────────
-          if (_isLoading)
-            Container(
-              color: Colors.transparent,
-              child: Center(
+            // ── Loading overlay ─────────────────────────────────────────────
+            if (_isLoading)
+              Container(
+                color: Colors.transparent,
+                child: Center(
                   child: CommonLoadingWidget(
                     message: Get.find<LanguageService>().tr(
                       'chart_inapp_webview_loading_chart',
                     ),
                     size: 40.0,
-                  color: AppColors.primary,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
-            ),
 
-          // ── Error overlay ───────────────────────────────────────────────
-          if (_hasError)
-            Container(
-              color: Colors.transparent,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 48.h,
-                      color: AppColors.textGrey,
-                    ),
-                    SizedBox(height: 12.h),
-                    Text(
-                      'Chart unavailable',
-                      style: AppTextStyles.subheading.copyWith(
+            // ── Error overlay ───────────────────────────────────────────────
+            if (_hasError)
+              Container(
+                color: Colors.transparent,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        size: 48.h,
                         color: AppColors.textGrey,
                       ),
-                    ),
-                    SizedBox(height: 12.h),
-                    SizedBox(
-                      height: 42.h,
-                      width: 140.w,
-                      child: OutlinedButton(
-                        onPressed: _retry,
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
+                      SizedBox(height: 12.h),
+                      Text(
+                        Get.find<LanguageService>().tr(
+                          'advanced_chart_inapp_webview_chart_unavailable',
                         ),
-                        child: Text(
-                          'Retry',
-                          style: AppTextStyles.label.copyWith(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.whiteColor,
+                        style: AppTextStyles.subheading.copyWith(
+                          color: AppColors.textGrey,
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+                      SizedBox(
+                        height: 42.h,
+                        width: 140.w,
+                        child: OutlinedButton(
+                          onPressed: _retry,
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                          ),
+                          child: Text(
+                            Get.find<LanguageService>().tr('general_retry'),
+                            style: AppTextStyles.label.copyWith(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.whiteColor,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

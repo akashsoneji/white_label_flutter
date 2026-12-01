@@ -222,7 +222,7 @@ class _OtpModalState extends State<OtpModal> {
                     elevation: 0,
                   ),
                   child: Text(
-                    'Verify',
+                    TranslationUtils.tr('verify_code_button'),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
@@ -238,7 +238,7 @@ class _OtpModalState extends State<OtpModal> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Didn\'t receive the code? ',
+                    '${TranslationUtils.tr('otp_modal_didn_receive_the_code')} ',
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 14.sp,
                       color: AppColors.textGrey.withValues(alpha: 0.9),
@@ -247,7 +247,7 @@ class _OtpModalState extends State<OtpModal> {
                   TextButton(
                     onPressed: _handleResendOtp,
                     child: Text(
-                      'Resend',
+                      TranslationUtils.tr('otp_modal_resend'),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
@@ -492,8 +492,10 @@ class _OtpModalState extends State<OtpModal> {
     } else {
       if (Get.isRegistered<AppNotificationController>()) {
         Get.find<AppNotificationController>().showError(
-          message: 'Please enter a valid ${widget.otpLength}-digit OTP',
-          title: 'Error',
+          message: TranslationUtils.trArgs('otp_modal_enter_valid_otp', {
+            'length': '${widget.otpLength}',
+          }),
+          title: TranslationUtils.tr('general_error'),
         );
       }
     }
@@ -507,8 +509,8 @@ class _OtpModalState extends State<OtpModal> {
       // Default behavior
       if (Get.isRegistered<AppNotificationController>()) {
         Get.find<AppNotificationController>().showSuccess(
-          message: 'OTP resent successfully!',
-          title: 'Success',
+          message: TranslationUtils.tr('verify_code_otp_resent'),
+          title: TranslationUtils.tr('general_success'),
         );
       }
     }

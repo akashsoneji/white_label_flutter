@@ -67,7 +67,8 @@ class _DemoContestMyStatsScreenState extends State<DemoContestMyStatsScreen> {
         if (controller != null) {
           controller.contests.assignAll(all);
         }
-        contest = all.firstWhereOrNull((c) => c.id == widget.contestId) ??
+        contest =
+            all.firstWhereOrNull((c) => c.id == widget.contestId) ??
             (all.isNotEmpty ? all.first : null);
       }
 
@@ -100,10 +101,12 @@ class _DemoContestMyStatsScreenState extends State<DemoContestMyStatsScreen> {
     final cardBg = isDark ? AppColors.card : Colors.white;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
         scrolledUnderElevation: 0.0,
-        backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+        backgroundColor:
+            isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
         elevation: 0,
         title: Text(
           languageService.tr('more_demo_contest'),
@@ -112,117 +115,121 @@ class _DemoContestMyStatsScreenState extends State<DemoContestMyStatsScreen> {
         leading: AppSvgBackButton(onPressed: () => Get.back()),
         centerTitle: true,
       ),
-      body: _loading
-          ? const Center(child: CommonLoadingWidget(size: 50.0))
-          : _error != null && _stats == null
+      body:
+          _loading
+              ? const Center(child: CommonLoadingWidget(size: 50.0))
+              : _error != null && _stats == null
               ? _buildError(isDark)
               : RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: _loadStats,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 16.w, 32.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Back to all contests breadcrumb
-                        // InkWell(
-                        //   onTap: () => Get.back(),
-                        //   borderRadius: BorderRadius.circular(6.r),
-                        //   child: Padding(
-                        //     padding: EdgeInsets.symmetric(vertical: 6.h),
-                        //     child: Row(
-                        //       mainAxisSize: MainAxisSize.min,
-                        //       children: [
-                        //         Icon(
-                        //           Icons.arrow_back,
-                        //           size: 14.sp,
-                        //           color: AppColors.textGrey,
-                        //         ),
-                        //         SizedBox(width: 6.w),
-                        //         Text(
-                        //           'Back to all contests',
-                        //           style: AppTextStyles.bodyText.copyWith(
-                        //             color: AppColors.textGrey,
-                        //             fontSize: 12.sp,
-                        //             fontWeight: FontWeight.w600,
-                        //           ),
-                        //         ),
-                        //       ],
-                        //     ),
-                        //   ),
-                        // ),
-                        // SizedBox(height: 10.h),
+                color: AppColors.primary,
+                onRefresh: _loadStats,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    16.w,
+                    8.h,
+                    16.w,
+                    32.h,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Back to all contests breadcrumb
+                      // InkWell(
+                      //   onTap: () => Get.back(),
+                      //   borderRadius: BorderRadius.circular(6.r),
+                      //   child: Padding(
+                      //     padding: EdgeInsets.symmetric(vertical: 6.h),
+                      //     child: Row(
+                      //       mainAxisSize: MainAxisSize.min,
+                      //       children: [
+                      //         Icon(
+                      //           Icons.arrow_back,
+                      //           size: 14.sp,
+                      //           color: AppColors.textGrey,
+                      //         ),
+                      //         SizedBox(width: 6.w),
+                      //         Text(
+                      //           'Back to all contests',
+                      //           style: AppTextStyles.bodyText.copyWith(
+                      //             color: AppColors.textGrey,
+                      //             fontSize: 12.sp,
+                      //             fontWeight: FontWeight.w600,
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
+                      // SizedBox(height: 10.h),
 
-                        // 1. Ranking Top Banner
-                        _RankingBanner(
-                          stats: _stats!,
+                      // 1. Ranking Top Banner
+                      _RankingBanner(stats: _stats!, isDark: isDark),
+                      SizedBox(height: 12.h),
+
+                      // 2. Re-participation Banner
+                      if (_contest != null &&
+                          _contest!.canParticipateAgain) ...[
+                        _ParticipateAgainBanner(
+                          contest: _contest!,
+                          cardBg: cardBg,
                           isDark: isDark,
                         ),
                         SizedBox(height: 12.h),
-
-                        // 2. Re-participation Banner
-                        if (_contest != null && _contest!.canParticipateAgain) ...[
-                          _ParticipateAgainBanner(
-                            contest: _contest!,
-                            cardBg: cardBg,
-                            isDark: isDark,
-                          ),
-                          SizedBox(height: 12.h),
-                        ],
-
-                        // 3. Hero Contest Card
-                        if (_contest != null) ...[
-                          _HeroContestCard(
-                            contest: _contest!,
-                            stats: _stats!,
-                            isDark: isDark,
-                          ),
-                          SizedBox(height: 14.h),
-                        ],
-
-                        // 4. 4-Stat Grid Cards
-                        _StatsGrid(
-                          stats: _stats!,
-                          cardBg: cardBg,
-                          isDark: isDark,
-                        ),
-                        SizedBox(height: 14.h),
-
-                        if (_canClaim) ...[
-                          ClaimPrizeCard(
-                            contestId: widget.contestId,
-                            cardBg: cardBg,
-                            onClaimed: _loadStats,
-                          ),
-                          SizedBox(height: 14.h),
-                        ],
-
-                        ContestActivityCard(
-                          contestId: widget.contestId,
-                          cardBg: cardBg,
-                        ),
-                        SizedBox(height: 14.h),
-
-                        // 5. Trading Rules Card
-                        _TradingRulesCard(
-                          contest: _contest,
-                          cardBg: cardBg,
-                          isDark: isDark,
-                        ),
-                        SizedBox(height: 14.h),
-
-                        // 6. Prize Structure Card
-                        _PrizeStructureCard(
-                          contest: _contest,
-                          contestId: widget.contestId,
-                          cardBg: cardBg,
-                          isDark: isDark,
-                        ),
                       ],
-                    ),
+
+                      // 3. Hero Contest Card
+                      if (_contest != null) ...[
+                        _HeroContestCard(
+                          contest: _contest!,
+                          stats: _stats!,
+                          isDark: isDark,
+                        ),
+                        SizedBox(height: 14.h),
+                      ],
+
+                      // 4. 4-Stat Grid Cards
+                      _StatsGrid(
+                        stats: _stats!,
+                        cardBg: cardBg,
+                        isDark: isDark,
+                      ),
+                      SizedBox(height: 14.h),
+
+                      if (_canClaim) ...[
+                        ClaimPrizeCard(
+                          contestId: widget.contestId,
+                          cardBg: cardBg,
+                          onClaimed: _loadStats,
+                        ),
+                        SizedBox(height: 14.h),
+                      ],
+
+                      ContestActivityCard(
+                        contestId: widget.contestId,
+                        cardBg: cardBg,
+                      ),
+                      SizedBox(height: 14.h),
+
+                      // 5. Trading Rules Card
+                      _TradingRulesCard(
+                        contest: _contest,
+                        cardBg: cardBg,
+                        isDark: isDark,
+                      ),
+                      SizedBox(height: 14.h),
+
+                      // 6. Prize Structure Card
+                      _PrizeStructureCard(
+                        contest: _contest,
+                        contestId: widget.contestId,
+                        cardBg: cardBg,
+                        isDark: isDark,
+                      ),
+                    ],
                   ),
                 ),
+              ),
     );
   }
 
@@ -268,19 +275,16 @@ class _RankingBanner extends StatelessWidget {
   final DemoContestMyStats stats;
   final bool isDark;
 
-  const _RankingBanner({
-    required this.stats,
-    required this.isDark,
-  });
+  const _RankingBanner({required this.stats, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
-    final bg = isDark
-        ? AppColors.primary
-        : AppColors.primary.withValues(alpha: 0.4);
-    final borderColor = isDark
-        ? AppColors.primary.withValues(alpha: 0.4)
-        : AppColors.primary.withValues(alpha: 0.4);
+    final bg =
+        isDark ? AppColors.primary : AppColors.primary.withValues(alpha: 0.4);
+    final borderColor =
+        isDark
+            ? AppColors.primary.withValues(alpha: 0.4)
+            : AppColors.primary.withValues(alpha: 0.4);
 
     return Container(
       width: double.infinity,
@@ -316,7 +320,8 @@ class _RankingBanner extends StatelessWidget {
                       child: Text(
                         '${TranslationUtils.tr('dc_you_are_ranked')} #${stats.rank}',
                         style: AppTextStyles.bodyText.copyWith(
-                          color: isDark ? Colors.white : const Color(0xFF1E1B4B),
+                          color:
+                              isDark ? Colors.white : const Color(0xFF1E1B4B),
                           fontSize: 14.5.sp,
                           fontWeight: FontWeight.w800,
                         ),
@@ -355,7 +360,9 @@ class _LivePill extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF22C55E).withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFF22C55E).withValues(alpha: 0.35)),
+        border: Border.all(
+          color: const Color(0xFF22C55E).withValues(alpha: 0.35),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -414,7 +421,11 @@ class _ParticipateAgainBanner extends StatelessWidget {
               color: const Color(0xFF4A0E4E),
               borderRadius: BorderRadius.circular(8.r),
             ),
-            child: Icon(Icons.refresh_rounded, color: Colors.white, size: 20.sp),
+            child: Icon(
+              Icons.refresh_rounded,
+              color: Colors.white,
+              size: 20.sp,
+            ),
           ),
           SizedBox(width: 10.w),
           Expanded(
@@ -437,25 +448,33 @@ class _ParticipateAgainBanner extends StatelessWidget {
                       fontSize: 11.sp,
                     ),
                     children: [
-                      TextSpan(text: '${TranslationUtils.tr('dc_youve_used')} '),
                       TextSpan(
-                        text: '${contest.myEnrollmentsCount} of ${contest.maxParticipations}',
+                        text: '${TranslationUtils.tr('dc_youve_used')} ',
+                      ),
+                      TextSpan(
+                        text: TranslationUtils.trArgs('dc_x_of_y', {
+                          'current': '${contest.myEnrollmentsCount}',
+                          'max': '${contest.maxParticipations}',
+                        }),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
                       ),
                       TextSpan(
-                          text:
-                              ' ${TranslationUtils.tr('dc_allowed_participations')} '),
+                        text:
+                            ' ${TranslationUtils.tr('dc_allowed_participations')} ',
+                      ),
                       TextSpan(
-                        text: contest.enrollmentType == 'free'
-                            ? TranslationUtils.tr('dc_free_re_entry')
-                            : TranslationUtils.tr('dc_entry_fee_applies'),
+                        text:
+                            contest.enrollmentType == 'free'
+                                ? TranslationUtils.tr('dc_free_re_entry')
+                                : TranslationUtils.tr('dc_entry_fee_applies'),
                         style: TextStyle(
-                          color: contest.enrollmentType == 'free'
-                              ? const Color(0xFF16A34A)
-                              : AppColors.primary,
+                          color:
+                              contest.enrollmentType == 'free'
+                                  ? const Color(0xFF16A34A)
+                                  : AppColors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -517,9 +536,8 @@ class _HeroContestCard extends StatelessWidget {
     final totalParticipants =
         contest.pool?['total_participants']?.toString() ??
         '${contest.joinedParticipants}';
-    final maxParticipants = contest.maxParticipants > 0
-        ? '${contest.maxParticipants}'
-        : '1000';
+    final maxParticipants =
+        contest.maxParticipants > 0 ? '${contest.maxParticipants}' : '1000';
     final poolPrize = contest.pool?['total_prize_pool']?.toString() ?? '0.00';
     final filledPercent = (contest.filledPercent * 100).toStringAsFixed(0);
 
@@ -561,7 +579,7 @@ class _HeroContestCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6.r),
                 ),
                 child: Text(
-                  'ACTIVE',
+                  TranslationUtils.tr('dc_history_active').toUpperCase(),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 9.5.sp,
@@ -610,10 +628,13 @@ class _HeroContestCard extends StatelessWidget {
               letterSpacing: -0.3,
             ),
           ),
-          if (contest.subtitle.isNotEmpty || contest.description.isNotEmpty) ...[
+          if (contest.subtitle.isNotEmpty ||
+              contest.description.isNotEmpty) ...[
             SizedBox(height: 4.h),
             Text(
-              contest.subtitle.isNotEmpty ? contest.subtitle : contest.description,
+              contest.subtitle.isNotEmpty
+                  ? contest.subtitle
+                  : contest.description,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.8),
                 fontSize: 12.sp,
@@ -624,10 +645,7 @@ class _HeroContestCard extends StatelessWidget {
           SizedBox(height: 16.h),
 
           // Divider
-          Divider(
-            color: Colors.white.withValues(alpha: 0.18),
-            height: 1,
-          ),
+          Divider(color: Colors.white.withValues(alpha: 0.18), height: 1),
           SizedBox(height: 12.h),
 
           // 3 Metric Columns
@@ -752,7 +770,8 @@ class _StatsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = stats.participant;
     final isProfit = p.returnPercent >= 0;
-    final returnColor = isProfit ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
+    final returnColor =
+        isProfit ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
 
     return Column(
       children: [
@@ -761,7 +780,8 @@ class _StatsGrid extends StatelessWidget {
             Expanded(
               child: _StatCard(
                 cardBg: cardBg,
-                iconBg: isDark ? const Color(0xFF2A1535) : const Color(0xFFFAF5FF),
+                iconBg:
+                    isDark ? const Color(0xFF2A1535) : const Color(0xFFFAF5FF),
                 icon: Icons.military_tech_outlined,
                 iconColor: const Color(0xFF7C3AED),
                 label: TranslationUtils.tr('dc_your_rank'),
@@ -774,8 +794,14 @@ class _StatsGrid extends StatelessWidget {
             Expanded(
               child: _StatCard(
                 cardBg: cardBg,
-                iconBg: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : const Color(0xFFDCFCE7),
-                icon: isProfit ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                iconBg:
+                    isDark
+                        ? const Color(0xFF064E3B).withValues(alpha: 0.3)
+                        : const Color(0xFFDCFCE7),
+                icon:
+                    isProfit
+                        ? Icons.arrow_upward_rounded
+                        : Icons.arrow_downward_rounded,
                 iconColor: returnColor,
                 label: TranslationUtils.tr('dc_your_return'),
                 value: p.returnDisplay,
@@ -791,7 +817,8 @@ class _StatsGrid extends StatelessWidget {
             Expanded(
               child: _StatCard(
                 cardBg: cardBg,
-                iconBg: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                iconBg:
+                    isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
                 icon: Icons.account_balance_wallet_outlined,
                 iconColor: isDark ? Colors.white70 : const Color(0xFF334155),
                 label: TranslationUtils.tr('dc_your_equity'),
@@ -804,7 +831,8 @@ class _StatsGrid extends StatelessWidget {
             Expanded(
               child: _StatCard(
                 cardBg: cardBg,
-                iconBg: isDark ? const Color(0xFF1E1B4B) : const Color(0xFFEDE9FE),
+                iconBg:
+                    isDark ? const Color(0xFF1E1B4B) : const Color(0xFFEDE9FE),
                 icon: Icons.access_time_rounded,
                 iconColor: const Color(0xFF7C3AED),
                 label: TranslationUtils.tr('dc_days_left'),
@@ -924,17 +952,32 @@ class _TradingRulesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rules = contest?.rules ?? [];
     final fallbackRules = [
-      (TranslationUtils.tr('dc_max_leverage'), contest?.tradingMaxLeverage.isNotEmpty == true ? contest!.tradingMaxLeverage : '1:200'),
-      (TranslationUtils.tr('dc_min_trade_duration'), '3 ${TranslationUtils.tr('dc_minutes_short')}'),
+      (
+        TranslationUtils.tr('dc_max_leverage'),
+        contest?.tradingMaxLeverage.isNotEmpty == true
+            ? contest!.tradingMaxLeverage
+            : '1:200',
+      ),
+      (
+        TranslationUtils.tr('dc_min_trade_duration'),
+        '3 ${TranslationUtils.tr('dc_minutes_short')}',
+      ),
       (TranslationUtils.tr('dc_max_open_positions'), '5'),
-      (TranslationUtils.tr('dc_allowed_instruments'), TranslationUtils.tr('dc_all_instruments')),
+      (
+        TranslationUtils.tr('dc_allowed_instruments'),
+        TranslationUtils.tr('dc_all_instruments'),
+      ),
       (TranslationUtils.tr('dc_max_lots_per_trade'), '10'),
-      (TranslationUtils.tr('dc_timezone'), TranslationUtils.tr('dc_dubai_time')),
+      (
+        TranslationUtils.tr('dc_timezone'),
+        TranslationUtils.tr('dc_dubai_time'),
+      ),
     ];
 
-    final displayRules = rules.isNotEmpty
-        ? rules.map((r) => (r.title, r.description)).toList()
-        : fallbackRules;
+    final displayRules =
+        rules.isNotEmpty
+            ? rules.map((r) => (r.title, r.description)).toList()
+            : fallbackRules;
 
     return Container(
       padding: EdgeInsets.all(16.w),
@@ -1137,9 +1180,10 @@ class _PrizeStructureCard extends StatelessWidget {
               ),
             _PrizeItemRow(
               index: i + 1,
-              label: displayPrizes[i].label.toLowerCase().contains('place')
-                  ? displayPrizes[i].label
-                  : '${displayPrizes[i].label} ${TranslationUtils.tr('dc_place')}',
+              label:
+                  displayPrizes[i].label.toLowerCase().contains('place')
+                      ? displayPrizes[i].label
+                      : '${displayPrizes[i].label} ${TranslationUtils.tr('dc_place')}',
               amount: displayPrizes[i].amount,
             ),
           ],
@@ -1253,7 +1297,7 @@ class _PrizeItemRow extends StatelessWidget {
               ),
             ),
             Text(
-              'CASH',
+              TranslationUtils.tr('dc_cash').toUpperCase(),
               style: AppTextStyles.bodyText.copyWith(
                 color: AppColors.textGrey,
                 fontSize: 9.sp,

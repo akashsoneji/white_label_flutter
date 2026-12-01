@@ -119,9 +119,10 @@ class AppColors {
 
   /// @deprecated Use `onColoredBackground` instead
   static Color get onPrimaryTint => onColoredBackground;
-  static Color get shadow => isDarkMode
-      ? Colors.black.withValues(alpha: 0.4)
-      : textPrimary.withValues(alpha: 0.05);
+  static Color get shadow =>
+      isDarkMode
+          ? Colors.black.withValues(alpha: 0.4)
+          : textPrimary.withValues(alpha: 0.05);
   static Color get brandPrimary => primary;
 
   // ── Status Colors ──────────────────────────────────────────────────────────
