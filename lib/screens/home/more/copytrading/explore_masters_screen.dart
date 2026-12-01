@@ -1,6 +1,8 @@
+import 'package:crm_app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -68,6 +70,16 @@ class _ExploreMastersScreenState extends State<ExploreMastersScreen> {
         elevation: 0,
         scrolledUnderElevation: 0.5,
         titleSpacing: 0,
+        leading: IconButton(
+          icon: SvgPicture.asset(
+            'assets/svg/ib_dashboard/home.svg',
+            colorFilter: ColorFilter.mode(
+              AppColors.textPrimary,
+              BlendMode.srcIn,
+            ),
+          ),
+          onPressed: () => Get.offAllNamed(AppPages.TRADING),
+        ),
         title: Text(
           TranslationUtils.tr('explore_masters_screen_explore_masters'),
           style: AppTextStyles.heading.copyWith(
@@ -194,20 +206,23 @@ class _HeroPerformanceBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: isDark
-              ? [
-                  AppColors.primary.withValues(alpha: 0.45),
-                  AppColors.primary.withValues(alpha: 0.80),
-                ]
-              : [
-                  AppColors.primary,
-                  AppColors.primary.withValues(alpha: 0.45),
-                ],
+          colors:
+              isDark
+                  ? [
+                    AppColors.primary.withValues(alpha: 0.45),
+                    AppColors.primary.withValues(alpha: 0.80),
+                  ]
+                  : [
+                    AppColors.primary,
+                    AppColors.primary.withValues(alpha: 0.45),
+                  ],
         ),
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: (isDark ? Colors.black : AppColors.primary).withValues(alpha: 0.22),
+            color: (isDark ? Colors.black : AppColors.primary).withValues(
+              alpha: 0.22,
+            ),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -225,7 +240,10 @@ class _HeroPerformanceBanner extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 3.h,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20.r),
@@ -239,7 +257,9 @@ class _HeroPerformanceBanner extends StatelessWidget {
                           ),
                           SizedBox(width: 5.w),
                           Text(
-                            TranslationUtils.tr('copy_trading_hub_banner_title'),
+                            TranslationUtils.tr(
+                              'copy_trading_hub_banner_title',
+                            ),
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 9.5.sp,
                               fontWeight: FontWeight.w800,
@@ -256,9 +276,10 @@ class _HeroPerformanceBanner extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                   decoration: BoxDecoration(
                     // Dark primary is near-white, so a translucent green fill vanishes on it.
-                    color: isDark
-                        ? Colors.black.withValues(alpha: 0.55)
-                        : const Color(0xFF10B981).withValues(alpha: 0.20),
+                    color:
+                        isDark
+                            ? Colors.black.withValues(alpha: 0.55)
+                            : const Color(0xFF10B981).withValues(alpha: 0.20),
                     borderRadius: BorderRadius.circular(20.r),
                     border: Border.all(
                       color: const Color(0xFF10B981).withValues(alpha: 0.4),
@@ -321,7 +342,10 @@ class _HeroPerformanceBanner extends StatelessWidget {
                 ),
                 // Avg Gain Badge
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 6.h,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12.r),
@@ -348,9 +372,10 @@ class _HeroPerformanceBanner extends StatelessWidget {
                                 ? Icons.trending_up_rounded
                                 : Icons.trending_down_rounded,
                             size: 14.sp,
-                            color: avgGain >= 0
-                                ? const Color(0xFF34D399)
-                                : const Color(0xFFF87171),
+                            color:
+                                avgGain >= 0
+                                    ? const Color(0xFF34D399)
+                                    : const Color(0xFFF87171),
                           ),
                           SizedBox(width: 3.w),
                           Text(
@@ -358,9 +383,10 @@ class _HeroPerformanceBanner extends StatelessWidget {
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 13.5.sp,
                               fontWeight: FontWeight.w800,
-                              color: avgGain >= 0
-                                  ? const Color(0xFF34D399)
-                                  : const Color(0xFFF87171),
+                              color:
+                                  avgGain >= 0
+                                      ? const Color(0xFF34D399)
+                                      : const Color(0xFFF87171),
                             ),
                           ),
                         ],
@@ -384,7 +410,9 @@ class _HeroPerformanceBanner extends StatelessWidget {
                 children: [
                   _heroSubItem(
                     icon: Icons.groups_rounded,
-                    label: TranslationUtils.tr('copy_trading_available_masters'),
+                    label: TranslationUtils.tr(
+                      'copy_trading_available_masters',
+                    ),
                     value: '${all.map((m) => m.masterCode).toSet().length}',
                   ),
                   Container(
@@ -455,7 +483,9 @@ class _SearchBarSectionState extends State<_SearchBarSection> {
   @override
   void initState() {
     super.initState();
-    _textController = TextEditingController(text: widget.controller.search.value);
+    _textController = TextEditingController(
+      text: widget.controller.search.value,
+    );
     // search can change from outside the field (clear icon, empty-state
     // "Clear filters", picking a suggestion), so mirror it into the box.
     _searchSync = ever<String>(widget.controller.search, (value) {
@@ -484,9 +514,7 @@ class _SearchBarSectionState extends State<_SearchBarSection> {
           decoration: BoxDecoration(
             color: AppColors.card,
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: AppColors.border.withValues(alpha: 0.5),
-            ),
+            border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
           ),
           child: TextField(
             controller: _textController,
@@ -507,14 +535,22 @@ class _SearchBarSectionState extends State<_SearchBarSection> {
                 color: AppColors.textGrey,
               ),
               suffixIcon: Obx(() {
-                if (controller.search.value.isEmpty) return const SizedBox.shrink();
+                if (controller.search.value.isEmpty)
+                  return const SizedBox.shrink();
                 return IconButton(
-                  icon: Icon(Icons.clear_rounded, size: 16.sp, color: AppColors.textGrey),
+                  icon: Icon(
+                    Icons.clear_rounded,
+                    size: 16.sp,
+                    color: AppColors.textGrey,
+                  ),
                   onPressed: controller.clearSearch,
                 );
               }),
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 14.w,
+                vertical: 12.h,
+              ),
             ),
           ),
         ),
@@ -529,7 +565,9 @@ class _SearchBarSectionState extends State<_SearchBarSection> {
             decoration: BoxDecoration(
               color: AppColors.card,
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.4),
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -566,11 +604,12 @@ class _MasterSuggestionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plansLabel = suggestion.plansCount == 1
-        ? TranslationUtils.tr('copy_trading_search_one_plan')
-        : TranslationUtils.trArgs('copy_trading_search_plans_count', {
-            'count': '${suggestion.plansCount}',
-          });
+    final plansLabel =
+        suggestion.plansCount == 1
+            ? TranslationUtils.tr('copy_trading_search_one_plan')
+            : TranslationUtils.trArgs('copy_trading_search_plans_count', {
+              'count': '${suggestion.plansCount}',
+            });
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -672,9 +711,7 @@ class _SegmentedFilterTabs extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.card,
           borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.4),
-          ),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
         ),
         child: Row(
           children: [
@@ -683,7 +720,8 @@ class _SegmentedFilterTabs extends StatelessWidget {
                 label: TranslationUtils.tr('copy_trading_all_masters'),
                 count: allCount,
                 isSelected: active == MasterFilterTab.all,
-                onTap: () => controller.selectedFilter.value = MasterFilterTab.all,
+                onTap:
+                    () => controller.selectedFilter.value = MasterFilterTab.all,
               ),
             ),
             Expanded(
@@ -691,7 +729,10 @@ class _SegmentedFilterTabs extends StatelessWidget {
                 label: TranslationUtils.tr('dc_enrolled'),
                 count: enrolledCount,
                 isSelected: active == MasterFilterTab.enrolled,
-                onTap: () => controller.selectedFilter.value = MasterFilterTab.enrolled,
+                onTap:
+                    () =>
+                        controller.selectedFilter.value =
+                            MasterFilterTab.enrolled,
               ),
             ),
             Expanded(
@@ -699,7 +740,10 @@ class _SegmentedFilterTabs extends StatelessWidget {
                 label: TranslationUtils.tr('copy_trading_discover'),
                 count: discoverCount,
                 isSelected: active == MasterFilterTab.discover,
-                onTap: () => controller.selectedFilter.value = MasterFilterTab.discover,
+                onTap:
+                    () =>
+                        controller.selectedFilter.value =
+                            MasterFilterTab.discover,
               ),
             ),
           ],
@@ -727,15 +771,16 @@ class _SegmentedFilterTabs extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(10.r),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.25),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : [],
+          boxShadow:
+              isSelected
+                  ? [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.25),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                  : [],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -752,9 +797,10 @@ class _SegmentedFilterTabs extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? Colors.white.withValues(alpha: 0.25)
-                    : AppColors.background,
+                color:
+                    isSelected
+                        ? Colors.white.withValues(alpha: 0.25)
+                        : AppColors.background,
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: Text(
@@ -762,7 +808,8 @@ class _SegmentedFilterTabs extends StatelessWidget {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 9.5.sp,
                   fontWeight: FontWeight.w800,
-                  color: isSelected ? AppColors.whiteColor : AppColors.textPrimary,
+                  color:
+                      isSelected ? AppColors.whiteColor : AppColors.textPrimary,
                 ),
               ),
             ),
@@ -778,22 +825,22 @@ class _SegmentedFilterTabs extends StatelessWidget {
 /// Maps a raw filter value (kept untranslated because it drives the filtering
 /// logic) onto its localized display label.
 String _filterLabel(String raw) => switch (raw) {
-      'All Risks' => TranslationUtils.tr('copy_trading_all_risks'),
-      'Low (1-2)' => TranslationUtils.tr('copy_trading_risk_low'),
-      'Medium (3)' => TranslationUtils.tr('copy_trading_risk_medium'),
-      'High (4-5)' => TranslationUtils.tr('copy_trading_risk_high'),
-      'All Time' => TranslationUtils.tr('ibm_range_all_time'),
-      'Last 7 Days' => TranslationUtils.tr('ibm_last_7_days'),
-      'Last 2 Weeks' => TranslationUtils.tr('copy_trading_last_2_weeks'),
-      'Last 30 Days' => TranslationUtils.tr('ibm_last_30_days'),
-      'Last 90 Days' => TranslationUtils.tr('copy_trading_last_90_days'),
-      'Last 6 Months' => TranslationUtils.tr('copy_trading_last_6_months'),
-      'Gain %' => TranslationUtils.tr('copy_trading_gain_percent'),
-      'AUM' => TranslationUtils.tr('copy_trading_aum'),
-      'Copiers' => TranslationUtils.tr('my_plans_tab_copiers'),
-      'Active Days' => TranslationUtils.tr('copy_trading_active_days'),
-      _ => raw,
-    };
+  'All Risks' => TranslationUtils.tr('copy_trading_all_risks'),
+  'Low (1-2)' => TranslationUtils.tr('copy_trading_risk_low'),
+  'Medium (3)' => TranslationUtils.tr('copy_trading_risk_medium'),
+  'High (4-5)' => TranslationUtils.tr('copy_trading_risk_high'),
+  'All Time' => TranslationUtils.tr('ibm_range_all_time'),
+  'Last 7 Days' => TranslationUtils.tr('ibm_last_7_days'),
+  'Last 2 Weeks' => TranslationUtils.tr('copy_trading_last_2_weeks'),
+  'Last 30 Days' => TranslationUtils.tr('ibm_last_30_days'),
+  'Last 90 Days' => TranslationUtils.tr('copy_trading_last_90_days'),
+  'Last 6 Months' => TranslationUtils.tr('copy_trading_last_6_months'),
+  'Gain %' => TranslationUtils.tr('copy_trading_gain_percent'),
+  'AUM' => TranslationUtils.tr('copy_trading_aum'),
+  'Copiers' => TranslationUtils.tr('my_plans_tab_copiers'),
+  'Active Days' => TranslationUtils.tr('copy_trading_active_days'),
+  _ => raw,
+};
 
 class _FilterChipsStrip extends StatelessWidget {
   final CopyTradingMastersController controller;
@@ -849,14 +896,16 @@ class _FilterChipsStrip extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 10.w),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isActive
-              ? AppColors.primary.withValues(alpha: 0.12)
-              : AppColors.card,
+          color:
+              isActive
+                  ? AppColors.primary.withValues(alpha: 0.12)
+                  : AppColors.card,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: isActive
-                ? AppColors.primary
-                : AppColors.border.withValues(alpha: 0.5),
+            color:
+                isActive
+                    ? AppColors.primary
+                    : AppColors.border.withValues(alpha: 0.5),
           ),
         ),
         child: Row(
@@ -969,12 +1018,16 @@ class _FilterChipsStrip extends StatelessWidget {
                         Navigator.pop(ctx);
                       },
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 12.h,
+                        ),
                         margin: EdgeInsets.only(bottom: 4.h),
                         decoration: BoxDecoration(
-                          color: o == current
-                              ? AppColors.primary.withValues(alpha: 0.10)
-                              : Colors.transparent,
+                          color:
+                              o == current
+                                  ? AppColors.primary.withValues(alpha: 0.10)
+                                  : Colors.transparent,
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Row(
@@ -984,16 +1037,22 @@ class _FilterChipsStrip extends StatelessWidget {
                               _filterLabel(o),
                               style: AppTextStyles.bodyText.copyWith(
                                 fontSize: 13.5.sp,
-                                fontWeight: o == current
-                                    ? FontWeight.w800
-                                    : FontWeight.w500,
-                                color: o == current
-                                    ? AppColors.primary
-                                    : AppColors.textPrimary,
+                                fontWeight:
+                                    o == current
+                                        ? FontWeight.w800
+                                        : FontWeight.w500,
+                                color:
+                                    o == current
+                                        ? AppColors.primary
+                                        : AppColors.textPrimary,
                               ),
                             ),
                             if (o == current)
-                              Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 18.sp),
+                              Icon(
+                                Icons.check_circle_rounded,
+                                color: AppColors.primary,
+                                size: 18.sp,
+                              ),
                           ],
                         ),
                       ),
@@ -1021,11 +1080,21 @@ class _ProMasterCardWrapper extends StatelessWidget {
           item: m,
           onTap: () {
             HapticFeedback.selectionClick();
-            Get.to(() => MasterDetailsScreen(masterCode: m.masterCode, planId: m.planId));
+            Get.to(
+              () => MasterDetailsScreen(
+                masterCode: m.masterCode,
+                planId: m.planId,
+              ),
+            );
           },
           onCopy: () {
             HapticFeedback.selectionClick();
-            Get.to(() => MasterDetailsScreen(masterCode: m.masterCode, planId: m.planId));
+            Get.to(
+              () => MasterDetailsScreen(
+                masterCode: m.masterCode,
+                planId: m.planId,
+              ),
+            );
           },
         ),
       );
@@ -1069,15 +1138,17 @@ class _ProMasterCard extends StatelessWidget {
     final commissionPct =
         commission == null ? '—' : '${trimDecimals(commission)}%';
     final displayName = item.nickname.isNotEmpty ? item.nickname : item.name;
-    final planLabel = item.planName.isNotEmpty && item.planName != displayName
-        ? item.planName
-        : null;
+    final planLabel =
+        item.planName.isNotEmpty && item.planName != displayName
+            ? item.planName
+            : null;
 
     final gainText = '${gain >= 0 ? '+' : ''}${gain.toStringAsFixed(2)}%';
     final drawdownText = '-${trimDecimals(drawdown)}%';
     final pnlText = _formatPnl(pnl);
     final minInvestText = '\$${trimDecimals(minInvest)}';
-    final pnlColor = pnl >= 0 ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final pnlColor =
+        pnl >= 0 ? const Color(0xFF10B981) : const Color(0xFFEF4444);
     final isGainPositive = gain >= 0;
 
     return Container(
@@ -1120,10 +1191,7 @@ class _ProMasterCard extends StatelessWidget {
                             gradient: const LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFF6366F1),
-                                Color(0xFF3B82F6),
-                              ],
+                              colors: [Color(0xFF6366F1), Color(0xFF3B82F6)],
                             ),
                             borderRadius: BorderRadius.circular(14.r),
                           ),
@@ -1175,7 +1243,10 @@ class _ProMasterCard extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.5.h),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 6.w,
+                                  vertical: 1.5.h,
+                                ),
                                 decoration: BoxDecoration(
                                   color: AppColors.background,
                                   borderRadius: BorderRadius.circular(4.r),
@@ -1199,12 +1270,11 @@ class _ProMasterCard extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   planLabel == null
-                                      ? TranslationUtils.trArgs('copy_trading_days_active', {
-                                          'days': '$activeDays',
-                                        })
-                                      : '$planLabel ${TranslationUtils.trArgs('copy_trading_days_active', {
-                                          'days': '$activeDays',
-                                        })}',
+                                      ? TranslationUtils.trArgs(
+                                        'copy_trading_days_active',
+                                        {'days': '$activeDays'},
+                                      )
+                                      : '$planLabel ${TranslationUtils.trArgs('copy_trading_days_active', {'days': '$activeDays'})}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTextStyles.bodyText.copyWith(
@@ -1221,7 +1291,10 @@ class _ProMasterCard extends StatelessWidget {
                     ),
                     // Risk Pill
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 4.h,
+                      ),
                       decoration: BoxDecoration(
                         color: _riskColor(riskScore).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8.r),
@@ -1230,9 +1303,10 @@ class _ProMasterCard extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        TranslationUtils.trArgs('copy_trading_risk_score_pill', {
-                          'score': '$riskScore',
-                        }),
+                        TranslationUtils.trArgs(
+                          'copy_trading_risk_score_pill',
+                          {'score': '$riskScore'},
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 10.sp,
                           fontWeight: FontWeight.w800,
@@ -1246,16 +1320,21 @@ class _ProMasterCard extends StatelessWidget {
 
                 // Hero Gain Block (Fintech Style)
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 10.h,
+                  ),
                   decoration: BoxDecoration(
-                    color: isGainPositive
-                        ? const Color(0xFF10B981).withValues(alpha: 0.08)
-                        : const Color(0xFFEF4444).withValues(alpha: 0.08),
+                    color:
+                        isGainPositive
+                            ? const Color(0xFF10B981).withValues(alpha: 0.08)
+                            : const Color(0xFFEF4444).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
-                      color: isGainPositive
-                          ? const Color(0xFF10B981).withValues(alpha: 0.20)
-                          : const Color(0xFFEF4444).withValues(alpha: 0.20),
+                      color:
+                          isGainPositive
+                              ? const Color(0xFF10B981).withValues(alpha: 0.20)
+                              : const Color(0xFFEF4444).withValues(alpha: 0.20),
                     ),
                   ),
                   child: Row(
@@ -1268,9 +1347,10 @@ class _ProMasterCard extends StatelessWidget {
                                 ? Icons.arrow_upward_rounded
                                 : Icons.arrow_downward_rounded,
                             size: 16.sp,
-                            color: isGainPositive
-                                ? const Color(0xFF10B981)
-                                : const Color(0xFFEF4444),
+                            color:
+                                isGainPositive
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFEF4444),
                           ),
                           SizedBox(width: 4.w),
                           Text(
@@ -1288,9 +1368,10 @@ class _ProMasterCard extends StatelessWidget {
                         style: AppTextStyles.heading.copyWith(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.w900,
-                          color: isGainPositive
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFFEF4444),
+                          color:
+                              isGainPositive
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFFEF4444),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -1333,7 +1414,10 @@ class _ProMasterCard extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 3.h,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.background,
                         borderRadius: BorderRadius.circular(6.r),
@@ -1374,11 +1458,16 @@ class _ProMasterCard extends StatelessWidget {
                       onPressed: hasPlan ? onCopy : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        disabledBackgroundColor: AppColors.textGrey.withValues(alpha: 0.15),
+                        disabledBackgroundColor: AppColors.textGrey.withValues(
+                          alpha: 0.15,
+                        ),
                         foregroundColor: Colors.white,
                         elevation: hasPlan ? 2 : 0,
                         shadowColor: AppColors.primary.withValues(alpha: 0.4),
-                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 0),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 0,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10.r),
                         ),
@@ -1391,7 +1480,10 @@ class _ProMasterCard extends StatelessWidget {
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w800,
-                          color: hasPlan ? AppColors.whiteColor : AppColors.textGrey,
+                          color:
+                              hasPlan
+                                  ? AppColors.whiteColor
+                                  : AppColors.textGrey,
                         ),
                       ),
                     ),
@@ -1448,7 +1540,6 @@ class _ProMasterCard extends StatelessWidget {
 
 // ─────────────────────────── HELPERS ───────────────────────────
 
-
 Color _riskColor(int risk) {
   if (risk <= 2) return const Color(0xFF10B981);
   if (risk == 3) return const Color(0xFFF59E0B);
@@ -1496,8 +1587,10 @@ class _ExploreMastersProShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppColors.isDarkMode;
-    final baseColor = isDark ? const Color(0xFF1E1E28) : const Color(0xFFE5E7EB);
-    final highlightColor = isDark ? const Color(0xFF2D2D3D) : const Color(0xFFF3F4F6);
+    final baseColor =
+        isDark ? const Color(0xFF1E1E28) : const Color(0xFFE5E7EB);
+    final highlightColor =
+        isDark ? const Color(0xFF2D2D3D) : const Color(0xFFF3F4F6);
 
     return Shimmer.fromColors(
       baseColor: baseColor,
@@ -1568,14 +1661,13 @@ class _NoSearchMatchesState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-         
           SizedBox(height: 14.h),
           Text(
             query.isEmpty
                 ? TranslationUtils.tr('copy_trading_not_enrolled_in_master')
                 : TranslationUtils.trArgs('copy_trading_no_masters_match', {
-                    'query': query,
-                  }),
+                  'query': query,
+                }),
             textAlign: TextAlign.center,
             style: AppTextStyles.subheading.copyWith(
               color: AppColors.textPrimary,
@@ -1592,7 +1684,9 @@ class _NoSearchMatchesState extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10.r),
               ),
             ),
-            child: Text(TranslationUtils.tr('copy_trading_explore_all_masters')),
+            child: Text(
+              TranslationUtils.tr('copy_trading_explore_all_masters'),
+            ),
           ),
         ],
       ),
@@ -1619,7 +1713,11 @@ class _ErrorState extends StatelessWidget {
                 color: AppColors.error.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.error_outline_rounded, size: 36.sp, color: AppColors.error),
+              child: Icon(
+                Icons.error_outline_rounded,
+                size: 36.sp,
+                color: AppColors.error,
+              ),
             ),
             SizedBox(height: 14.h),
             Text(
@@ -1656,4 +1754,3 @@ class _ErrorState extends StatelessWidget {
     );
   }
 }
-

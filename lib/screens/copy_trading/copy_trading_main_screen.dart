@@ -22,40 +22,48 @@ class CopyTradingMainScreen extends StatefulWidget {
 
 class _CopyTradingMainScreenState extends State<CopyTradingMainScreen> {
   late final CopyTradingHubController _hubController;
-  late final PageController _pageController;
+  // Created on first build so it starts on the tab chosen after master status loads.
+  PageController? _pageController;
   late final Worker _tabWorker;
   late final Worker _statusWorker;
+  late final bool _useDefaultTab;
+  bool _userPickedTab = false;
 
-  int get _maxIndexForCurrentRole {
-    final isMaster =
-        _hubController.masterStatus.value ==
-        CopyTradingMasterApplicationStatus.approved;
-    return isMaster ? 4 : 2;
-  }
+  bool get _isMaster =>
+      _hubController.masterStatus.value ==
+      CopyTradingMasterApplicationStatus.approved;
+
+  int get _maxIndexForCurrentRole => _isMaster ? 4 : 2;
+
+  // Copiers land on Explore; masters keep their Dashboard.
+  int get _defaultTabForCurrentRole => _isMaster ? 0 : 1;
 
   @override
   void initState() {
     super.initState();
-    final initial = widget.initialIndex ??
-        ((Get.arguments is int) ? (Get.arguments as int) : 0);
+    final explicitIndex =
+        widget.initialIndex ??
+        ((Get.arguments is int) ? (Get.arguments as int) : null);
+    _useDefaultTab = explicitIndex == null;
     _hubController = Get.put(CopyTradingHubController());
-    _hubController.currentTabIndex.value = initial;
-    _pageController = PageController(initialPage: initial);
+    _hubController.currentTabIndex.value =
+        explicitIndex ?? _defaultTabForCurrentRole;
 
     // Tap on the bottom nav → controller updates → worker scrolls PageView.
     // The clamp upper bound is read LIVE on every event so the navigation
     // works correctly even when master-status is still resolving at
     // initState time (it used to be captured as a stale `false` here).
     _tabWorker = ever(_hubController.currentTabIndex, (int index) {
-      if (!_pageController.hasClients) return;
+      final pageController = _pageController;
+      if (pageController == null || !pageController.hasClients) return;
       final maxIndex = _maxIndexForCurrentRole;
       final clamped = index.clamp(0, maxIndex);
       if (clamped != _hubController.currentTabIndex.value) {
         _hubController.currentTabIndex.value = clamped;
         return;
       }
-      if (_pageController.page?.round() != clamped) {
-        _pageController.jumpToPage(clamped);
+      if (pageController.page?.round() != clamped) {
+        pageController.jumpToPage(clamped);
       }
     });
 
@@ -63,6 +71,10 @@ class _CopyTradingMainScreenState extends State<CopyTradingMainScreen> {
     // tab count changes. If the current index is now out-of-range, snap it
     // back so we never show an empty page.
     _statusWorker = ever(_hubController.masterStatus, (_) {
+      if (_useDefaultTab && !_userPickedTab) {
+        _hubController.currentTabIndex.value = _defaultTabForCurrentRole;
+        return;
+      }
       final maxIndex = _maxIndexForCurrentRole;
       final clamped = _hubController.currentTabIndex.value.clamp(0, maxIndex);
       if (clamped != _hubController.currentTabIndex.value) {
@@ -75,22 +87,15 @@ class _CopyTradingMainScreenState extends State<CopyTradingMainScreen> {
   void dispose() {
     _tabWorker.dispose();
     _statusWorker.dispose();
-    _pageController.dispose();
+    _pageController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (_hubController.isLoading.value &&
-          _hubController.masterStatus.value ==
-              CopyTradingMasterApplicationStatus.none) {
-        return Scaffold(
-          backgroundColor: AppColors.tradeBackgroundCenterColor,
-          body: const Center(child: CircularProgressIndicator()),
-        );
-      }
-
+      // While master status loads, the copier tabs (Explore) show straight
+      // away; an approved master is switched to Dashboard by _statusWorker.
       final isMaster =
           _hubController.masterStatus.value ==
           CopyTradingMasterApplicationStatus.approved;
@@ -146,7 +151,8 @@ class _CopyTradingMainScreenState extends State<CopyTradingMainScreen> {
         backgroundColor: AppColors.tradeBackgroundCenterColor,
         body: SafeArea(
           child: PageView(
-            controller: _pageController,
+            controller:
+                _pageController ??= PageController(initialPage: activeIndex),
             onPageChanged: (idx) {
               _hubController.currentTabIndex.value = idx;
             },
@@ -160,7 +166,10 @@ class _CopyTradingMainScreenState extends State<CopyTradingMainScreen> {
         floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
         floatingActionButton: CopyTradingBottomNavigation(
           currentIndex: activeIndex,
-          onTap: (idx) => _hubController.currentTabIndex.value = idx,
+          onTap: (idx) {
+            _userPickedTab = true;
+            _hubController.currentTabIndex.value = idx;
+          },
           isMaster: isMaster,
         ),
       );

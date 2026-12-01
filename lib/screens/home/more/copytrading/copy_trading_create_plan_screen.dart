@@ -6,6 +6,7 @@ import 'package:crm_app/utils/app_logger.dart';
 import 'package:crm_app/widgets/app_select_field.dart';
 import 'package:crm_app/widgets/app_svg_back_button.dart';
 import 'package:crm_app/widgets/common_loading_widget.dart';
+import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:crm_app/utils/currency_format.dart';
 import 'package:crm_app/models/mt5_account.dart';
 import 'package:crm_app/screens/trading/view_models/account_controller.dart';
@@ -79,12 +80,14 @@ class _CopyTradingCreatePlanScreenState
           iconHeight: 30.h,
         ),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 24.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsetsDirectional.fromSTEB(16.w, 12.h, 16.w, 24.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
                 padding: EdgeInsets.all(14.r),
                 decoration: BoxDecoration(
                   color: AppColors.card,
@@ -99,7 +102,9 @@ class _CopyTradingCreatePlanScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        TranslationUtils.tr('copy_trading_create_plan_trading_account'),
+                        TranslationUtils.tr(
+                          'copy_trading_create_plan_trading_account',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 12.sp,
                           color: _mutedText,
@@ -128,16 +133,22 @@ class _CopyTradingCreatePlanScreenState
                         final accounts = _controller.eligibleAccounts;
                         return AppSelectField<int>(
                           value: _selectedEligibleAccountIndex,
-                          hint: TranslationUtils.tr('copy_trading_create_plan_select_account_hint'),
-                          sheetTitle: TranslationUtils.tr('copy_trading_edit_plan_trading_account'),
+                          hint: TranslationUtils.tr(
+                            'copy_trading_create_plan_select_account_hint',
+                          ),
+                          sheetTitle: TranslationUtils.tr(
+                            'copy_trading_edit_plan_trading_account',
+                          ),
                           enabled: accounts.isNotEmpty,
                           options: List.generate(accounts.length, (i) {
                             final a = accounts[i];
                             MT5Account? resolved;
                             if (Get.isRegistered<AccountController>()) {
-                              final list = Get.find<AccountController>().mt5Accounts;
+                              final list =
+                                  Get.find<AccountController>().mt5Accounts;
                               for (final acc in list) {
-                                if (acc.metaAccountNumber == a.metaAccountNumber) {
+                                if (acc.metaAccountNumber ==
+                                    a.metaAccountNumber) {
                                   resolved = acc;
                                   break;
                                 }
@@ -160,7 +171,9 @@ class _CopyTradingCreatePlanScreenState
                       }),
                       SizedBox(height: 4.h),
                       Text(
-                        TranslationUtils.tr('copy_trading_create_plan_this_is_the_master_trading_account'),
+                        TranslationUtils.tr(
+                          'copy_trading_create_plan_this_is_the_master_trading_account',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 10.sp,
                           color: _mutedText,
@@ -169,7 +182,9 @@ class _CopyTradingCreatePlanScreenState
                       ),
                       SizedBox(height: 14.h),
                       Text(
-                        TranslationUtils.tr('copy_trading_create_plan_plan_name'),
+                        TranslationUtils.tr(
+                          'copy_trading_create_plan_plan_name',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 12.sp,
                           color: _mutedText,
@@ -182,10 +197,14 @@ class _CopyTradingCreatePlanScreenState
                         validator:
                             (v) =>
                                 (v == null || v.trim().isEmpty)
-                                    ? TranslationUtils.tr('copy_trading_create_plan_enter_plan_name')
+                                    ? TranslationUtils.tr(
+                                      'copy_trading_create_plan_enter_plan_name',
+                                    )
                                     : null,
                         decoration: InputDecoration(
-                          hintText: TranslationUtils.tr('copy_trading_create_plan_conservative_growth_plan'),
+                          hintText: TranslationUtils.tr(
+                            'copy_trading_create_plan_conservative_growth_plan',
+                          ),
                           hintStyle: AppTextStyles.bodyText.copyWith(
                             fontSize: 12.sp,
                             color: _mutedText,
@@ -199,7 +218,9 @@ class _CopyTradingCreatePlanScreenState
                       _buildGraceAndCapitalRow(),
                       SizedBox(height: 14.h),
                       Text(
-                        TranslationUtils.tr('master_plan_detail_screen_strategy_description'),
+                        TranslationUtils.tr(
+                          'master_plan_detail_screen_strategy_description',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 12.sp,
                           color: _mutedText,
@@ -211,7 +232,9 @@ class _CopyTradingCreatePlanScreenState
                         controller: _strategyCtrl,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          hintText: TranslationUtils.tr('copy_trading_create_plan_describe_your_trading_strategy_and_risk'),
+                          hintText: TranslationUtils.tr(
+                            'copy_trading_create_plan_describe_your_trading_strategy_and_risk',
+                          ),
                           hintStyle: AppTextStyles.bodyText.copyWith(
                             fontSize: 12.sp,
                             color: _mutedText,
@@ -220,7 +243,9 @@ class _CopyTradingCreatePlanScreenState
                       ),
                       SizedBox(height: 12.h),
                       Text(
-                        TranslationUtils.tr('copy_trading_create_plan_risk_information'),
+                        TranslationUtils.tr(
+                          'copy_trading_create_plan_risk_information',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 12.sp,
                           color: _mutedText,
@@ -232,7 +257,9 @@ class _CopyTradingCreatePlanScreenState
                         controller: _riskCtrl,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          hintText: TranslationUtils.tr('copy_trading_create_plan_describe_potential_drawdowns_and_risk_level'),
+                          hintText: TranslationUtils.tr(
+                            'copy_trading_create_plan_describe_potential_drawdowns_and_risk_level',
+                          ),
                           hintStyle: AppTextStyles.bodyText.copyWith(
                             fontSize: 12.sp,
                             color: _mutedText,
@@ -245,9 +272,10 @@ class _CopyTradingCreatePlanScreenState
                   ),
                 ),
               ),
-            SizedBox(height: 24.h),
-            _buildBottomActions(),
-          ],
+              SizedBox(height: 24.h),
+              _buildBottomActions(),
+            ],
+          ),
         ),
       ),
     );
@@ -263,7 +291,9 @@ class _CopyTradingCreatePlanScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              TranslationUtils.tr('copy_trading_plan_commission_percent_required'),
+              TranslationUtils.tr(
+                'copy_trading_plan_commission_percent_required',
+              ),
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 12.sp,
                 color: _mutedText,
@@ -277,12 +307,16 @@ class _CopyTradingCreatePlanScreenState
                 decimal: true,
               ),
               validator:
-                  (v) => (v == null || v.trim().isEmpty)
-                      ? TranslationUtils.tr('ibm_required')
-                      : null,
+                  (v) =>
+                      (v == null || v.trim().isEmpty)
+                          ? TranslationUtils.tr('ibm_required')
+                          : null,
               decoration: InputDecoration(
                 hintText: TranslationUtils.tr('copy_trading_plan_eg_30'),
-                hintStyle: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: _mutedText),
+                hintStyle: AppTextStyles.bodyText.copyWith(
+                  fontSize: 12.sp,
+                  color: _mutedText,
+                ),
               ),
             ),
           ],
@@ -302,8 +336,12 @@ class _CopyTradingCreatePlanScreenState
             SizedBox(height: 6.h),
             AppSelectField<String>(
               value: _settlementCycle,
-              hint: TranslationUtils.tr('master_plan_detail_screen_settlement_cycle'),
-              sheetTitle: TranslationUtils.tr('master_plan_detail_screen_settlement_cycle'),
+              hint: TranslationUtils.tr(
+                'master_plan_detail_screen_settlement_cycle',
+              ),
+              sheetTitle: TranslationUtils.tr(
+                'master_plan_detail_screen_settlement_cycle',
+              ),
               options: [
                 AppSelectOption(
                   value: 'daily',
@@ -318,13 +356,17 @@ class _CopyTradingCreatePlanScreenState
                   title: TranslationUtils.tr('dc_range_monthly'),
                 ),
               ],
-              onChanged: (v) => setState(() => _settlementCycle = v ?? _settlementCycle),
+              onChanged:
+                  (v) =>
+                      setState(() => _settlementCycle = v ?? _settlementCycle),
             ),
           ],
         );
 
         if (stack) {
-          return Column(children: [commission, SizedBox(height: 12.h), settlement]);
+          return Column(
+            children: [commission, SizedBox(height: 12.h), settlement],
+          );
         }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,7 +389,9 @@ class _CopyTradingCreatePlanScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              TranslationUtils.tr('copy_trading_create_plan_no_fee_grace_period_days'),
+              TranslationUtils.tr(
+                'copy_trading_create_plan_no_fee_grace_period_days',
+              ),
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 12.sp,
                 color: _mutedText,
@@ -362,7 +406,9 @@ class _CopyTradingCreatePlanScreenState
             ),
             SizedBox(height: 4.h),
             Text(
-              TranslationUtils.tr('copy_trading_create_plan_copiers_won_pay_commission_on_trades'),
+              TranslationUtils.tr(
+                'copy_trading_create_plan_copiers_won_pay_commission_on_trades',
+              ),
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 10.sp,
                 color: _mutedText,
@@ -390,12 +436,16 @@ class _CopyTradingCreatePlanScreenState
                 decimal: true,
               ),
               validator:
-                  (v) => (v == null || v.trim().isEmpty)
-                      ? TranslationUtils.tr('ibm_required')
-                      : null,
+                  (v) =>
+                      (v == null || v.trim().isEmpty)
+                          ? TranslationUtils.tr('ibm_required')
+                          : null,
               decoration: InputDecoration(
                 hintText: TranslationUtils.tr('copy_trading_create_plan_100'),
-                hintStyle: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: _mutedText),
+                hintStyle: AppTextStyles.bodyText.copyWith(
+                  fontSize: 12.sp,
+                  color: _mutedText,
+                ),
               ),
             ),
           ],
@@ -432,8 +482,13 @@ class _CopyTradingCreatePlanScreenState
           controller: _maxCopiersCtrl,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            hintText: TranslationUtils.tr('copy_trading_create_plan_unlimited_if_empty'),
-            hintStyle: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: _mutedText),
+            hintText: TranslationUtils.tr(
+              'copy_trading_create_plan_unlimited_if_empty',
+            ),
+            hintStyle: AppTextStyles.bodyText.copyWith(
+              fontSize: 12.sp,
+              color: _mutedText,
+            ),
           ),
         ),
       ],
@@ -493,7 +548,10 @@ class _CopyTradingCreatePlanScreenState
         ),
         child:
             loading
-                ? CommonLoadingWidget(size: 22, color: AppColors.onColoredBackground)
+                ? CommonLoadingWidget(
+                  size: 22,
+                  color: AppColors.onColoredBackground,
+                )
                 : Text(
                   TranslationUtils.tr('my_plans_tab_create_plan'),
                   style: AppTextStyles.bodyText.copyWith(
@@ -508,10 +566,11 @@ class _CopyTradingCreatePlanScreenState
 
   Future<void> _submit() async {
     if (_selectedEligibleAccountIndex == null) {
-      Get.snackbar(
-        TranslationUtils.tr('ibm_required'),
-        TranslationUtils.tr('pmam_manager_detail_screen_select_trading_account'),
-        snackPosition: SnackPosition.BOTTOM,
+      CustomToastService.showError(
+        title: TranslationUtils.tr('ibm_required'),
+        message: TranslationUtils.tr(
+          'pmam_manager_detail_screen_select_trading_account',
+        ),
       );
       return;
     }
@@ -520,10 +579,11 @@ class _CopyTradingCreatePlanScreenState
 
     final idx = _selectedEligibleAccountIndex!;
     if (idx < 0 || idx >= _controller.eligibleAccounts.length) {
-      Get.snackbar(
-        TranslationUtils.tr('copy_trading_plan_invalid'),
-        TranslationUtils.tr('copy_trading_plan_select_a_valid_trading_account'),
-        snackPosition: SnackPosition.BOTTOM,
+      CustomToastService.showError(
+        title: TranslationUtils.tr('copy_trading_plan_invalid'),
+        message: TranslationUtils.tr(
+          'copy_trading_plan_select_a_valid_trading_account',
+        ),
       );
       return;
     }
@@ -531,10 +591,11 @@ class _CopyTradingCreatePlanScreenState
     final commissionValue = num.tryParse(_commissionCtrl.text.trim());
     final minCap = num.tryParse(_minCapitalCtrl.text.trim());
     if (commissionValue == null || minCap == null) {
-      Get.snackbar(
-        TranslationUtils.tr('copy_trading_plan_invalid'),
-        TranslationUtils.tr('copy_trading_plan_enter_valid_numeric_values'),
-        snackPosition: SnackPosition.BOTTOM,
+      CustomToastService.showError(
+        title: TranslationUtils.tr('copy_trading_plan_invalid'),
+        message: TranslationUtils.tr(
+          'copy_trading_plan_enter_valid_numeric_values',
+        ),
       );
       return;
     }
@@ -551,23 +612,24 @@ class _CopyTradingCreatePlanScreenState
       'no_fee_days': int.tryParse(_noFeeDaysCtrl.text.trim()) ?? 0,
       'min_capital': minCap,
 
-      'max_copiers': maxCopiersText.isEmpty ? null : int.tryParse(maxCopiersText),
+      'max_copiers':
+          maxCopiersText.isEmpty ? null : int.tryParse(maxCopiersText),
     };
 
     AppLogger.debug('Create plan payload: $body');
     final res = await _controller.createPlan(body);
     if (res.success) {
       Get.back();
-      Get.snackbar(
-        TranslationUtils.tr('ticket_created'),
-        res.message ?? TranslationUtils.tr('master_plan_detail_screen_plan_created'),
-        snackPosition: SnackPosition.BOTTOM,
+      CustomToastService.showSuccess(
+        title: TranslationUtils.tr('ticket_created'),
+        message:
+            res.message ??
+            TranslationUtils.tr('master_plan_detail_screen_plan_created'),
       );
     } else {
-      Get.snackbar(
-        TranslationUtils.tr('transaction_history_failed'),
-        res.message ?? _controller.errorMessage.value,
-        snackPosition: SnackPosition.BOTTOM,
+      CustomToastService.showError(
+        title: TranslationUtils.tr('transaction_history_failed'),
+        message: res.message ?? _controller.errorMessage.value,
       );
     }
   }

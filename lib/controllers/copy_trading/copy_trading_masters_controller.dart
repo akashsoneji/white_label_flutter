@@ -30,6 +30,7 @@ class CopyTradingMasterListItem {
   final num minInvestment;
   final num minimumCapital;
   final num? commissionPercentage;
+
   /// Master chose to hide copier counts (`hide_copiers`).
   final bool hideCopiers;
 
@@ -159,7 +160,8 @@ class PlanSearchSuggestion {
 enum MasterFilterTab { all, enrolled, discover }
 
 class CopyTradingMastersController extends GetxController {
-  final RxBool isLoading = false.obs;
+  // Starts true so the first frame shows the shimmer, not the empty state.
+  final RxBool isLoading = true.obs;
   final RxString errorMessage = ''.obs;
   final RxList<CopyTradingMasterListItem> masters =
       <CopyTradingMasterListItem>[].obs;
@@ -192,6 +194,7 @@ class CopyTradingMastersController extends GetxController {
     timeFilter.value = filter;
     loadMasters(showLoading: true);
   }
+
   final RxString sortBy = 'Gain %'.obs;
 
   /// Aliases used by the redesigned UI.
@@ -205,7 +208,8 @@ class CopyTradingMastersController extends GetxController {
       <MasterSearchSuggestion>[].obs;
 
   /// Master picked from the dropdown; while set, only that master's plans show.
-  final Rxn<MasterSearchSuggestion> selectedMaster = Rxn<MasterSearchSuggestion>();
+  final Rxn<MasterSearchSuggestion> selectedMaster =
+      Rxn<MasterSearchSuggestion>();
 
   /// Plan suggestions from `GET copytrading/plans/search` (web
   /// `searchPlanOptions`), shown under the master suggestions.
@@ -227,20 +231,22 @@ class CopyTradingMastersController extends GetxController {
     final pickedCode = selectedMaster.value?.code;
     final pickedPlanId = selectedPlan.value?.planId;
 
-    final result = masters.where((m) {
-      if (tab == MasterFilterTab.enrolled && !m.isEnrolled) return false;
-      if (tab == MasterFilterTab.discover && m.isEnrolled) return false;
-      if (!_matchesRisk(m.riskScore ?? 0, risk)) return false;
-      if (pickedPlanId != null) return m.planId == pickedPlanId;
-      if (pickedCode != null) return m.masterCode == pickedCode;
-      if (q.isEmpty) return true;
-      return m.nickname.toLowerCase().contains(q) ||
-          m.name.toLowerCase().contains(q) ||
-          m.planName.toLowerCase().contains(q) ||
-          m.masterCode.toLowerCase().contains(q);
-    }).toList();
+    final result =
+        masters.where((m) {
+          if (tab == MasterFilterTab.enrolled && !m.isEnrolled) return false;
+          if (tab == MasterFilterTab.discover && m.isEnrolled) return false;
+          if (!_matchesRisk(m.riskScore ?? 0, risk)) return false;
+          if (pickedPlanId != null) return m.planId == pickedPlanId;
+          if (pickedCode != null) return m.masterCode == pickedCode;
+          if (q.isEmpty) return true;
+          return m.nickname.toLowerCase().contains(q) ||
+              m.name.toLowerCase().contains(q) ||
+              m.planName.toLowerCase().contains(q) ||
+              m.masterCode.toLowerCase().contains(q);
+        }).toList();
 
-    final num Function(CopyTradingMasterListItem) sortKey = switch (sortBy.value) {
+    final num Function(CopyTradingMasterListItem) sortKey = switch (sortBy
+        .value) {
       'AUM' => (m) => m.totalAum,
       'Copiers' => (m) => m.totalCopiers,
       'Active Days' => (m) => m.activeDays,
@@ -251,19 +257,17 @@ class CopyTradingMastersController extends GetxController {
   }
 
   static bool _matchesRisk(int score, String risk) => switch (risk) {
-        'Low (1-2)' => score <= 2,
-        'Medium (3)' => score == 3,
-        'High (4-5)' => score >= 4,
-        _ => true,
-      };
+    'Low (1-2)' => score <= 2,
+    'Medium (3)' => score == 3,
+    'High (4-5)' => score >= 4,
+    _ => true,
+  };
 
   @override
   void onInit() {
     super.onInit();
     if (kDebugMode) {
-      AppLogger.api(
-        '[CopyTradingMasters] onInit() — scheduling loadMasters()',
-      );
+      AppLogger.api('[CopyTradingMasters] onInit() — scheduling loadMasters()');
     }
     // Defer to the next microtask so the controller is fully wired and
     // the screen has had a chance to register its Obx listeners before
@@ -342,14 +346,14 @@ class CopyTradingMastersController extends GetxController {
     if (query != _lastServerQuery || _hasPickedSuggestion) return;
 
     masterSuggestions.assignAll(
-      _suggestionRows(responses[0])
-          .map(MasterSearchSuggestion.fromJson)
-          .where((s) => s.code.isNotEmpty),
+      _suggestionRows(
+        responses[0],
+      ).map(MasterSearchSuggestion.fromJson).where((s) => s.code.isNotEmpty),
     );
     planSuggestions.assignAll(
-      _suggestionRows(responses[1])
-          .map(PlanSearchSuggestion.fromJson)
-          .where((s) => s.planId > 0),
+      _suggestionRows(
+        responses[1],
+      ).map(PlanSearchSuggestion.fromJson).where((s) => s.planId > 0),
     );
   }
 
@@ -388,8 +392,9 @@ class CopyTradingMastersController extends GetxController {
       }
       if (!res.success || res.data == null) {
         masters.clear();
-      errorMessage.value =
-          res.message ?? TranslationUtils.tr('copy_trading_failed_to_load_masters');
+        errorMessage.value =
+            res.message ??
+            TranslationUtils.tr('copy_trading_failed_to_load_masters');
         return;
       }
 
@@ -402,11 +407,9 @@ class CopyTradingMastersController extends GetxController {
       List<dynamic> raw = const [];
       if (body is List) {
         raw = body;
-      } else if (body is Map &&
-          body['masters'] is List) {
+      } else if (body is Map && body['masters'] is List) {
         raw = body['masters'] as List;
-      } else if (body is Map &&
-          body['items'] is List) {
+      } else if (body is Map && body['items'] is List) {
         raw = body['items'] as List;
       } else if (res.data is List) {
         raw = res.data as List;
@@ -418,18 +421,21 @@ class CopyTradingMastersController extends GetxController {
           );
         }
         masters.clear();
-      errorMessage.value = TranslationUtils.tr('copy_trading_invalid_response');
+        errorMessage.value = TranslationUtils.tr(
+          'copy_trading_invalid_response',
+        );
         return;
       }
 
-      final parsed = raw
-          .whereType<Map>()
-          .map(
-            (e) => CopyTradingMasterListItem.fromJson(
-              e.cast<String, dynamic>(),
-            ),
-          )
-          .toList();
+      final parsed =
+          raw
+              .whereType<Map>()
+              .map(
+                (e) => CopyTradingMasterListItem.fromJson(
+                  e.cast<String, dynamic>(),
+                ),
+              )
+              .toList();
       masters.assignAll(parsed);
       if (kDebugMode) {
         AppLogger.api(
@@ -452,4 +458,3 @@ class CopyTradingMastersController extends GetxController {
     }
   }
 }
-
