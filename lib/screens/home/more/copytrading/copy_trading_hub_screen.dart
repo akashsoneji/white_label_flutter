@@ -13,6 +13,7 @@ import 'explore_masters_screen.dart';
 import 'master_dashboard_screen.dart';
 import 'my_copies_screen.dart';
 import 'my_investments_screen.dart';
+import 'widgets/profile_visibility_choice.dart';
 
 class CopyTradingHubScreen extends StatelessWidget {
   const CopyTradingHubScreen({super.key});
@@ -366,6 +367,7 @@ class _BecomeMasterScreenState extends State<_BecomeMasterScreen> {
     super.initState();
     final hub = Get.find<CopyTradingHubController>();
     hub.resetMasterApplyForm();
+    hub.loadInviteStatus();
     _nicknameCtrl.clear();
     _strategyCtrl.clear();
     _riskInfoCtrl.clear();
@@ -401,6 +403,8 @@ class _BecomeMasterScreenState extends State<_BecomeMasterScreen> {
           hub.masterApplyRiskInfoDraft.value;
           hub.masterApplyTermsAccepted.value;
           hub.isLoading.value;
+          final showVisibilityChoice = hub.inviteStatus.value.enabled;
+          final selectedVisibility = hub.masterApplyVisibility.value;
 
           final canSubmit = hub.canSubmitMasterApply;
           final applying = hub.isLoading.value;
@@ -447,6 +451,13 @@ class _BecomeMasterScreenState extends State<_BecomeMasterScreen> {
                   hintText: TranslationUtils.tr('become_master_tab_eg_drawdown_can_reach'),
                   onChanged: (s) => hub.masterApplyRiskInfoDraft.value = s,
                 ),
+                if (showVisibilityChoice) ...[
+                  SizedBox(height: 16.h),
+                  ProfileVisibilityChoice(
+                    value: selectedVisibility,
+                    onChanged: (v) => hub.masterApplyVisibility.value = v,
+                  ),
+                ],
                 SizedBox(height: 12.h),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,

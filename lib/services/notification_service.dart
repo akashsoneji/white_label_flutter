@@ -12,6 +12,8 @@ import 'package:crm_app/screens/auth/view_models/auth_controller.dart';
 import 'package:crm_app/services/secure_storage_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:crm_app/controllers/copy_trading/copy_trading_hub_controller.dart';
+import 'package:crm_app/controllers/copy_trading/copy_trading_private_profile_controller.dart';
+import 'package:crm_app/screens/home/more/copytrading/master_dashboard_screen.dart';
 import 'package:crm_app/screens/home/trading_main_screen.dart';
 
 import 'package:timezone/data/latest.dart' as tz;
@@ -431,6 +433,18 @@ class NotificationService {
             if (Get.isRegistered<CopyTradingHubController>()) {
               Get.find<CopyTradingHubController>().currentTabIndex.value = 0;
             }
+          } else {
+            Get.toNamed(AppPages.COPY_TRADING_MAIN, arguments: 0);
+          }
+          break;
+        // TSK-0207: staff changed the master's visibility / invite code.
+        case 'copy_trading_master_visibility':
+          final masterCode = data?['master_code']?.toString().trim() ?? '';
+          if (Get.isRegistered<CopyTradingMasterVisibilityController>()) {
+            // Dashboard already open: just reload the card.
+            Get.find<CopyTradingMasterVisibilityController>().load();
+          } else if (masterCode.isNotEmpty) {
+            Get.to(() => MasterDashboardScreen(masterCode: masterCode));
           } else {
             Get.toNamed(AppPages.COPY_TRADING_MAIN, arguments: 0);
           }

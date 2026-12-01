@@ -254,6 +254,20 @@ class ApiConstants {
       '${ajax}copytrading/copier/purchase-options';
   static const String copyTradingCopierSafetySettings =
       '${ajax}copytrading/copier/safety-settings';
+
+  // Private master profile + invite code (TSK-0207)
+  static const String copyTradingMasterVisibility =
+      '${ajax}copytrading/master/visibility';
+  static const String copyTradingMasterInviteRegenerate =
+      '${ajax}copytrading/master/invite-code/regenerate';
+  static const String copyTradingMasterInviteDisable =
+      '${ajax}copytrading/master/invite-code/disable';
+  static const String copyTradingMasterInviteEnable =
+      '${ajax}copytrading/master/invite-code/enable';
+  static const String copyTradingCopierInviteStatus =
+      '${ajax}copytrading/copier/invite/status';
+  static const String copyTradingCopierInviteRedeem =
+      '${ajax}copytrading/copier/invite/redeem';
   static String copyTradingCopierSubscriptionsList({
     int page = 1,
     int perPage = 20,

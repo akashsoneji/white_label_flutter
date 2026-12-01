@@ -33,6 +33,9 @@ class CopyTradingMasterListItem {
   /// Master chose to hide copier counts (`hide_copiers`).
   final bool hideCopiers;
 
+  /// Private master the user can see via invite / subscription / admin (TSK-0207).
+  final bool isPrivate;
+
   const CopyTradingMasterListItem({
     required this.planId,
     required this.planName,
@@ -57,6 +60,7 @@ class CopyTradingMasterListItem {
     required this.minimumCapital,
     required this.commissionPercentage,
     this.hideCopiers = false,
+    this.isPrivate = false,
   });
 
   /// Copy is possible only for a real plan that still has copier slots.
@@ -100,6 +104,7 @@ class CopyTradingMasterListItem {
       minimumCapital: minimumCapital,
       commissionPercentage: _numOrNull(json['commission_percentage']),
       hideCopiers: json['hide_copiers'] == true,
+      isPrivate: json['is_private'] == true,
     );
   }
 }

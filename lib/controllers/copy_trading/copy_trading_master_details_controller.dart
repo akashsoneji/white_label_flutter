@@ -95,6 +95,8 @@ class CopyTradingPlan {
   final int noFeeDays;
   final int subscriptionPeriodDays;
   final int activeCopiersCount;
+  /// 0 means no limit (API sends "" for unlimited).
+  final int maxCopiers;
   final num totalAum;
   final bool isEnrolled;
 
@@ -112,6 +114,7 @@ class CopyTradingPlan {
     required this.noFeeDays,
     required this.subscriptionPeriodDays,
     required this.activeCopiersCount,
+    this.maxCopiers = 0,
     required this.totalAum,
     required this.isEnrolled,
   });
@@ -131,6 +134,7 @@ class CopyTradingPlan {
       noFeeDays: _parseInt(json['no_fee_days'], 0),
       subscriptionPeriodDays: _parseInt(json['subscription_period_days'], 0),
       activeCopiersCount: _parseInt(json['active_copiers_count'], 0),
+      maxCopiers: _parseInt(json['max_copiers'], 0),
       totalAum: _parseNum(json['total_aum'], 0),
       isEnrolled: json['is_enrolled'] == true,
     );
@@ -160,6 +164,9 @@ class CopyTradingMasterProfile {
   final String profileScope;
   /// Master chose to hide copier counts (`hide_copiers`).
   final bool hideCopiers;
+
+  /// Private master (TSK-0207); shown with a lock badge.
+  final bool isPrivate;
   final List<CopyTradingPlan> plans;
   final List<CopyTradingTradeItem> tradeHistory;
   final List<CopyTradingTradeItem> openPositions;
@@ -187,6 +194,7 @@ class CopyTradingMasterProfile {
     required this.selectedPlanId,
     required this.profileScope,
     this.hideCopiers = false,
+    this.isPrivate = false,
     required this.plans,
     required this.tradeHistory,
     required this.openPositions,
@@ -234,6 +242,7 @@ class CopyTradingMasterProfile {
       selectedPlanId: (json['selected_plan_id']?.toString() ?? ''),
       profileScope: (json['profile_scope'] ?? 'all').toString(),
       hideCopiers: json['hide_copiers'] == true,
+      isPrivate: json['is_private'] == true,
       plans: plansList,
       tradeHistory: tradeHistoryList,
       openPositions: openPositionsList,

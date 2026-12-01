@@ -13,6 +13,7 @@ import 'package:crm_app/routes/app_pages.dart';
 import 'package:crm_app/widgets/labeled_app_text_field.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:crm_app/screens/home/more/copytrading/widgets/profile_visibility_choice.dart';
 
 class BecomeMasterTab extends StatefulWidget {
   const BecomeMasterTab({super.key});
@@ -31,6 +32,7 @@ class _BecomeMasterTabState extends State<BecomeMasterTab> {
     super.initState();
     final hub = Get.find<CopyTradingHubController>();
     hub.resetMasterApplyForm();
+    hub.loadInviteStatus();
     _nicknameCtrl.clear();
     _strategyCtrl.clear();
     _riskInfoCtrl.clear();
@@ -91,6 +93,8 @@ class _BecomeMasterTabState extends State<BecomeMasterTab> {
           final code = hub.masterCode.value;
           final canSubmit = hub.canSubmitMasterApply;
           final applying = hub.isLoading.value;
+          final showVisibilityChoice = hub.inviteStatus.value.enabled;
+          final selectedVisibility = hub.masterApplyVisibility.value;
 
           final stage =
               moreController?.dashboardModel.value?.data?.stageCompletion;
@@ -440,6 +444,13 @@ class _BecomeMasterTabState extends State<BecomeMasterTab> {
                       ),
                     ),
                     SizedBox(height: 16.h),
+                    if (showVisibilityChoice) ...[
+                      ProfileVisibilityChoice(
+                        value: selectedVisibility,
+                        onChanged: (v) => hub.masterApplyVisibility.value = v,
+                      ),
+                      SizedBox(height: 16.h),
+                    ],
 
                     // Terms check
                     Row(

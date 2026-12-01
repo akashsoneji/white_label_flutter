@@ -7,7 +7,10 @@ import 'package:shimmer/shimmer.dart';
 import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/controllers/copy_trading/copy_trading_masters_controller.dart';
+import 'package:crm_app/controllers/copy_trading/copy_trading_private_profile_controller.dart';
 import 'package:crm_app/screens/home/more/copytrading/master_details_screen.dart';
+import 'package:crm_app/screens/home/more/copytrading/widgets/invite_code_redeem_box.dart';
+import 'package:crm_app/screens/home/more/copytrading/widgets/private_master_badge.dart';
 import 'package:crm_app/services/language_service.dart';
 
 /// Explore Masters — Elite Trading Pro Redesign.
@@ -29,11 +32,13 @@ class ExploreMastersScreen extends StatefulWidget {
 
 class _ExploreMastersScreenState extends State<ExploreMastersScreen> {
   late final CopyTradingMastersController controller;
+  bool _inviteEnabled = false;
 
   @override
   void initState() {
     super.initState();
     controller = Get.put(CopyTradingMastersController(), permanent: false);
+    _loadInviteStatus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!controller.isLoading.value &&
           controller.allMasters.isEmpty &&
@@ -41,6 +46,17 @@ class _ExploreMastersScreenState extends State<ExploreMastersScreen> {
         controller.refreshMasters();
       }
     });
+  }
+
+  Future<void> _loadInviteStatus() async {
+    final status = await CopyTradingInviteApi.fetchStatus();
+    if (mounted) setState(() => _inviteEnabled = status.enabled);
+  }
+
+  void _openRedeemedMaster(CopyTradingInviteRedeemResult result) {
+    // The private master is now in the list for this user.
+    controller.refreshMasters();
+    Get.to(() => MasterDetailsScreen(masterCode: result.masterCode));
   }
 
   @override
@@ -123,6 +139,11 @@ class _ExploreMastersScreenState extends State<ExploreMastersScreen> {
               // 4. Filter Chips Strip
               _FilterChipsStrip(controller: controller),
               SizedBox(height: 14.h),
+
+              if (_inviteEnabled) ...[
+                InviteCodeRedeemBox(onRedeemed: _openRedeemedMaster),
+                SizedBox(height: 14.h),
+              ],
 
               // 5. Trader Cards List
               if (visible.isEmpty)
@@ -1167,6 +1188,10 @@ class _ProMasterCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              if (item.isPrivate) ...[
+                                SizedBox(width: 6.w),
+                                const PrivateMasterBadge(),
+                              ],
                               SizedBox(width: 6.w),
                               Flexible(
                                 child: Text(

@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import 'master_settlements_screen.dart';
+import 'widgets/profile_visibility_card.dart';
 
 /// Mobile-friendly Master Dashboard "Overview" tab.
 ///
@@ -67,6 +68,9 @@ class MasterDashboardOverviewTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Kept outside the range-keyed column so a range switch does
+            // not recreate it (and re-call GET master/visibility).
+            const ProfileVisibilityCard(),
             // Compact date-range row + inline "updating" indicator. The
             // "Master Dashboard" title lives in the AppBar; we don't
             // repeat it here.

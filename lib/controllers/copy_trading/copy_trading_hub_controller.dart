@@ -1,4 +1,5 @@
 import 'package:crm_app/constants/api_const.dart';
+import 'package:crm_app/controllers/copy_trading/copy_trading_private_profile_controller.dart';
 import 'package:crm_app/services/api_service.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:get/get.dart';
@@ -24,6 +25,14 @@ class CopyTradingHubController extends GetxController {
   final RxString masterApplyRiskInfoDraft = ''.obs;
   final RxBool masterApplyTermsAccepted = false.obs;
 
+  /// Private-profile switch for the apply form (`GET copier/invite/status`).
+  /// While disabled, the Public / Private choice is hidden and not sent.
+  final Rx<CopyTradingInviteStatus> inviteStatus =
+      CopyTradingInviteStatus.disabled.obs;
+
+  /// `public` or `private`; preselected from `default_visibility`.
+  final RxString masterApplyVisibility = 'public'.obs;
+
   bool get canSubmitMasterApply {
     if (masterApplyNicknameDraft.value.trim().isEmpty) return false;
     if (masterApplyStrategyDraft.value.trim().isEmpty) return false;
@@ -37,6 +46,14 @@ class CopyTradingHubController extends GetxController {
     masterApplyStrategyDraft.value = '';
     masterApplyRiskInfoDraft.value = '';
     masterApplyTermsAccepted.value = false;
+    masterApplyVisibility.value = inviteStatus.value.defaultVisibility;
+  }
+
+  /// Called when the apply form opens.
+  Future<void> loadInviteStatus() async {
+    final status = await CopyTradingInviteApi.fetchStatus();
+    inviteStatus.value = status;
+    masterApplyVisibility.value = status.defaultVisibility;
   }
 
   @override
@@ -154,6 +171,8 @@ class CopyTradingHubController extends GetxController {
           'terms_accepted': termsAccepted,
           'strategy': strategy,
           'risk_info': riskInfo,
+          if (inviteStatus.value.enabled)
+            'visibility': masterApplyVisibility.value,
         },
       );
       if (!res.success) {

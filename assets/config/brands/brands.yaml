@@ -262,7 +262,7 @@ brands:
  splashLogo: "assets/brands/proactive/home_icon.png"
  features:
  useNewChart: "true"
- useNewDepositWithdrawFlow: "false"
+ useNewDepositWithdrawFlow: "true"
  deepLink:
  host: "my.pipze.com"
  iosTeamId: "8WXRXCSTK2"
