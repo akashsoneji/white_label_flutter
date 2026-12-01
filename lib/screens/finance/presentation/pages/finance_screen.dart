@@ -19,7 +19,7 @@ class FinanceScreen extends StatelessWidget {
     final languageService = Get.find<LanguageService>();
     final isTraderTransferEnabled =
         Get.isRegistered<EnabledModulesService>() &&
-            Get.find<EnabledModulesService>().isTraderTransferEnabled;
+        Get.find<EnabledModulesService>().isTraderTransferEnabled;
 
     return Scaffold(
       backgroundColor: AppColors.tradeBackgroundCenterColor,
@@ -71,14 +71,14 @@ class FinanceScreen extends StatelessWidget {
                     textColor: AppColors.textPrimary,
                   ),
                   // if (isTraderTransferEnabled)
-                    // MoreMenuTile(
-                    //   iconName: 'internal-transfer',
-                    //   label: languageService.tr('trader_transfer_title'),
-                    //   onTap: () {
-                    //     Get.toNamed(AppPages.TRADER_TRANSFER);
-                    //   },
-                    //   textColor: AppColors.textPrimary,
-                    // ),
+                  // MoreMenuTile(
+                  //   iconName: 'internal-transfer',
+                  //   label: languageService.tr('trader_transfer_title'),
+                  //   onTap: () {
+                  //     Get.toNamed(AppPages.TRADER_TRANSFER);
+                  //   },
+                  //   textColor: AppColors.textPrimary,
+                  // ),
                   // MoreMenuTile(
                   //   iconName: 'transaction_history',
                   //   label: languageService.tr('internal_transfer_history'),
@@ -107,8 +107,8 @@ class FinanceScreen extends StatelessWidget {
                     iconName: 'clock',
                     label: languageService.tr('transaction_history'),
                     onTap: () {
-                      Get.to(
-                        () => FinanceUiScope.widgets.transactionHistory(),
+                      Get.toNamed(
+                        AppPages.TRANSACTION_HISTORY,
                         arguments: {'from': 'finance'},
                       );
                     },

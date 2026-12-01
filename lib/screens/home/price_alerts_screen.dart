@@ -34,7 +34,9 @@ class PriceAlertsScreen extends StatelessWidget {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.alerts.isEmpty) {
-            return const Center(child: CommonLoadingWidget(isFullScreen: false));
+            return const Center(
+              child: CommonLoadingWidget(isFullScreen: false),
+            );
           }
           if (controller.errorMessage.value.isNotEmpty &&
               controller.alerts.isEmpty) {
@@ -96,23 +98,24 @@ class PriceAlertsScreen extends StatelessWidget {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(TranslationUtils.tr('price_alerts_delete')),
-        content: Text(TranslationUtils.tr('price_alerts_delete_confirm')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(TranslationUtils.tr('navigation_cancel')),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: Text(TranslationUtils.tr('price_alerts_delete')),
+            content: Text(TranslationUtils.tr('price_alerts_delete_confirm')),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(TranslationUtils.tr('navigation_cancel')),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(
+                  TranslationUtils.tr('price_alerts_delete'),
+                  style: TextStyle(color: AppColors.error),
+                ),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              TranslationUtils.tr('price_alerts_delete'),
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
     );
     if (confirmed == true) await controller.deleteAlert(alert);
   }
@@ -135,14 +138,16 @@ class _AlertCard extends GetView<PriceAlertsController> {
     final conditionLabel = TranslationUtils.tr(
       isAbove ? 'price_alerts_above' : 'price_alerts_below',
     );
-    final statusLabel = alert.isTriggered
-        ? TranslationUtils.tr('price_alerts_triggered')
-        : TranslationUtils.tr(
-            alert.isActive ? 'price_alerts_active' : 'price_alerts_paused',
-          );
-    final statusColor = alert.isTriggered
-        ? AppColors.textSecondary
-        : alert.isActive
+    final statusLabel =
+        alert.isTriggered
+            ? TranslationUtils.tr('price_alerts_triggered')
+            : TranslationUtils.tr(
+              alert.isActive ? 'price_alerts_active' : 'price_alerts_paused',
+            );
+    final statusColor =
+        alert.isTriggered
+            ? AppColors.textSecondary
+            : alert.isActive
             ? AppColors.success
             : AppColors.warning;
 
@@ -181,7 +186,10 @@ class _AlertCard extends GetView<PriceAlertsController> {
                     ),
                     SizedBox(width: 6.w),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 6.w,
+                        vertical: 2.h,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10.r),
@@ -240,8 +248,9 @@ class _AlertCard extends GetView<PriceAlertsController> {
                 if (!alert.isTriggered)
                   Switch.adaptive(
                     value: alert.isActive,
-                    onChanged: (value) =>
-                        controller.updateAlert(alert, isActive: value),
+                    onChanged:
+                        (value) =>
+                            controller.updateAlert(alert, isActive: value),
                   ),
                 IconButton(
                   tooltip: TranslationUtils.tr('price_alerts_edit'),
@@ -281,8 +290,9 @@ class _EditAlertSheet extends StatefulWidget {
 }
 
 class _EditAlertSheetState extends State<_EditAlertSheet> {
-  late final TextEditingController _priceController =
-      TextEditingController(text: '${widget.alert.targetPrice}');
+  late final TextEditingController _priceController = TextEditingController(
+    text: '${widget.alert.targetPrice}',
+  );
   late String _condition = widget.alert.condition;
   String? _error;
 
@@ -295,7 +305,9 @@ class _EditAlertSheetState extends State<_EditAlertSheet> {
   Future<void> _save() async {
     final price = double.tryParse(_priceController.text.trim());
     if (price == null || price <= 0) {
-      setState(() => _error = TranslationUtils.tr('price_alerts_invalid_price'));
+      setState(
+        () => _error = TranslationUtils.tr('price_alerts_invalid_price'),
+      );
       return;
     }
     setState(() => _error = null);
@@ -319,7 +331,8 @@ class _EditAlertSheetState extends State<_EditAlertSheet> {
         left: 16.w,
         right: 16.w,
         top: 16.h,
-        bottom: MediaQuery.viewInsetsOf(context).bottom +
+        bottom:
+            MediaQuery.viewInsetsOf(context).bottom +
             MediaQuery.paddingOf(context).bottom +
             12.h,
       ),
@@ -348,8 +361,8 @@ class _EditAlertSheetState extends State<_EditAlertSheet> {
               ),
             ],
             selected: {_condition},
-            onSelectionChanged: (selection) =>
-                setState(() => _condition = selection.first),
+            onSelectionChanged:
+                (selection) => setState(() => _condition = selection.first),
           ),
           SizedBox(height: 12.h),
           TextField(
@@ -379,7 +392,9 @@ class _EditAlertSheetState extends State<_EditAlertSheet> {
           ),
           SizedBox(height: 12.h),
           Obx(() {
-            final isSaving = widget.controller.busyIds.contains(widget.alert.id);
+            final isSaving = widget.controller.busyIds.contains(
+              widget.alert.id,
+            );
             return SizedBox(
               width: double.infinity,
               height: 44.h,
@@ -393,16 +408,20 @@ class _EditAlertSheetState extends State<_EditAlertSheet> {
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                child: isSaving
-                    ? ButtonLoadingWidget(size: 20.0, color: AppColors.whiteColor)
-                    : Text(
-                        TranslationUtils.tr('price_alerts_save'),
-                        style: AppTextStyles.bodyText.copyWith(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
+                child:
+                    isSaving
+                        ? ButtonLoadingWidget(
+                          size: 20.0,
                           color: AppColors.whiteColor,
+                        )
+                        : Text(
+                          TranslationUtils.tr('price_alerts_save'),
+                          style: AppTextStyles.bodyText.copyWith(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.whiteColor,
+                          ),
                         ),
-                      ),
               ),
             );
           }),
@@ -417,7 +436,11 @@ class _CenteredMessage extends StatelessWidget {
   final String message;
   final Future<void> Function()? onRetry;
 
-  const _CenteredMessage({required this.icon, required this.message, this.onRetry});
+  const _CenteredMessage({
+    required this.icon,
+    required this.message,
+    this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {

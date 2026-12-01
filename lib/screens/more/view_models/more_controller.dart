@@ -195,7 +195,11 @@ class StageCompletion {
     if (value is int) return value > 0;
     if (value is String) {
       String lower = value.toLowerCase().trim();
-      if (lower == 'false' || lower == '0' || lower == 'no' || lower == '' || lower == 'null') {
+      if (lower == 'false' ||
+          lower == '0' ||
+          lower == 'no' ||
+          lower == '' ||
+          lower == 'null') {
         return false;
       }
       return true;
