@@ -819,19 +819,20 @@ class _ClosePositionScreenState extends State<ClosePositionScreen> {
           if (showChart)
             Expanded(
               // Read-only here: the close is done through this screen's own button.
-              child: AppTenaxChart.isSupported
-                  ? AppTenaxChart(
-                      key: ValueKey(widget.position.symbol),
-                      symbol: widget.position.symbol,
-                      allowOrderActions: false,
-                    )
-                  : ChartInAppWebView(
-                      key: ValueKey(
-                        widget.position.symbol,
-                      ), // Force update when symbol changes
-                      symbol: widget.position.symbol,
-                      url: _buildChartUrl(widget.position.symbol),
-                    ),
+              child:
+                  AppTenaxChart.isSupported
+                      ? AppTenaxChart(
+                        key: ValueKey(widget.position.symbol),
+                        symbol: widget.position.symbol,
+                        allowOrderActions: false,
+                      )
+                      : ChartInAppWebView(
+                        key: ValueKey(
+                          widget.position.symbol,
+                        ), // Force update when symbol changes
+                        symbol: widget.position.symbol,
+                        url: _buildChartUrl(widget.position.symbol),
+                      ),
             ),
         ],
       ),
@@ -1114,10 +1115,10 @@ class _ClosePositionScreenState extends State<ClosePositionScreen> {
                               });
                             }
                           },
-                          activeColor: AppColors.primary,
-                          activeTrackColor: AppColors.primary.withOpacity(0.3),
-                          inactiveThumbColor: AppColors.whiteColor,
-                          inactiveTrackColor: AppColors.icongrey.withAlpha(55),
+                          activeColor: AppColors.switchThumbOn,
+                          activeTrackColor: AppColors.switchTrackOn,
+                          inactiveThumbColor: AppColors.switchThumbOff,
+                          inactiveTrackColor: AppColors.switchTrackOff,
                           trackOutlineColor: WidgetStateProperty.all(
                             Colors.transparent,
                           ),
@@ -1314,16 +1315,14 @@ class _ClosePositionScreenState extends State<ClosePositionScreen> {
               border: Border.all(color: AppColors.primary.withOpacity(0.3)),
             ),
             child: Text(
-              TranslationUtils.trArgs(
-                'close_position_screen_selected_lots',
-                {
-                  'lots': PrecisionHelper.formatVolume(closeVolume),
-                  'percent': PrecisionHelper.calculatePercentage(
-                    closeVolume,
-                    lotSize,
-                  ).toString(),
-                },
-              ),
+              TranslationUtils.trArgs('close_position_screen_selected_lots', {
+                'lots': PrecisionHelper.formatVolume(closeVolume),
+                'percent':
+                    PrecisionHelper.calculatePercentage(
+                      closeVolume,
+                      lotSize,
+                    ).toString(),
+              }),
               style: AppTextStyles.label.copyWith(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,

@@ -100,7 +100,10 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
         leading: IconButton(
           icon: SvgPicture.asset(
             'assets/svg/trade/arro_back.svg',
-            colorFilter: ColorFilter.mode(AppColors.textPrimary, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(
+              AppColors.textPrimary,
+              BlendMode.srcIn,
+            ),
           ),
           onPressed: () => Get.back(),
         ),
@@ -125,7 +128,10 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                   SizedBox(width: 12),
                   Text(
                     'Prime_traders',
-                    style: AppTextStyles.bodyText.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+                    style: AppTextStyles.bodyText.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -141,7 +147,10 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                     TranslationUtils.tr(
                       'subscription_setup_screen_funds_in_wallet',
                     ),
-                    style: AppTextStyles.bodyText.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: AppTextStyles.bodyText.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   Row(
                     children: [
@@ -151,7 +160,9 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                       ),
                       SizedBox(width: 8),
                       Text(
-                        TranslationUtils.tr('change_proportion_screen_50_01_usd'),
+                        TranslationUtils.tr(
+                          'change_proportion_screen_50_01_usd',
+                        ),
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -219,7 +230,9 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                                 () => setState(() => _selectedProportion = i),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
-                              margin: EdgeInsetsDirectional.only(end: i < 2 ? 8 : 0),
+                              margin: EdgeInsetsDirectional.only(
+                                end: i < 2 ? 8 : 0,
+                              ),
                               padding: EdgeInsets.symmetric(
                                 horizontal: 8,
                                 vertical: 12,
@@ -258,7 +271,8 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                                       fontWeight: FontWeight.w400,
                                       color:
                                           selected
-                                              ? AppColors.whiteColor.withOpacity(0.70)
+                                              ? AppColors.whiteColor
+                                                  .withOpacity(0.70)
                                               : AppColors.textPrimary,
                                     ),
                                   ),
@@ -272,7 +286,8 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                                       fontWeight: FontWeight.w400,
                                       color:
                                           selected
-                                              ? AppColors.whiteColor.withOpacity(0.70)
+                                              ? AppColors.whiteColor
+                                                  .withOpacity(0.70)
                                               : AppColors.textPrimary,
                                     ),
                                   ),
@@ -327,7 +342,7 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                             onChanged:
                                 (v) => setState(() => _supportFundsEnabled = v),
                             activeThumbColor: AppColors.primary,
-                            inactiveThumbColor: AppColors.whiteColor,
+                            inactiveThumbColor: AppColors.switchThumbOff,
                             inactiveTrackColor: AppColors.switchTrackOff,
                             overlayColor: MaterialStateProperty.all(
                               Colors.transparent,
@@ -373,7 +388,9 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                                 text: TranslationUtils.tr(
                                   'subscription_setup_screen_support_funds',
                                 ),
-                                style: AppTextStyles.bodyText.copyWith(fontWeight: FontWeight.bold),
+                                style: AppTextStyles.bodyText.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               TextSpan(
                                 text:
@@ -425,11 +442,16 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
                 children: [
                   Text(
                     TranslationUtils.tr('common_summary'),
-                    style: AppTextStyles.bodyText.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: AppTextStyles.bodyText.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   SizedBox(height: 14),
                   _summaryRow(
-                    TranslationUtils.tr('change_proportion_screen_copy_proportion'),
+                    TranslationUtils.tr(
+                      'change_proportion_screen_copy_proportion',
+                    ),
                     _summaryProportion,
                   ),
                   _summaryRow(
@@ -476,7 +498,7 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
             ),
             elevation: 0,
           ),
-          child:   Text(
+          child: Text(
             TranslationUtils.tr('subscription_setup_screen_start_copying'),
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 16,
@@ -523,10 +545,7 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
           keyboardType: keyboardType,
           style: AppTextStyles.bodyText.copyWith(fontSize: 15),
           decoration: InputDecoration(
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 14,
-            ),
+            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: AppColors.border),
@@ -549,7 +568,10 @@ class _SubscriptionSetupScreenState extends State<SubscriptionSetupScreen> {
             padding: EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               label,
-              style: AppTextStyles.bodyText.copyWith(fontSize: 12, color: AppColors.primary),
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 12,
+                color: AppColors.primary,
+              ),
             ),
           ),
         ),

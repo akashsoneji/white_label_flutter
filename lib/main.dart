@@ -526,11 +526,43 @@ ThemeData _buildLightTheme() {
     ),
     iconTheme: IconThemeData(color: AppColors.textPrimary),
     textTheme: TextTheme(bodyLarge: AppTextStyles.bodyText.copyWith(color: AppColors.textPrimary)),
+    switchTheme: _buildSwitchTheme(
+      primary: FlavorConfig.instance.primaryColor,
+      isDark: false,
+    ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: AppColors.primary,
       circularTrackColor: Colors.transparent,
       refreshBackgroundColor: AppColors.card,
     ),
+  );
+}
+
+// Constant colours: both themes are built in one pass, so mode-aware AppColors getters can't be used here.
+SwitchThemeData _buildSwitchTheme({required Color primary, required bool isDark}) {
+  final Color onPrimary =
+      primary.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+  final Color thumbOn = isDark ? onPrimary : primary;
+  final Color trackOn = isDark ? primary : primary.withValues(alpha: 0.3);
+  final Color thumbOff = isDark ? const Color(0xFFC8C8C8) : Colors.white;
+  final Color trackOff =
+      isDark ? const Color(0xFF505050) : const Color(0xFFDCDCDC);
+
+  Color resolve(Set<WidgetState> states, Color on, Color off) {
+    final color = states.contains(WidgetState.selected) ? on : off;
+    return states.contains(WidgetState.disabled)
+        ? color.withValues(alpha: 0.5)
+        : color;
+  }
+
+  return SwitchThemeData(
+    thumbColor: WidgetStateProperty.resolveWith(
+      (s) => resolve(s, thumbOn, thumbOff),
+    ),
+    trackColor: WidgetStateProperty.resolveWith(
+      (s) => resolve(s, trackOn, trackOff),
+    ),
+    trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
   );
 }
 
@@ -668,6 +700,10 @@ ThemeData _buildDarkTheme() {
       bodyLarge: AppTextStyles.bodyText.copyWith(color: AppColors.textPrimary),
       bodyMedium: AppTextStyles.bodyText.copyWith(color: AppColors.textPrimary),
       bodySmall: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
+    ),
+    switchTheme: _buildSwitchTheme(
+      primary: FlavorConfig.instance.darkPrimaryColor,
+      isDark: true,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: AppColors.primary,

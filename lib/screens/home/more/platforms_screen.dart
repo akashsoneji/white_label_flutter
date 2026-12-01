@@ -6,10 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/screens/common/webview_screen.dart';
+import 'package:crm_app/screens/home/more/setting/settings_list_shimmer.dart';
 import 'package:crm_app/screens/more/view_models/platform_links_controller.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/widgets/app_back_button.dart';
-import 'package:crm_app/widgets/common_loading_widget.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
 
 /// "Platforms": broker-configured trading platform downloads.
@@ -37,7 +37,7 @@ class PlatformsScreen extends StatelessWidget {
         child: Obx(() {
           final links = controller.links.toList();
           if (controller.isLoading.value && links.isEmpty) {
-            return const Center(child: CommonLoadingWidget(isFullScreen: false));
+            return const SettingsListShimmer(itemCount: 4);
           }
           if (controller.errorMessage.value.isNotEmpty && links.isEmpty) {
             return _CenteredMessage(
@@ -75,12 +75,15 @@ class _PlatformCard extends StatelessWidget {
   const _PlatformCard({required this.link});
 
   IconData get _fallbackIcon => switch (link.slug.toLowerCase()) {
-        'ios' => Icons.apple,
-        'android' => Icons.android,
-        'windows' || 'desktop' || 'mac' || 'macos' => Icons.desktop_windows_outlined,
-        'web' || 'webtrader' || PlatformLink.webTradingSlug => Icons.language,
-        _ => Icons.download_rounded,
-      };
+    'ios' => Icons.apple,
+    'android' => Icons.android,
+    'windows' ||
+    'desktop' ||
+    'mac' ||
+    'macos' => Icons.desktop_windows_outlined,
+    'web' || 'webtrader' || PlatformLink.webTradingSlug => Icons.language,
+    _ => Icons.download_rounded,
+  };
 
   Future<void> _open() async {
     if (link.slug == PlatformLink.webTradingSlug) {
@@ -88,7 +91,8 @@ class _PlatformCard extends StatelessWidget {
       return;
     }
     final uri = Uri.tryParse(link.url);
-    final opened = uri != null &&
+    final opened =
+        uri != null &&
         await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened) {
       CustomToastService.showError(
@@ -123,13 +127,14 @@ class _PlatformCard extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 alignment: Alignment.center,
-                child: link.imageUrl.isEmpty
-                    ? fallback
-                    : Image.network(
-                        link.imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => fallback,
-                      ),
+                child:
+                    link.imageUrl.isEmpty
+                        ? fallback
+                        : Image.network(
+                          link.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => fallback,
+                        ),
               ),
               SizedBox(width: 12.w),
               Expanded(

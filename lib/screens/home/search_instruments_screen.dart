@@ -221,10 +221,24 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
                     hintStyle: AppTextStyles.input.copyWith(
                       color: AppColors.textGrey,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8.w),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(color: AppColors.primary),
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14.w,
+                      vertical: 12.h,
+                    ),
                   ),
                 ),
               ),
@@ -264,10 +278,15 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.selectedChipBackground
+                          ? AppColors.primary
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.primary, width: 1),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.border,
+                        width: 1,
+                      ),
                     ),
                     child: Center(
                       child: Text(
@@ -275,8 +294,8 @@ class _SearchInstrumentsScreenState extends State<SearchInstrumentsScreen> {
                         style: AppTextStyles.input.copyWith(
                           fontSize: 12.sp,
                           color: isSelected
-                              ? AppColors.selectedChipForeground
-                              : AppColors.primary,
+                              ? AppColors.onPrimary
+                              : AppColors.textPrimary,
                           fontWeight: isSelected
                               ? FontWeight.w600
                               : FontWeight.w400,

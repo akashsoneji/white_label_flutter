@@ -1320,7 +1320,6 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
                 textPrimary: textPrimary,
                 trailing: Switch.adaptive(
                   value: enabled,
-                  activeColor: AppColors.primary,
                   onChanged: (_) => _toggleOneClickTrading(),
                 ),
                 onTap: _toggleOneClickTrading,
@@ -1338,7 +1337,6 @@ class _IquoteAssetsLayoutState extends State<IquoteAssetsLayout> {
             textPrimary: textPrimary,
             trailing: Switch.adaptive(
               value: _isBiometricEnabled,
-              activeColor: AppColors.primary,
               onChanged: (val) => _toggleBiometric(),
             ),
             onTap: _toggleBiometric,

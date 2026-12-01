@@ -5,10 +5,10 @@ import 'package:intl/intl.dart';
 
 import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
+import 'package:crm_app/screens/home/more/setting/settings_list_shimmer.dart';
 import 'package:crm_app/screens/more/view_models/active_sessions_controller.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/widgets/app_back_button.dart';
-import 'package:crm_app/widgets/common_loading_widget.dart';
 
 /// Devices logged in to this account, with remote logout.
 class ActiveSessionsScreen extends StatelessWidget {
@@ -34,7 +34,7 @@ class ActiveSessionsScreen extends StatelessWidget {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.sessions.isEmpty) {
-            return const Center(child: CommonLoadingWidget(isFullScreen: false));
+            return const SettingsListShimmer(itemCount: 4);
           }
           if (controller.errorMessage.value.isNotEmpty &&
               controller.sessions.isEmpty) {
@@ -79,23 +79,26 @@ class ActiveSessionsScreen extends StatelessWidget {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(TranslationUtils.tr('active_sessions_logout_device')),
-        content: Text(TranslationUtils.tr('active_sessions_logout_confirm')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(TranslationUtils.tr('active_sessions_cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              TranslationUtils.tr('active_sessions_logout'),
-              style: TextStyle(color: AppColors.error),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: Text(TranslationUtils.tr('active_sessions_logout_device')),
+            content: Text(
+              TranslationUtils.tr('active_sessions_logout_confirm'),
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(TranslationUtils.tr('active_sessions_cancel')),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(
+                  TranslationUtils.tr('active_sessions_logout'),
+                  style: TextStyle(color: AppColors.error),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
     if (confirmed == true) await controller.revoke(session);
   }
@@ -127,16 +130,18 @@ class _SessionCard extends GetView<ActiveSessionsController> {
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: session.isCurrent
-              ? AppColors.primary.withValues(alpha: 0.4)
-              : AppColors.border,
+          color:
+              session.isCurrent
+                  ? AppColors.primary.withValues(alpha: 0.4)
+                  : AppColors.border,
         ),
       ),
       child: Row(
         children: [
           Icon(
             Icons.devices_rounded,
-            color: session.isCurrent ? AppColors.primary : AppColors.textSecondary,
+            color:
+                session.isCurrent ? AppColors.primary : AppColors.textSecondary,
             size: 22.sp,
           ),
           SizedBox(width: 10.w),
@@ -149,7 +154,9 @@ class _SessionCard extends GetView<ActiveSessionsController> {
                     Flexible(
                       child: Text(
                         session.device.isEmpty
-                            ? TranslationUtils.tr('active_sessions_unknown_device')
+                            ? TranslationUtils.tr(
+                              'active_sessions_unknown_device',
+                            )
                             : session.device,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -163,7 +170,10 @@ class _SessionCard extends GetView<ActiveSessionsController> {
                     if (session.isCurrent) ...[
                       SizedBox(width: 6.w),
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6.w,
+                          vertical: 2.h,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10.r),
@@ -209,27 +219,30 @@ class _SessionCard extends GetView<ActiveSessionsController> {
           ),
           if (!session.isCurrent)
             Obx(
-              () => controller.revokingIds.contains(session.id)
-                  ? Padding(
-                      padding: EdgeInsets.all(12.w),
-                      child: SizedBox(
-                        width: 18.w,
-                        height: 18.w,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
+              () =>
+                  controller.revokingIds.contains(session.id)
+                      ? Padding(
+                        padding: EdgeInsets.all(12.w),
+                        child: SizedBox(
+                          width: 18.w,
+                          height: 18.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.error,
+                          ),
+                        ),
+                      )
+                      : IconButton(
+                        tooltip: TranslationUtils.tr(
+                          'active_sessions_logout_device',
+                        ),
+                        onPressed: onRevoke,
+                        icon: Icon(
+                          Icons.logout_rounded,
                           color: AppColors.error,
+                          size: 20.sp,
                         ),
                       ),
-                    )
-                  : IconButton(
-                      tooltip: TranslationUtils.tr('active_sessions_logout_device'),
-                      onPressed: onRevoke,
-                      icon: Icon(
-                        Icons.logout_rounded,
-                        color: AppColors.error,
-                        size: 20.sp,
-                      ),
-                    ),
             ),
         ],
       ),
@@ -242,7 +255,11 @@ class _CenteredMessage extends StatelessWidget {
   final String message;
   final Future<void> Function()? onRetry;
 
-  const _CenteredMessage({required this.icon, required this.message, this.onRetry});
+  const _CenteredMessage({
+    required this.icon,
+    required this.message,
+    this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -240,7 +240,6 @@ class _AlertCard extends GetView<PriceAlertsController> {
                 if (!alert.isTriggered)
                   Switch.adaptive(
                     value: alert.isActive,
-                    activeColor: AppColors.primary,
                     onChanged: (value) =>
                         controller.updateAlert(alert, isActive: value),
                   ),

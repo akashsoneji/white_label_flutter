@@ -421,61 +421,58 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
                         ),
                         elevation: 1,
                       ),
-                                  child: widget.isLoading
-                                      ? Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            SizedBox(
-                                              width: 18.w,
-                                              height: 18.h,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                valueColor:
-                                                    AlwaysStoppedAnimation<
-                                                        Color>(
-                                                  AppColors.whiteColor,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(width: 10.w),
-                                            Text(
-                                              languageService.tr(
-                                                'pending_order_processing',
-                                              ),
-                                              style:
-                                                  AppTextStyles.label.copyWith(
-                                                fontSize: 14.sp,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.whiteColor,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      : Text(
-                                          isValid
-                                              ? languageService.tr(
-                                                  'pending_order_place_order',
-                                                )
-                                              : languageService.tr(
-                                                  'pending_order_fix_validation',
-                                                ),
-                                          style: AppTextStyles.label.copyWith(
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppColors.whiteColor,
-                                          ),
-                                        ),
+                      child:
+                          widget.isLoading
+                              ? Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 18.w,
+                                    height: 18.h,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.whiteColor,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Text(
+                                    languageService.tr(
+                                      'pending_order_processing',
+                                    ),
+                                    style: AppTextStyles.label.copyWith(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.whiteColor,
+                                    ),
+                                  ),
+                                ],
+                              )
+                              : Text(
+                                isValid
+                                    ? languageService.tr(
+                                      'pending_order_place_order',
+                                    )
+                                    : languageService.tr(
+                                      'pending_order_fix_validation',
+                                    ),
+                                style: AppTextStyles.label.copyWith(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.whiteColor,
                                 ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
+                              ),
                     ),
-                  ),
-                );
-              }
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildTicketPanel() {
     final divider = Divider(
@@ -558,7 +555,9 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
                                 child: Align(
                                   alignment: AlignmentDirectional.centerStart,
                                   child: _summaryPill(
-                                    label: languageService.tr('pending_order_market_execution_label'),
+                                    label: languageService.tr(
+                                      'pending_order_market_execution_label',
+                                    ),
                                     value: 'ON',
                                     tint: AppColors.primary,
                                   ),
@@ -573,7 +572,9 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
               // Row 4: Risk management collapsible
               _rowHeader(
                 icon: Icons.security_rounded,
-                title: languageService.tr('pending_order_risk_management_label'),
+                title: languageService.tr(
+                  'pending_order_risk_management_label',
+                ),
                 trailing: ValueListenableBuilder<bool>(
                   valueListenable: _riskExpanded,
                   builder: (context, expanded, _) {
@@ -621,7 +622,9 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
                                   runSpacing: 6.h,
                                   children: [
                                     _summaryPill(
-                                      label: languageService.tr('pending_order_take_profit_label'),
+                                      label: languageService.tr(
+                                        'pending_order_take_profit_label',
+                                      ),
                                       value:
                                           widget.takeProfitEnabled.value
                                               ? 'ON'
@@ -629,7 +632,9 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
                                       tint: AppColors.success,
                                     ),
                                     _summaryPill(
-                                      label: languageService.tr('pending_order_stop_loss_label'),
+                                      label: languageService.tr(
+                                        'pending_order_stop_loss_label',
+                                      ),
                                       value:
                                           widget.stopLossEnabled.value
                                               ? 'ON'
@@ -927,11 +932,10 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
         child: Row(
           children: [
             ...presets.map(
-              (v) =>
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(start: 6.w),
-                    child: chip(v),
-                  ),
+              (v) => Padding(
+                padding: EdgeInsetsDirectional.only(start: 6.w),
+                child: chip(v),
+              ),
             ),
           ],
         ),
@@ -1090,23 +1094,27 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
                                   ),
                                   future: _calculateTakeProfitPnL(),
                                   builder: (context, snapshot) {
-                                      if (snapshot.connectionState ==
-                                          ConnectionState.waiting) {
-                                        return _buildPnLDisplay(
-                                          languageService.tr('pending_order_potential_profit_tp'),
-                                          _lastTPPnL,
-                                          isProfit: true,
-                                        );
-                                      }
-                                      if (snapshot.hasData &&
-                                          snapshot.data != null) {
-                                        _lastTPPnL = snapshot.data;
-                                      }
+                                    if (snapshot.connectionState ==
+                                        ConnectionState.waiting) {
                                       return _buildPnLDisplay(
-                                        languageService.tr('pending_order_potential_profit_tp'),
-                                        snapshot.data ?? _lastTPPnL,
+                                        languageService.tr(
+                                          'pending_order_potential_profit_tp',
+                                        ),
+                                        _lastTPPnL,
                                         isProfit: true,
                                       );
+                                    }
+                                    if (snapshot.hasData &&
+                                        snapshot.data != null) {
+                                      _lastTPPnL = snapshot.data;
+                                    }
+                                    return _buildPnLDisplay(
+                                      languageService.tr(
+                                        'pending_order_potential_profit_tp',
+                                      ),
+                                      snapshot.data ?? _lastTPPnL,
+                                      isProfit: true,
+                                    );
                                   },
                                 );
                               },
@@ -1157,23 +1165,27 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
                                   ),
                                   future: _calculateStopLossPnL(),
                                   builder: (context, snapshot) {
-                                      if (snapshot.connectionState ==
-                                          ConnectionState.waiting) {
-                                        return _buildPnLDisplay(
-                                          languageService.tr('pending_order_potential_loss_sl'),
-                                          _lastSLPnL,
-                                          isProfit: false,
-                                        );
-                                      }
-                                      if (snapshot.hasData &&
-                                          snapshot.data != null) {
-                                        _lastSLPnL = snapshot.data;
-                                      }
+                                    if (snapshot.connectionState ==
+                                        ConnectionState.waiting) {
                                       return _buildPnLDisplay(
-                                        languageService.tr('pending_order_potential_loss_sl'),
-                                        snapshot.data ?? _lastSLPnL,
+                                        languageService.tr(
+                                          'pending_order_potential_loss_sl',
+                                        ),
+                                        _lastSLPnL,
                                         isProfit: false,
                                       );
+                                    }
+                                    if (snapshot.hasData &&
+                                        snapshot.data != null) {
+                                      _lastSLPnL = snapshot.data;
+                                    }
+                                    return _buildPnLDisplay(
+                                      languageService.tr(
+                                        'pending_order_potential_loss_sl',
+                                      ),
+                                      snapshot.data ?? _lastSLPnL,
+                                      isProfit: false,
+                                    );
                                   },
                                 );
                               },
@@ -1429,10 +1441,10 @@ class _VantagePendingOrderContentState extends State<VantagePendingOrderContent>
           child: Switch(
             value: value,
             onChanged: (v) => notifier.value = v,
-            activeColor: AppColors.primary,
-            activeTrackColor: AppColors.primary.withOpacity(0.3),
-            inactiveThumbColor: AppColors.whiteColor,
-            inactiveTrackColor: AppColors.icongrey.withAlpha(55),
+            activeColor: AppColors.switchThumbOn,
+            activeTrackColor: AppColors.switchTrackOn,
+            inactiveThumbColor: AppColors.switchThumbOff,
+            inactiveTrackColor: AppColors.switchTrackOff,
             trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),

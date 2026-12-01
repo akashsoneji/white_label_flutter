@@ -13,6 +13,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/screens/more/view_models/more_controller.dart';
@@ -929,22 +930,24 @@ class _MoreScreenState extends State<MoreScreen> with WidgetsBindingObserver {
               ),
 
               SizedBox(height: 8.h),
-              GetBuilder<MoreController>(
-                builder: (controller) {
-                  final model = controller.dashboardModel.value;
-                  final stage = model?.data?.stageCompletion;
-                  final completion = _calculateCompletion(stage);
-                  return completion == 100
-                      ? const SizedBox.shrink()
-                      : VerifyAccountCard(
-                        title: languageService.tr('verify_your_account'),
-                        subTitle: languageService.tr(
-                          'complete_verification_to_unlock',
-                        ),
-                        percentage: '',
-                      );
-                },
-              ),
+              Obx(() {
+                final model = moreController.dashboardModel.value;
+                if (model == null && moreController.isLoading.value) {
+                  return const _VerifyCardShimmer();
+                }
+                final completion = _calculateCompletion(
+                  model?.data?.stageCompletion,
+                );
+                return completion == 100
+                    ? const SizedBox.shrink()
+                    : VerifyAccountCard(
+                      title: languageService.tr('verify_your_account'),
+                      subTitle: languageService.tr(
+                        'complete_verification_to_unlock',
+                      ),
+                      percentage: '',
+                    );
+              }),
               SizedBox(height: 8.h),
               const _CreateAccountActionCard(),
               SizedBox(height: 8.h),
@@ -996,6 +999,9 @@ class _MoreScreenState extends State<MoreScreen> with WidgetsBindingObserver {
 Obx(() {
                 final modulesService = Get.find<EnabledModulesService>();
                 final modules = modulesService.modules.value;
+                if (modules == null && modulesService.isLoading.value) {
+                  return const _ServiceTilesShimmer();
+                }
                 final showCopyTrading = modules?.copytrading ?? false;
                 final showPmam = modules?.pmam ?? false;
                 final showPromotional = modulesService.isPromotionalMenuVisible;
@@ -1458,6 +1464,54 @@ Obx(() {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VerifyCardShimmer extends StatelessWidget {
+  const _VerifyCardShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: AppColors.neutralTrackMuted,
+      highlightColor: AppColors.neutralTrackSoft,
+      child: Container(
+        height: 96.h,
+        margin: EdgeInsets.symmetric(vertical: 4.h),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServiceTilesShimmer extends StatelessWidget {
+  const _ServiceTilesShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    final double tileWidth = (1.sw - 32.w - 10.w) / 2;
+    return Shimmer.fromColors(
+      baseColor: AppColors.neutralTrackMuted,
+      highlightColor: AppColors.neutralTrackSoft,
+      child: Wrap(
+        spacing: 10.w,
+        runSpacing: 10.w,
+        children: List.generate(
+          4,
+          (_) => Container(
+            width: tileWidth,
+            height: 56.h,
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(14.r),
+            ),
           ),
         ),
       ),
@@ -1985,7 +2039,7 @@ class _OneClickTradingMenuItemState extends State<_OneClickTradingMenuItem> {
                 color:
                     _isEnabled
                         ? AppColors.primary
-                        : AppColors.icongrey.withValues(alpha: 0.2),
+                        : AppColors.switchTrackOff,
                 borderRadius: BorderRadius.circular(20.r),
               ),
               child: AnimatedAlign(
@@ -2001,7 +2055,10 @@ class _OneClickTradingMenuItemState extends State<_OneClickTradingMenuItem> {
                   width: 16.w,
                   height: 16.w,
                   decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
+                    color:
+                        _isEnabled
+                            ? AppColors.onPrimary
+                            : AppColors.switchThumbOff,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -2261,7 +2318,7 @@ class _BiometricLoginMenuItemState extends State<_BiometricLoginMenuItem> {
                   color:
                       _isEnabled
                           ? AppColors.primary
-                          : AppColors.icongrey.withValues(alpha: 0.2),
+                          : AppColors.switchTrackOff,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: AnimatedAlign(
@@ -2277,7 +2334,10 @@ class _BiometricLoginMenuItemState extends State<_BiometricLoginMenuItem> {
                     width: 16.w,
                     height: 16.w,
                     decoration: BoxDecoration(
-                      color: AppColors.whiteColor,
+                      color:
+                          _isEnabled
+                              ? AppColors.onPrimary
+                              : AppColors.switchThumbOff,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(

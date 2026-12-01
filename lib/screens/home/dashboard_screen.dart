@@ -2658,12 +2658,14 @@ class DashboardScreen extends StatelessWidget {
         color: AppColors.card,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: primary.withValues(alpha: isDark ? 0.55 : 0.45),
+          color: isDark ? AppColors.border : primary.withValues(alpha: 0.45),
           width: 0.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: primary.withValues(alpha: isDark ? 0.28 : 0.16),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.4)
+                : primary.withValues(alpha: 0.16),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),

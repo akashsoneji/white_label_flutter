@@ -344,7 +344,6 @@ class _IbmSettingsScreenState extends State<IbmSettingsScreen> {
                       scale: 0.75,
                       child: Switch(
                         value: isVisible,
-                        activeColor: AppColors.primary,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         onChanged: (val) {
                           controller.toggleGroupVisibility(id);

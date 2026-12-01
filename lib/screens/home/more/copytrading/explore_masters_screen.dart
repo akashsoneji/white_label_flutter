@@ -255,7 +255,10 @@ class _HeroPerformanceBanner extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.20),
+                    // Dark primary is near-white, so a translucent green fill vanishes on it.
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.55)
+                        : const Color(0xFF10B981).withValues(alpha: 0.20),
                     borderRadius: BorderRadius.circular(20.r),
                     border: Border.all(
                       color: const Color(0xFF10B981).withValues(alpha: 0.4),

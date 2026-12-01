@@ -942,10 +942,10 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                             showChart = value;
                           });
                         },
-                        activeColor: AppColors.primary,
-                        activeTrackColor: AppColors.primary.withOpacity(0.3),
-                        inactiveThumbColor: AppColors.whiteColor,
-                        inactiveTrackColor: AppColors.icongrey.withAlpha(55),
+                        activeColor: AppColors.switchThumbOn,
+                        activeTrackColor: AppColors.switchTrackOn,
+                        inactiveThumbColor: AppColors.switchThumbOff,
+                        inactiveTrackColor: AppColors.switchTrackOff,
                         trackOutlineColor: WidgetStateProperty.all(
                           Colors.transparent,
                         ),
@@ -961,17 +961,18 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
           if (showChart)
             Expanded(
               // Read-only here: the levels are edited through this screen's own form.
-              child: AppTenaxChart.isSupported
-                  ? AppTenaxChart(
-                      key: ValueKey(widget.position.symbol),
-                      symbol: widget.position.symbol,
-                      allowOrderActions: false,
-                    )
-                  : ChartInAppWebView(
-                      key: ValueKey(widget.position.symbol),
-                      symbol: widget.position.symbol,
-                      url: _buildChartUrl(widget.position.symbol),
-                    ),
+              child:
+                  AppTenaxChart.isSupported
+                      ? AppTenaxChart(
+                        key: ValueKey(widget.position.symbol),
+                        symbol: widget.position.symbol,
+                        allowOrderActions: false,
+                      )
+                      : ChartInAppWebView(
+                        key: ValueKey(widget.position.symbol),
+                        symbol: widget.position.symbol,
+                        url: _buildChartUrl(widget.position.symbol),
+                      ),
             ),
         ],
       ),
@@ -1347,7 +1348,10 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
     // TP enabled state is checked by caller
     if (!stopLossEnabled || !takeProfitEnabled) return;
 
-    final slPrice = PrecisionHelper.parseDouble(stopLossController.text, decimals: _positionDigits);
+    final slPrice = PrecisionHelper.parseDouble(
+      stopLossController.text,
+      decimals: _positionDigits,
+    );
     // Use entry price (static from order), not current price (from datafeed)
     final entryPrice = double.tryParse(widget.position.entryPrice) ?? 0.0;
 
@@ -1823,11 +1827,19 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
     final hasTPValue =
         takeProfitEnabled &&
         takeProfitController.text.isNotEmpty &&
-        PrecisionHelper.parseDouble(takeProfitController.text, decimals: _positionDigits) > 0;
+        PrecisionHelper.parseDouble(
+              takeProfitController.text,
+              decimals: _positionDigits,
+            ) >
+            0;
     final hasSLValue =
         stopLossEnabled &&
         stopLossController.text.isNotEmpty &&
-        PrecisionHelper.parseDouble(stopLossController.text, decimals: _positionDigits) > 0;
+        PrecisionHelper.parseDouble(
+              stopLossController.text,
+              decimals: _positionDigits,
+            ) >
+            0;
     final editedPrice = _editedOrderPrice;
     final hasPriceValue =
         widget.isPendingOrder && editedPrice != null && editedPrice > 0;
@@ -1966,7 +1978,10 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
       return null;
     }
 
-    final tpPrice = PrecisionHelper.parseDouble(takeProfitController.text, decimals: _positionDigits);
+    final tpPrice = PrecisionHelper.parseDouble(
+      takeProfitController.text,
+      decimals: _positionDigits,
+    );
     if (tpPrice <= 0) return null;
 
     // Use entry price (static from order), not current price (from datafeed)
@@ -2017,7 +2032,10 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
       return null;
     }
 
-    final slPrice = PrecisionHelper.parseDouble(stopLossController.text, decimals: _positionDigits);
+    final slPrice = PrecisionHelper.parseDouble(
+      stopLossController.text,
+      decimals: _positionDigits,
+    );
     if (slPrice <= 0) {
       print(
         'EditOrderScreen: SL P&L - Invalid SL price: ${stopLossController.text}',

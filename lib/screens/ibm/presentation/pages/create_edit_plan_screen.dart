@@ -576,7 +576,6 @@ class _CreateEditPlanScreenState extends State<CreateEditPlanScreen>
               style: TextStyle(fontSize: 14.sp),
             ),
             value: _isActive,
-            activeColor: AppColors.primary,
             contentPadding: EdgeInsets.zero,
             onChanged: widget.readOnly
                 ? null

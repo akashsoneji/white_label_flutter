@@ -217,6 +217,8 @@ class LandscapeChartPage extends StatefulWidget {
     this.spread,
     this.onSell,
     this.onBuy,
+    this.buyColor,
+    this.tradeTextColor,
     this.tradeButtonsBuilder,
     this.displaySymbol = stripSymbolSuffix,
     this.symbolListenable,
@@ -263,6 +265,11 @@ class LandscapeChartPage extends StatefulWidget {
   final VoidCallback? onSell;
   final VoidCallback? onBuy;
   final bool Function()? isPlacingOrder;
+
+  /// Defaults to [AppColors.success]; brands whose portrait BUY uses another
+  /// colour pass it here so both orientations match.
+  final Color? buyColor;
+  final Color? tradeTextColor;
 
   /// Replaces the default SELL / lot stepper / BUY row, for screens whose
   /// order handlers live inside their own trade buttons. Place the given
@@ -789,6 +796,7 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
             label: _lang.tr('general_sell').toUpperCase(),
             price: widget.bid!(),
             color: AppColors.error,
+            textColor: widget.tradeTextColor,
             dimmed: isPlacing,
             onTap: widget.onSell,
           ),
@@ -801,7 +809,8 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
           child: LandscapeTradeTile(
             label: _lang.tr('general_buy').toUpperCase(),
             price: widget.ask!(),
-            color: AppColors.success,
+            color: widget.buyColor ?? AppColors.success,
+            textColor: widget.tradeTextColor,
             dimmed: isPlacing,
             onTap: widget.onBuy,
           ),
@@ -864,6 +873,7 @@ class LandscapeTradeTile extends StatelessWidget {
     required this.label,
     required this.price,
     required this.color,
+    this.textColor,
     this.dimmed = false,
     this.onTap,
   });
@@ -871,11 +881,13 @@ class LandscapeTradeTile extends StatelessWidget {
   final String label;
   final String price;
   final Color color;
+  final Color? textColor;
   final bool dimmed;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final fg = textColor ?? AppColors.onColoredBackground;
     return Semantics(
       button: true,
       label: '$label $price',
@@ -910,7 +922,7 @@ class LandscapeTradeTile extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
-                      color: AppColors.onColoredBackground.withValues(
+                      color: fg.withValues(
                         alpha: 0.85,
                       ),
                     ),
@@ -921,7 +933,7 @@ class LandscapeTradeTile extends StatelessWidget {
                     style: AppTextStyles.button.copyWith(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.onColoredBackground,
+                      color: fg,
                     ),
                   ),
                 ],

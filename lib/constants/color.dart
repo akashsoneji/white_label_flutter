@@ -119,8 +119,9 @@ class AppColors {
 
   /// @deprecated Use `onColoredBackground` instead
   static Color get onPrimaryTint => onColoredBackground;
-  static Color get shadow =>
-      textPrimary.withValues(alpha: isDarkMode ? 0.2 : 0.05);
+  static Color get shadow => isDarkMode
+      ? Colors.black.withValues(alpha: 0.4)
+      : textPrimary.withValues(alpha: 0.05);
   static Color get brandPrimary => primary;
 
   // ── Status Colors ──────────────────────────────────────────────────────────
@@ -374,6 +375,12 @@ class AppColors {
       textPrimary.withValues(alpha: alpha);
   static Color get switchTrackOff =>
       isDarkMode ? const Color(0xFF505050) : const Color(0xFFDCDCDC);
+  static Color get switchThumbOff =>
+      isDarkMode ? const Color(0xFFC8C8C8) : pureWhite;
+  // Dark mode: solid primary track so "on" stays distinct when primary is light.
+  static Color get switchTrackOn =>
+      isDarkMode ? primary : primary.withValues(alpha: 0.3);
+  static Color get switchThumbOn => isDarkMode ? onPrimary : primary;
 
   // CRM compatibility aliases (for migrated screens)
   static Color get selectedChipBackground => chipSelected;

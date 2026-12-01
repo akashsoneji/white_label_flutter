@@ -5,10 +5,10 @@ import 'package:intl/intl.dart';
 
 import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
+import 'package:crm_app/screens/home/more/setting/settings_list_shimmer.dart';
 import 'package:crm_app/screens/more/view_models/login_activity_controller.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/widgets/app_back_button.dart';
-import 'package:crm_app/widgets/common_loading_widget.dart';
 
 /// "Login activity": sign-in history from `GET settings/activitylog`,
 /// loading the next page as the list nears its end.
@@ -36,7 +36,10 @@ class LoginActivityScreen extends StatelessWidget {
         child: Obx(() {
           final rows = controller.activities.toList();
           if (controller.isLoading.value && rows.isEmpty) {
-            return const Center(child: CommonLoadingWidget(isFullScreen: false));
+            return const SettingsListShimmer(
+              itemCount: 8,
+              circularLeading: true,
+            );
           }
           if (controller.errorMessage.value.isNotEmpty && rows.isEmpty) {
             return _CenteredMessage(
@@ -103,9 +106,10 @@ class _ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusColor =
         activity.isSuccess ? AppColors.success : AppColors.error;
-    final time = activity.timestamp == null
-        ? ''
-        : DateFormat('dd MMM yyyy, HH:mm').format(activity.timestamp!);
+    final time =
+        activity.timestamp == null
+            ? ''
+            : DateFormat('dd MMM yyyy, HH:mm').format(activity.timestamp!);
     final meta = [
       if (activity.ipAddress.isNotEmpty) activity.ipAddress,
       if (activity.location.isNotEmpty) activity.location,
@@ -151,7 +155,8 @@ class _ActivityCard extends StatelessWidget {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                if (activity.device.isNotEmpty || activity.description.isNotEmpty)
+                if (activity.device.isNotEmpty ||
+                    activity.description.isNotEmpty)
                   Text(
                     activity.device.isNotEmpty
                         ? activity.device

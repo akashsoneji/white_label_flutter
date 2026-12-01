@@ -506,6 +506,8 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
             spread: () => _BottomDock.resolvePrices().spread,
             onSell: () => _placeOrder('sell'),
             onBuy: () => _placeOrder('buy'),
+            buyColor: AppColors.primary,
+            tradeTextColor: AppColors.whiteColor,
           ),
     );
   }

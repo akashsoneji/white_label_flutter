@@ -126,16 +126,15 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
 
     // When user switches MT5 account, the mapping for `datafeed_symbol`
     // may change. Clear it so the chart resolves it again.
-    _accountWorker = ever<MT5Account?>(
-      accountController.activeMT5AccountRx,
-      (_) {
-        if (!mounted) return;
-        setState(() {
-          _datafeedSymbolForSelected = '';
-          _lastDatafeedLookupKey = '';
-        });
-      },
-    );
+    _accountWorker = ever<MT5Account?>(accountController.activeMT5AccountRx, (
+      _,
+    ) {
+      if (!mounted) return;
+      setState(() {
+        _datafeedSymbolForSelected = '';
+        _lastDatafeedLookupKey = '';
+      });
+    });
   }
 
   void _initializePrices() {
@@ -244,7 +243,8 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
       // Format volume preserving actual decimal precision (e.g. 0.10→"0.10", 0.001→"0.001")
       final _volStr = volume.toString(); // e.g. "0.1", "0.001", "1.0"
       final _dotIndex = _volStr.indexOf('.');
-      final _actualDecimals = _dotIndex == -1 ? 0 : _volStr.length - _dotIndex - 1;
+      final _actualDecimals =
+          _dotIndex == -1 ? 0 : _volStr.length - _dotIndex - 1;
       final _decimals = _actualDecimals < 2 ? 2 : _actualDecimals; // minimum 2
       final volumeStr = volume.toStringAsFixed(_decimals);
 
@@ -648,54 +648,61 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: EdgeInsetsDirectional.fromSTEB(
-                        16.w, isVantage ? 10.h : 16.h, 16.w, 16.h),
-                    child: isVantage
-                        ? VantagePendingOrderContent(
-                            selectedPendingOrderType: _selectedPendingOrderType,
-                            selectedOrderType: _selectedOrderType,
-                            limitPrice: _limitPrice,
-                            openPrice: _openPrice,
-                            distance: _distance,
-                            whenPriceIsEnabled: _whenPriceIsEnabled,
-                            takeProfitEnabled: _takeProfitEnabled,
-                            stopLossEnabled: _stopLossEnabled,
-                            takeProfitPrice: _takeProfitPrice,
-                            stopLossPrice: _stopLossPrice,
-                            takeProfitController: _takeProfitController,
-                            stopLossController: _stopLossController,
-                            limitPriceController: _limitPriceController,
-                            onPlaceOrder: _placePendingOrder,
-                            selectedSymbol: selectedSymbol,
-                            isLoading: _isPlacingOrder,
-                            onVolumeChanged: (newVolume) {
-                              setState(() {
-                                volume = newVolume;
-                              });
-                            },
-                          )
-                        : PendingOrderContent(
-                            selectedPendingOrderType: _selectedPendingOrderType,
-                            selectedOrderType: _selectedOrderType,
-                            limitPrice: _limitPrice,
-                            openPrice: _openPrice,
-                            distance: _distance,
-                            whenPriceIsEnabled: _whenPriceIsEnabled,
-                            takeProfitEnabled: _takeProfitEnabled,
-                            stopLossEnabled: _stopLossEnabled,
-                            takeProfitPrice: _takeProfitPrice,
-                            stopLossPrice: _stopLossPrice,
-                            takeProfitController: _takeProfitController,
-                            stopLossController: _stopLossController,
-                            limitPriceController: _limitPriceController,
-                            onPlaceOrder: _placePendingOrder,
-                            selectedSymbol: selectedSymbol,
-                            isLoading: _isPlacingOrder,
-                            onVolumeChanged: (newVolume) {
-                              setState(() {
-                                volume = newVolume;
-                              });
-                            },
-                          ),
+                      16.w,
+                      isVantage ? 10.h : 16.h,
+                      16.w,
+                      16.h,
+                    ),
+                    child:
+                        isVantage
+                            ? VantagePendingOrderContent(
+                              selectedPendingOrderType:
+                                  _selectedPendingOrderType,
+                              selectedOrderType: _selectedOrderType,
+                              limitPrice: _limitPrice,
+                              openPrice: _openPrice,
+                              distance: _distance,
+                              whenPriceIsEnabled: _whenPriceIsEnabled,
+                              takeProfitEnabled: _takeProfitEnabled,
+                              stopLossEnabled: _stopLossEnabled,
+                              takeProfitPrice: _takeProfitPrice,
+                              stopLossPrice: _stopLossPrice,
+                              takeProfitController: _takeProfitController,
+                              stopLossController: _stopLossController,
+                              limitPriceController: _limitPriceController,
+                              onPlaceOrder: _placePendingOrder,
+                              selectedSymbol: selectedSymbol,
+                              isLoading: _isPlacingOrder,
+                              onVolumeChanged: (newVolume) {
+                                setState(() {
+                                  volume = newVolume;
+                                });
+                              },
+                            )
+                            : PendingOrderContent(
+                              selectedPendingOrderType:
+                                  _selectedPendingOrderType,
+                              selectedOrderType: _selectedOrderType,
+                              limitPrice: _limitPrice,
+                              openPrice: _openPrice,
+                              distance: _distance,
+                              whenPriceIsEnabled: _whenPriceIsEnabled,
+                              takeProfitEnabled: _takeProfitEnabled,
+                              stopLossEnabled: _stopLossEnabled,
+                              takeProfitPrice: _takeProfitPrice,
+                              stopLossPrice: _stopLossPrice,
+                              takeProfitController: _takeProfitController,
+                              stopLossController: _stopLossController,
+                              limitPriceController: _limitPriceController,
+                              onPlaceOrder: _placePendingOrder,
+                              selectedSymbol: selectedSymbol,
+                              isLoading: _isPlacingOrder,
+                              onVolumeChanged: (newVolume) {
+                                setState(() {
+                                  volume = newVolume;
+                                });
+                              },
+                            ),
                   ),
                 ),
               ],
@@ -738,10 +745,10 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
                         showChart = value;
                       });
                     },
-                    activeColor: AppColors.primary,
-                    activeTrackColor: AppColors.primary.withOpacity(0.3),
-                    inactiveThumbColor: AppColors.whiteColor,
-                    inactiveTrackColor: AppColors.icongrey.withAlpha(55),
+                    activeColor: AppColors.switchThumbOn,
+                    activeTrackColor: AppColors.switchTrackOn,
+                    inactiveThumbColor: AppColors.switchThumbOff,
+                    inactiveTrackColor: AppColors.switchTrackOff,
                     trackOutlineColor: WidgetStateProperty.all(
                       Colors.transparent,
                     ),
@@ -761,20 +768,26 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
-                  child: AppTenaxChart.isSupported
-                      ? AppTenaxChart(
-                          symbol: _removeSymbolSuffixForDisplay(selectedSymbol),
-                          allowOrderActions: false,
-                        )
-                      : ChartInAppWebView(
-                          key: ValueKey(
-                            '${selectedSymbol}|${accountController.activeMT5Account?.metaAccountNumber ?? ''}|${_datafeedSymbolForSelected.isNotEmpty ? _datafeedSymbolForSelected : selectedSymbol}',
+                  child:
+                      AppTenaxChart.isSupported
+                          ? AppTenaxChart(
+                            symbol: _removeSymbolSuffixForDisplay(
+                              selectedSymbol,
+                            ),
+                            allowOrderActions: false,
+                          )
+                          : ChartInAppWebView(
+                            key: ValueKey(
+                              '${selectedSymbol}|${accountController.activeMT5Account?.metaAccountNumber ?? ''}|${_datafeedSymbolForSelected.isNotEmpty ? _datafeedSymbolForSelected : selectedSymbol}',
+                            ),
+                            symbol:
+                                _datafeedSymbolForSelected.isNotEmpty
+                                    ? _datafeedSymbolForSelected
+                                    : _removeSymbolSuffixForDisplay(
+                                      selectedSymbol,
+                                    ),
+                            url: _buildChartUrlWithDatafeedSymbol(),
                           ),
-                          symbol: _datafeedSymbolForSelected.isNotEmpty
-                              ? _datafeedSymbolForSelected
-                              : _removeSymbolSuffixForDisplay(selectedSymbol),
-                          url: _buildChartUrlWithDatafeedSymbol(),
-                        ),
                 ),
               ),
             ),
@@ -884,10 +897,10 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
                             showChart = value;
                           });
                         },
-                        activeColor: AppColors.primary,
-                        activeTrackColor: AppColors.primary.withOpacity(0.3),
-                        inactiveThumbColor: AppColors.whiteColor,
-                        inactiveTrackColor: AppColors.icongrey.withAlpha(55),
+                        activeColor: AppColors.switchThumbOn,
+                        activeTrackColor: AppColors.switchTrackOn,
+                        inactiveThumbColor: AppColors.switchThumbOff,
+                        inactiveTrackColor: AppColors.switchTrackOff,
                         trackOutlineColor: WidgetStateProperty.all(
                           Colors.transparent,
                         ),
@@ -902,20 +915,22 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
           // Chart WebView (only when chart is enabled)
           if (showChart)
             Expanded(
-              child: AppTenaxChart.isSupported
-                  ? AppTenaxChart(
-                      symbol: _removeSymbolSuffixForDisplay(selectedSymbol),
-                      allowOrderActions: false,
-                    )
-                  : ChartInAppWebView(
-                      key: ValueKey(
-                        '${selectedSymbol}|${accountController.activeMT5Account?.metaAccountNumber ?? ''}|${_datafeedSymbolForSelected.isNotEmpty ? _datafeedSymbolForSelected : selectedSymbol}',
-                      ), // Force update when symbol/account changes
-                      symbol: _datafeedSymbolForSelected.isNotEmpty
-                          ? _datafeedSymbolForSelected
-                          : _removeSymbolSuffixForDisplay(selectedSymbol),
-                      url: _buildChartUrlWithDatafeedSymbol(),
-                    ),
+              child:
+                  AppTenaxChart.isSupported
+                      ? AppTenaxChart(
+                        symbol: _removeSymbolSuffixForDisplay(selectedSymbol),
+                        allowOrderActions: false,
+                      )
+                      : ChartInAppWebView(
+                        key: ValueKey(
+                          '${selectedSymbol}|${accountController.activeMT5Account?.metaAccountNumber ?? ''}|${_datafeedSymbolForSelected.isNotEmpty ? _datafeedSymbolForSelected : selectedSymbol}',
+                        ), // Force update when symbol/account changes
+                        symbol:
+                            _datafeedSymbolForSelected.isNotEmpty
+                                ? _datafeedSymbolForSelected
+                                : _removeSymbolSuffixForDisplay(selectedSymbol),
+                        url: _buildChartUrlWithDatafeedSymbol(),
+                      ),
             ),
         ],
       ),
@@ -943,8 +958,7 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
     if (!showChart) return;
     if (selectedSymbol.isEmpty) return;
 
-    final accountNumber =
-        accountController.activeMT5Account?.metaAccountNumber;
+    final accountNumber = accountController.activeMT5Account?.metaAccountNumber;
     if (accountNumber == null) return;
 
     final accountNumberStr = accountNumber.toString();
@@ -959,8 +973,7 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
     _isResolvingDatafeedSymbol = true;
 
     Future(() async {
-      final ok =
-          await SymbolDetailsCacheService.ensureCached(accountNumberStr);
+      final ok = await SymbolDetailsCacheService.ensureCached(accountNumberStr);
       if (!mounted) return;
 
       if (!ok) {
@@ -978,8 +991,7 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
       );
       if (!mounted) return;
 
-      final resolved =
-          (details?['datafeed_symbol'] ?? '').toString().trim();
+      final resolved = (details?['datafeed_symbol'] ?? '').toString().trim();
 
       if (lookupKey != _lastDatafeedLookupKey) return;
 
@@ -1001,9 +1013,10 @@ class _PendingOrderScreenState extends State<PendingOrderScreen> {
 
   String _buildChartUrlWithDatafeedSymbol() {
     final displaySymbol = _removeSymbolSuffixForDisplay(selectedSymbol);
-    final effectiveDatafeedSymbol = _datafeedSymbolForSelected.isNotEmpty
-        ? _datafeedSymbolForSelected
-        : displaySymbol;
+    final effectiveDatafeedSymbol =
+        _datafeedSymbolForSelected.isNotEmpty
+            ? _datafeedSymbolForSelected
+            : displaySymbol;
 
     final themeParam = AppColors.isDarkMode ? 'dark' : 'light';
     return '${FlavorConfig.instance.chartBaseUrl}/mobile-chart?symbol=$effectiveDatafeedSymbol&theme=$themeParam';
