@@ -1559,7 +1559,8 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
             response.message ?? TranslationUtils.tr('ibm_failed_to_load_plans');
       }
     } catch (e) {
-      _error = 'Error loading plans: $e';
+      debugPrint('Error loading partner plans: $e');
+      _error = TranslationUtils.tr('ibm_error_loading_plans');
     } finally {
       if (mounted) {
         setState(() {
@@ -1668,76 +1669,63 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
     );
   }
 
+  Future<void> _openCreatePlan() async {
+    final result = await Get.to(() => const CreateEditPlanScreen());
+    if (result == true && mounted) _fetchPlans();
+  }
+
+  Future<void> _openPlan(dynamic plan, bool isLocked) async {
+    final result = await Get.to(
+      () => CreateEditPlanScreen(planId: plan['plan_id'], readOnly: isLocked),
+    );
+    if (result == true && mounted) _fetchPlans();
+  }
+
+  Future<void> _duplicatePlan(dynamic plan) async {
+    final result = await Get.to(
+      () => CreateEditPlanScreen(
+        duplicateFromPlanId: plan['plan_id'],
+        existingPlanNames: [
+          for (final p in _plans) p['name']?.toString() ?? '',
+        ],
+      ),
+    );
+    if (result == true && mounted) _fetchPlans();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(16.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: _fetchPlans,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                TranslationUtils.tr('ibm_my_commission_plans'),
-                style: AppTextStyles.heading.copyWith(fontSize: 18.sp),
-              ),
-              ElevatedButton.icon(
-                onPressed: () async {
-                  final result = await Get.to(
-                    () => const CreateEditPlanScreen(),
-                  );
-                  if (result == true) {
-                    _fetchPlans();
-                  }
-                },
-                icon: const Icon(Icons.add, size: 16),
-                label: Text(TranslationUtils.tr('ibm_new_plan')),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: Size.zero,
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.whiteColor,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 8.h,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6.r),
-                  ),
-                ),
-              ),
-            ],
+          _PlansHeader(
+            count: _isLoading || _error != null ? null : _plans.length,
+            onNewPlan: _openCreatePlan,
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 14.h),
           if (_isLoading)
-            Center(child: CircularProgressIndicator(color: AppColors.primary))
+            ...List.generate(3, (_) => const _PlanCardSkeleton())
           else if (_error != null)
-            Center(
-              child: Padding(
-                padding: EdgeInsets.all(20.w),
-                child: Text(
-                  _error!,
-                  style: TextStyle(color: Colors.red, fontSize: 14.sp),
-                  textAlign: TextAlign.center,
-                ),
-              ),
+            _PlansMessage(
+              icon: Icons.error_outline_rounded,
+              message: _error!,
+              color: AppColors.statusRed,
+              onRetry: _fetchPlans,
             )
           else if (_plans.isEmpty)
-            Center(
-              child: Padding(
-                padding: EdgeInsets.all(40.w),
-                child: Text(
-                  TranslationUtils.tr('ibm_no_commission_plans_found'),
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14.sp,
-                  ),
-                ),
-              ),
+            _PlansMessage(
+              icon: Icons.assignment_outlined,
+              message: TranslationUtils.tr('ibm_no_commission_plans_found'),
             )
           else
             ..._plans.map((plan) {
-              final String name = plan['name']?.toString() ?? 'Unknown Plan';
+              final String name =
+                  plan['name']?.toString() ??
+                  TranslationUtils.tr('ibm_unknown_plan');
               final String description = plan['description']?.toString() ?? '';
               final bool isActive =
                   plan['is_active'] == true || plan['is_active'] == 1;
@@ -1756,15 +1744,176 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
                   plan['is_locked'] == 1 ||
                   partnersUsing > 0;
 
-              return Padding(
-                padding: EdgeInsets.only(bottom: 12.h),
-                child: Container(
-                  padding: EdgeInsets.all(16.w),
-                  decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
-                    borderRadius: BorderRadius.circular(8.r),
-                    border: Border.all(color: AppColors.divider),
+              return _PlanCard(
+                name: name,
+                description: description,
+                isActive: isActive,
+                partnersUsing: partnersUsing,
+                isLocked: isLocked,
+                onOpen: () => _openPlan(plan, isLocked),
+                onRename:
+                    () => _renamePlan(plan['plan_id'] ?? 0, name, description),
+                onDuplicate: () => _duplicatePlan(plan),
+                onAssign:
+                    () => _showAssignBottomSheet(plan['plan_id'] ?? 0, name),
+                onDelete: () => _deletePlan(plan['plan_id'] ?? 0, name),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlansHeader extends StatelessWidget {
+  const _PlansHeader({required this.count, required this.onNewPlan});
+
+  /// Null while loading or on error, so no stale count is shown.
+  final int? count;
+  final VoidCallback onNewPlan;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  TranslationUtils.tr('ibm_my_commission_plans'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.heading.copyWith(
+                    fontSize: 17.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
+                ),
+              ),
+              if (count != null) ...[
+                SizedBox(width: 8.w),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        SizedBox(width: 8.w),
+        ElevatedButton.icon(
+          onPressed: onNewPlan,
+          icon: Icon(Icons.add_rounded, size: 18.w),
+          label: Text(
+            TranslationUtils.tr('ibm_new_plan'),
+            style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
+          ),
+          style: ElevatedButton.styleFrom(
+            minimumSize: Size.zero,
+            elevation: 0,
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.onPrimary,
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({
+    required this.name,
+    required this.description,
+    required this.isActive,
+    required this.partnersUsing,
+    required this.isLocked,
+    required this.onOpen,
+    required this.onRename,
+    required this.onDuplicate,
+    required this.onAssign,
+    required this.onDelete,
+  });
+
+  final String name;
+  final String description;
+  final bool isActive;
+  final int partnersUsing;
+  final bool isLocked;
+  final VoidCallback onOpen;
+  final VoidCallback onRename;
+  final VoidCallback onDuplicate;
+  final VoidCallback onAssign;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = name.trim();
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 12.h),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 40.w,
+                  height: 40.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12.r),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppColors.primary,
+                        AppColors.primary.withValues(alpha: 0.65),
+                      ],
+                    ),
+                  ),
+                  child: Text(
+                    trimmed.isEmpty
+                        ? '#'
+                        : trimmed.characters.first.toUpperCase(),
+                    style: TextStyle(
+                      color: AppColors.onPrimary,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1777,194 +1926,363 @@ class _CommissionPlansTabState extends State<CommissionPlansTab> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 15.sp,
+                                height: 1.25,
                                 color: AppColors.textPrimary,
                               ),
                             ),
                           ),
                           if (isActive) ...[
                             SizedBox(width: 8.w),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8.w,
-                                vertical: 4.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.green.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                              child: Text(
-                                TranslationUtils.tr('chart_active'),
-                                style: TextStyle(
-                                  color: Colors.green,
-                                  fontSize: 10.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
+                            const _ActiveBadge(),
                           ],
                         ],
                       ),
-                      SizedBox(height: 10.h),
-                      Row(
+                      SizedBox(height: 8.h),
+                      Wrap(
+                        spacing: 6.w,
+                        runSpacing: 6.h,
                         children: [
-                          Icon(
-                            Icons.people_outline,
-                            size: 16.w,
-                            color: AppColors.textSecondary,
-                          ),
-                          SizedBox(width: 6.w),
-                          Text(
-                            TranslationUtils.trArgs('ibm_sub_ib_using', {
+                          _PlanMetaChip(
+                            icon: Icons.people_alt_outlined,
+                            label: TranslationUtils.trArgs('ibm_sub_ib_using', {
                               'count': '$partnersUsing',
                             }),
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: AppColors.textSecondary,
-                            ),
                           ),
-                          if (isLocked) ...[
-                            SizedBox(width: 12.w),
-                            Icon(
-                              Icons.lock_outline,
-                              size: 14.w,
-                              color: AppColors.textSecondary,
-                            ),
-                            SizedBox(width: 4.w),
-                            Text(
-                              TranslationUtils.tr('ibm_locked_once_assigned'),
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: AppColors.textSecondary,
+                          if (isLocked)
+                            _PlanMetaChip(
+                              icon: Icons.lock_outline_rounded,
+                              label: TranslationUtils.tr(
+                                'ibm_locked_once_assigned',
                               ),
+                              color:
+                                  AppColors.isDarkMode
+                                      ? AppColors.statusYellow
+                                      : AppColors.warningText,
                             ),
-                          ],
                         ],
                       ),
                       if (description.isNotEmpty) ...[
-                        SizedBox(height: 6.h),
+                        SizedBox(height: 8.h),
                         Text(
                           description,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12.sp,
+                            height: 1.35,
                             color: AppColors.textSecondary,
                           ),
                         ),
                       ],
-                      SizedBox(height: 12.h),
-                      Divider(height: 1, color: AppColors.divider),
-                      SizedBox(height: 8.h),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () async {
-                                final result = await Get.to(
-                                  () => CreateEditPlanScreen(
-                                    planId: plan['plan_id'],
-                                    readOnly: isLocked,
-                                  ),
-                                );
-                                if (result == true) {
-                                  _fetchPlans();
-                                }
-                              },
-                              child: _buildActionIcon(
-                                isLocked ? Icons.visibility : Icons.edit,
-                                isLocked
-                                    ? TranslationUtils.tr('ibm_view')
-                                    : TranslationUtils.tr('general_edit'),
-                                AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 18.h,
-                            color: AppColors.divider,
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap:
-                                  () => _renamePlan(
-                                    plan['plan_id'] ?? 0,
-                                    name,
-                                    description,
-                                  ),
-                              child: _buildActionIcon(
-                                Icons.drive_file_rename_outline,
-                                TranslationUtils.tr('ibm_rename'),
-                                AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 18.h,
-                            color: AppColors.divider,
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap:
-                                  () => _showAssignBottomSheet(
-                                    plan['plan_id'] ?? 0,
-                                    name,
-                                  ),
-                              child: _buildActionIcon(
-                                Icons.person_add,
-                                TranslationUtils.tr('ibm_assign'),
-                                AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 18.h,
-                            color: AppColors.divider,
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap:
-                                  () => _deletePlan(plan['plan_id'] ?? 0, name),
-                              child: _buildActionIcon(
-                                Icons.delete_outline,
-                                TranslationUtils.tr(
-                                  'account_management_delete',
-                                ),
-                                Colors.red,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
-              );
-            }).toList(),
+              ],
+            ),
+          ),
+          Container(
+            margin: EdgeInsets.fromLTRB(8.w, 0, 8.w, 8.h),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(
+                alpha: AppColors.isDarkMode ? 0.08 : 0.05,
+              ),
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            // Transparent Material so the ripples paint above the tint.
+            child: Material(
+              type: MaterialType.transparency,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _PlanAction(
+                      icon:
+                          isLocked
+                              ? Icons.visibility_outlined
+                              : Icons.edit_outlined,
+                      label:
+                          isLocked
+                              ? TranslationUtils.tr('ibm_view')
+                              : TranslationUtils.tr('general_edit'),
+                      onTap: onOpen,
+                    ),
+                  ),
+                  Expanded(
+                    child: _PlanAction(
+                      icon: Icons.drive_file_rename_outline,
+                      label: TranslationUtils.tr('ibm_rename'),
+                      onTap: onRename,
+                    ),
+                  ),
+                  Expanded(
+                    child: _PlanAction(
+                      icon: Icons.copy_outlined,
+                      label: TranslationUtils.tr('ibm_duplicate'),
+                      onTap: onDuplicate,
+                    ),
+                  ),
+                  Expanded(
+                    child: _PlanAction(
+                      icon: Icons.person_add_alt_outlined,
+                      label: TranslationUtils.tr('ibm_assign'),
+                      onTap: onAssign,
+                    ),
+                  ),
+                  Expanded(
+                    child: _PlanAction(
+                      icon: Icons.delete_outline_rounded,
+                      label: TranslationUtils.tr('account_management_delete'),
+                      onTap: onDelete,
+                      color: AppColors.statusRed,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildActionIcon(IconData icon, String label, Color color) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 16.w, color: color),
-        SizedBox(width: 4.w),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.sp,
-            color: color,
-            fontWeight: FontWeight.w500,
+class _ActiveBadge extends StatelessWidget {
+  const _ActiveBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor =
+        AppColors.isDarkMode
+            ? AppColors.statusGreen
+            : AppColors.statusGreenDark;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: AppColors.statusGreen.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6.w,
+            height: 6.w,
+            decoration: const BoxDecoration(
+              color: AppColors.statusGreen,
+              shape: BoxShape.circle,
+            ),
           ),
+          SizedBox(width: 4.w),
+          Text(
+            TranslationUtils.tr('chart_active'),
+            style: TextStyle(
+              color: textColor,
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlanMetaChip extends StatelessWidget {
+  const _PlanMetaChip({required this.icon, required this.label, this.color});
+
+  final IconData icon;
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = color ?? AppColors.textSecondary;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(6.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12.w, color: tint),
+          SizedBox(width: 4.w),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w500,
+                color: tint,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlanAction extends StatelessWidget {
+  const _PlanAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Null uses the brand colour for the icon and normal text for the label.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 8.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18.w, color: color ?? AppColors.primary),
+            SizedBox(height: 3.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 10.5.sp,
+                  fontWeight: FontWeight.w600,
+                  color: color ?? AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _PlanCardSkeleton extends StatelessWidget {
+  const _PlanCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final bone = AppColors.divider.withValues(alpha: 0.5);
+    Widget box(double width, double height) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: bone,
+        borderRadius: BorderRadius.circular(6.r),
+      ),
+    );
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              box(40.w, 40.w),
+              SizedBox(width: 12.w),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  box(140.w, 14.h),
+                  SizedBox(height: 8.h),
+                  box(90.w, 12.h),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(height: 14.h),
+          box(double.infinity, 44.h),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlansMessage extends StatelessWidget {
+  const _PlansMessage({
+    required this.icon,
+    required this.message,
+    this.color,
+    this.onRetry,
+  });
+
+  final IconData icon;
+  final String message;
+  final Color? color;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = color ?? AppColors.primary;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 48.h),
+      child: Column(
+        children: [
+          Container(
+            width: 56.w,
+            height: 56.w,
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 26.w, color: tint),
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13.sp,
+              height: 1.4,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          if (onRetry != null) ...[
+            SizedBox(height: 14.h),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: Icon(Icons.refresh_rounded, size: 16.w),
+              label: Text(TranslationUtils.tr('ibm_retry')),
+              style: OutlinedButton.styleFrom(
+                minimumSize: Size(0, 38.h),
+                foregroundColor: AppColors.primary,
+                side: BorderSide(
+                  color: AppColors.primary.withValues(alpha: 0.4),
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

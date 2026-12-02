@@ -122,11 +122,11 @@ class _AssignPlanBottomSheetState extends State<AssignPlanBottomSheet> {
           ),
           SizedBox(height: 16.h),
           if (_isLoading)
-            const Center(child: CircularProgressIndicator(color: Colors.purple))
+            Center(child: CircularProgressIndicator(color: AppColors.primary))
           else if (_error != null)
             Text(
               _error!,
-              style: TextStyle(color: Colors.red, fontSize: 14.sp),
+              style: TextStyle(color: AppColors.statusRed, fontSize: 14.sp),
               textAlign: TextAlign.center,
             )
           else if (_subIbs.isEmpty)
@@ -161,7 +161,9 @@ class _AssignPlanBottomSheetState extends State<AssignPlanBottomSheet> {
                         sub['user_id'] ??
                         0;
                     final String name =
-                        sub['name'] ?? sub['email'] ?? 'Unknown';
+                        sub['name'] ??
+                        sub['email'] ??
+                        TranslationUtils.tr('ib_status_unknown');
                     return DropdownMenuItem<int>(value: id, child: Text(name));
                   }).toList(),
               onChanged: (val) {
@@ -177,7 +179,8 @@ class _AssignPlanBottomSheetState extends State<AssignPlanBottomSheet> {
                       ? null
                       : _assignPlan,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purple,
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
                 padding: EdgeInsets.symmetric(vertical: 14.h),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
@@ -188,8 +191,8 @@ class _AssignPlanBottomSheetState extends State<AssignPlanBottomSheet> {
                       ? SizedBox(
                         width: 20.w,
                         height: 20.w,
-                        child: const CircularProgressIndicator(
-                          color: Colors.white,
+                        child: CircularProgressIndicator(
+                          color: AppColors.onPrimary,
                           strokeWidth: 2,
                         ),
                       )
@@ -198,7 +201,6 @@ class _AssignPlanBottomSheetState extends State<AssignPlanBottomSheet> {
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
                         ),
                       ),
             ),
