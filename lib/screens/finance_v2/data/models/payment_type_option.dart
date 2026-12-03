@@ -45,6 +45,11 @@ class PaymentTypeOption {
   final String averageLabel;
   final String feeLabel;
   final String limitsLabel;
+  final String lockReason;
+
+  /// The row's local currency code; empty for a USD-only row.
+  final String currencyName;
+  final bool supportsLocalInput;
 
   const PaymentTypeOption({
     this.paymentType = '',
@@ -63,6 +68,9 @@ class PaymentTypeOption {
     this.averageLabel = '',
     this.feeLabel = '',
     this.limitsLabel = '',
+    this.lockReason = '',
+    this.currencyName = '',
+    this.supportsLocalInput = false,
   });
 
   factory PaymentTypeOption.fromJson(Map<String, dynamic> json) {
@@ -87,6 +95,9 @@ class PaymentTypeOption {
       averageLabel: jsonString(json['average_label']),
       feeLabel: jsonString(json['fee_label']),
       limitsLabel: jsonString(json['limits_label']),
+      lockReason: jsonString(json['lock_reason']),
+      currencyName: jsonString(json['currency_name']),
+      supportsLocalInput: jsonBool(json['supports_local_input']),
     );
   }
 

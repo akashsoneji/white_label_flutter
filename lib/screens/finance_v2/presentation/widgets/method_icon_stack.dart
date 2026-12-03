@@ -6,6 +6,8 @@ import 'package:crm_app/constants/api_const.dart';
 import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
 
+import '../../data/models/finance_channel.dart';
+
 /// The payment-method logos the server sends (`icon` / `logo`), drawn as
 /// overlapping round badges like the web portal. Shows at most [maxVisible]
 /// logos plus a "+N" badge; without any usable URL it shows [fallbackIcon].
@@ -23,9 +25,10 @@ class MethodIconStack extends StatelessWidget {
     this.maxVisible = 3,
   });
 
-  /// Server icons come as full URLs or as paths on the API host.
+  /// Server icons come as full URLs or as paths on the API host. A path
+  /// ending in `getimgs/` has no picture and gives null.
   static String? resolveUrl(String raw) {
-    final value = raw.trim();
+    final value = FinanceChannel.logoUrl(raw);
     if (value.isEmpty) return null;
     final uri = Uri.tryParse(value);
     if (uri == null) return null;
@@ -43,7 +46,6 @@ class MethodIconStack extends StatelessWidget {
         .toSet()
         .toList(growable: false);
   }
-
 
   @override
   Widget build(BuildContext context) {

@@ -9,14 +9,17 @@ import 'package:crm_app/widgets/custom_toast.dart';
 
 import '../../data/finance_v2_repository.dart';
 import '../../data/models/finance_channel.dart';
-import '../../data/models/payment_type_option.dart';
+import '../shared/finance_v2_format.dart';
 import '../widgets/account_picker_field.dart';
 import '../widgets/amount_currency_field.dart';
-import '../widgets/channel_quote_card.dart';
+import '../widgets/finance_v2_empty_state.dart';
 import '../widgets/finance_v2_error_retry.dart';
+import '../widgets/finance_v2_option_parts.dart';
+import '../widgets/finance_v2_options_step.dart';
 import '../widgets/finance_v2_primary_button.dart';
 import '../widgets/finance_v2_scaffold.dart';
 import '../widgets/finance_v2_shimmer.dart';
+import '../widgets/finance_v2_summary_card.dart';
 import '../widgets/quote_changed_sheet.dart';
 import 'deposit_amount_controller.dart';
 import 'deposit_details_controller.dart';
@@ -25,18 +28,19 @@ import 'deposit_flow_action.dart';
 import 'deposit_navigation.dart';
 import 'payment_wait_screen.dart';
 
-/// Second deposit screen: where the money goes, how much, and which priced
-/// channel to pay with.
+/// The single deposit page (TSK-0257): 1. account and amount, then Next;
+/// 2. the options that take the amount; 3. a confirm card, while the button
+/// at the bottom turns from Next into "Pay X" (online) or Continue (offline).
 class DepositAmountScreen extends StatefulWidget {
-  /// The type tile that was tapped.
-  final PaymentTypeGroup group;
+  /// Type the page opens filtered on (crypto, bank ...); empty for all.
+  final String initialPaymentType;
 
   /// Preselected account id, empty when the caller had none.
   final String accountNumber;
 
   const DepositAmountScreen({
     super.key,
-    required this.group,
+    this.initialPaymentType = '',
     this.accountNumber = '',
   });
 
@@ -48,7 +52,8 @@ class _DepositAmountScreenState extends State<DepositAmountScreen> {
   late final String _tag = 'deposit_amount_${identityHashCode(this)}';
   late final DepositAmountController _controller;
   final TextEditingController _amountController = TextEditingController();
-  Worker? _kycWorker;
+  final GlobalKey _confirmKey = GlobalKey();
+  final List<Worker> _workers = <Worker>[];
 
   @override
   void initState() {
@@ -56,25 +61,45 @@ class _DepositAmountScreenState extends State<DepositAmountScreen> {
     _controller = Get.put(
       DepositAmountController(
         repository: Get.find<FinanceV2Repository>(),
-        paymentType: widget.group.type,
-        amountCurrencies: widget.group.amountCurrencies,
+        initialPaymentType: widget.initialPaymentType,
         preselectedAccountId: widget.accountNumber,
       ),
       tag: _tag,
     );
-    _kycWorker = ever<bool>(_controller.kycRequired, (required) {
-      if (!required) return;
-      _controller.kycRequired.value = false;
-      openDepositKyc();
-    });
+    _workers
+      ..add(
+        ever<bool>(_controller.kycRequired, (required) {
+          if (!required) return;
+          _controller.kycRequired.value = false;
+          openDepositKyc();
+        }),
+      )
+      ..add(ever<String?>(_controller.selectedSlug, _revealConfirm));
   }
 
   @override
   void dispose() {
-    _kycWorker?.dispose();
+    for (final worker in _workers) {
+      worker.dispose();
+    }
     Get.delete<DepositAmountController>(tag: _tag);
     _amountController.dispose();
     super.dispose();
+  }
+
+  /// Scrolls the confirm card into view once an option is picked.
+  void _revealConfirm(String? slug) {
+    if (slug == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _confirmKey.currentContext;
+      if (!mounted || target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
   }
 
   Future<void> _pickAccount() async {
@@ -94,16 +119,38 @@ class _DepositAmountScreenState extends State<DepositAmountScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
       ),
       builder: (_) => _CurrencySheet(
-        currencies: _controller.currencies,
+        currencies: _controller.currencies.toList(growable: false),
         selected: _controller.currency.value,
       ),
     );
     if (picked != null) _controller.selectCurrency(picked);
   }
 
-  Future<void> _onContinue() async {
+  Future<void> _onCta() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    await _handle(await _controller.continueDeposit());
+    await _handle(await _controller.next());
+  }
+
+  Future<void> _onAmountSubmitted(String _) async {
+    if (_controller.hasChannelsAnswer.value || !_controller.canFetch) return;
+    await _onCta();
+  }
+
+  Future<void> _useNearest() async {
+    final text = _controller.applyNearestAmount();
+    if (text == null) return;
+    _amountController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    await _controller.fetchChannels();
+  }
+
+  Future<void> _openVerify() async {
+    await openDepositKyc();
+    if (mounted && _controller.hasChannelsAnswer.value) {
+      await _controller.fetchChannels();
+    }
   }
 
   DepositDetailsArgs _detailsArgs(
@@ -116,8 +163,8 @@ class _DepositAmountScreenState extends State<DepositAmountScreen> {
     return DepositDetailsArgs(
       channel: channel,
       quote: quote,
-      paymentType: _controller.paymentType,
       accountId: snapshot?.accountId ?? '',
+      accountLabel: _controller.selectedAccount.value?.label ?? '',
       amount: snapshot?.amount ?? '',
       amountCurrency: snapshot?.currency ?? _controller.currency.value,
       submitted: submitted?.result,
@@ -148,8 +195,8 @@ class _DepositAmountScreenState extends State<DepositAmountScreen> {
           () => DepositDetailsScreen(args: _detailsArgs(channel, quote)),
         );
         if (shouldReload == true && mounted) await _reloadAfterRateChange();
-      // The deposit exists from here on: this screen is replaced so that back
-      // cannot return to a card that would create a second deposit.
+      // The deposit exists from here on: this page is replaced so that back
+      // cannot return to an option that would create a second deposit.
       case DepositFlowShowDetails(:final channel, :final quote):
         await Get.off<void>(
           () => DepositDetailsScreen(
@@ -184,211 +231,312 @@ class _DepositAmountScreenState extends State<DepositAmountScreen> {
           await _controller.dismissQuoteChange();
         }
       case DepositFlowMessage(:final message):
-        CustomToastService.showError(message: message);
+        if (message.isNotEmpty) CustomToastService.showError(message: message);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final label = widget.group.label;
-
-    return FinanceV2Scaffold(
-      title: label.isNotEmpty ? label : TranslationUtils.tr('deposit'),
-      bottomCta: Obx(() {
-        final isRedirect = _controller.selectedChannel?.submitsDirectly ?? false;
-        return FinanceV2PrimaryButton(
-          label: TranslationUtils.tr(
-            isRedirect ? 'fv2_continue_to_payment' : 'fv2_continue',
-          ),
-          onPressed: _onContinue,
-          isLoading: _controller.isSubmitting.value,
-          enabled: _controller.canContinue,
-        );
-      }),
-      body: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.symmetric(vertical: 12.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Obx(
-              () => AbsorbPointer(
-                absorbing: _controller.isSubmitting.value,
-                child: AccountPickerField(
-                  label: TranslationUtils.tr('fv2_select_account'),
-                  selected: _controller.selectedAccount.value,
-                  isLoading: _controller.isLoadingAccounts.value,
-                  onTap: _pickAccount,
-                ),
-              ),
-            ),
-            SizedBox(height: 16.h),
-            Obx(
-              () => AbsorbPointer(
-                // The amount, currency and account are frozen once a submit
-                // started.
-                absorbing: _controller.isSubmitting.value,
-                child: AmountCurrencyField(
-                  controller: _amountController,
-                  currency: _controller.currency.value,
-                  currencies: _controller.currencies,
-                  onCurrencyTap:
-                      _controller.currencies.length > 1 ? _pickCurrency : null,
-                  errorText: _controller.amountError.value,
-                  onChanged: _controller.onAmountChanged,
-                ),
-              ),
-            ),
-            SizedBox(height: 16.h),
-            _SectionLabel(text: TranslationUtils.tr('fv2_payment_channel')),
-            SizedBox(height: 8.h),
-            _ChannelSection(controller: _controller),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-
-  const _SectionLabel({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: AppTextStyles.bodyText.copyWith(
-        color: AppColors.textSecondary,
-        fontSize: 12.sp,
-      ),
-    );
-  }
-}
-
-class _ChannelHint extends StatelessWidget {
-  final String text;
-
-  const _ChannelHint({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 16.h),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.bodyText.copyWith(
-          color: AppColors.textGrey,
-          fontSize: 13.sp,
-        ),
-      ),
-    );
-  }
-}
-
-/// The priced cards with their hint, loading, error and empty states.
-class _ChannelSection extends StatelessWidget {
-  final DepositAmountController controller;
-
-  const _ChannelSection({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
+    final title = TranslationUtils.tr('deposit');
     return Obx(() {
-      final channels = controller.channels;
-      final isLoading = controller.isLoadingChannels;
-      final error = controller.channelsError.value;
-
-      if (!controller.hasAmount) {
-        return _ChannelHint(text: TranslationUtils.tr('fv2_enter_amount_hint'));
+      if (_controller.isLoadingPage.value) {
+        return FinanceV2Scaffold(
+          title: title,
+          body: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: const FinanceV2Shimmer.form(),
+          ),
+        );
       }
-      if (channels.isEmpty && isLoading) {
-        return const FinanceV2Shimmer.cards();
+      final error = _controller.pageError.value;
+      if (error != null) {
+        return FinanceV2Scaffold(title: title, body: _pageError(error));
       }
-      if (error != null && error.isNotEmpty) {
-        return controller.canRetryChannels.value
-            ? FinanceV2ErrorRetry(
-                message: error,
-                onRetry: controller.fetchChannels,
-                compact: true,
-              )
-            : _ChannelHint(text: error);
-      }
-      if (channels.isEmpty) {
-        // An amount error is already shown under the amount field.
-        return controller.hasChannelsAnswer.value &&
-                controller.amountError.value == null
-            ? _ChannelHint(
-                text: TranslationUtils.tr('fv2_no_channel_for_amount'),
-              )
-            : const SizedBox.shrink();
-      }
-
-      final selectedSlug = controller.selectedSlug.value;
-      return IgnorePointer(
-        ignoring: isLoading,
-        child: Opacity(
-          // Old cards stay visible but dimmed while new quotes load.
-          opacity: isLoading ? 0.5 : 1,
+      return FinanceV2Scaffold(
+        title: title,
+        bottomCta: _DepositCta(controller: _controller, onPressed: _onCta),
+        body: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.symmetric(vertical: 12.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final channel in channels)
-                Padding(
-                  padding: EdgeInsets.only(bottom: 8.h),
-                  child: _ChannelCard(
-                    channel: channel,
-                    isSelected: channel.slug == selectedSlug,
-                    isSelectable: controller.isSelectable(channel),
-                    reason: controller.reasonFor(channel),
-                    onTap: () => controller.selectChannel(channel.slug),
-                  ),
-                ),
+              _AmountStep(
+                controller: _controller,
+                amountController: _amountController,
+                onPickAccount: _pickAccount,
+                onPickCurrency: _pickCurrency,
+                onAmountSubmitted: _onAmountSubmitted,
+              ),
+              SizedBox(height: 16.h),
+              _OptionsStep(
+                controller: _controller,
+                onUseNearest: _useNearest,
+                onVerify: _openVerify,
+              ),
+              _ConfirmStep(key: _confirmKey, controller: _controller),
             ],
           ),
         ),
       );
     });
   }
+
+  Widget _pageError(String error) {
+    if (_controller.hasNoMethods.value) {
+      return FinanceV2EmptyState(
+        icon: Icons.account_balance_wallet_outlined,
+        title: error,
+      );
+    }
+    if (_controller.isFinanceDisabled.value) {
+      return Center(child: FinanceV2Hint(text: error));
+    }
+    if (_controller.needsKyc.value) {
+      return FinanceV2EmptyState(
+        icon: Icons.verified_user_outlined,
+        title: TranslationUtils.tr('fv2_verification_required'),
+        message: error,
+        actionLabel: TranslationUtils.tr('fv2_verify'),
+        onAction: () async {
+          await openDepositKyc();
+          if (mounted) await _controller.load();
+        },
+      );
+    }
+    return Center(
+      child: FinanceV2ErrorRetry(message: error, onRetry: _controller.load),
+    );
+  }
 }
 
-class _ChannelCard extends StatelessWidget {
-  final FinanceChannel channel;
-  final bool isSelected;
-  final bool isSelectable;
-  final String reason;
-  final VoidCallback onTap;
+/// Step 1: where the money goes and how much.
+class _AmountStep extends StatelessWidget {
+  final DepositAmountController controller;
+  final TextEditingController amountController;
+  final VoidCallback onPickAccount;
+  final VoidCallback onPickCurrency;
+  final ValueChanged<String> onAmountSubmitted;
 
-  const _ChannelCard({
-    required this.channel,
-    required this.isSelected,
-    required this.isSelectable,
-    required this.reason,
-    required this.onTap,
+  const _AmountStep({
+    required this.controller,
+    required this.amountController,
+    required this.onPickAccount,
+    required this.onPickCurrency,
+    required this.onAmountSubmitted,
   });
 
   @override
   Widget build(BuildContext context) {
-    final quote = channel.quote;
-    final state = !isSelectable
-        ? QuoteState.ineligible
-        : (isSelected ? QuoteState.selected : QuoteState.eligible);
-
-    return ChannelQuoteCard(
-      name: channel.name,
-      logoUrl: channel.logo.isEmpty ? null : channel.logo,
-      youPay: quote?.youPay ?? '',
-      youGet: quote?.youGet ?? '',
-      rateLine: quote?.rateLine,
-      feeLine: quote?.feeLine,
-      state: state,
-      ineligibleReason: reason.isEmpty ? null : reason,
-      onTap: isSelectable ? onTap : null,
+    return FinanceV2StepCard(
+      child: Obx(() {
+        final conversion = controller.conversion;
+        final isSubmitting = controller.isSubmitting.value;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FinanceV2StepHeader(
+              number: 1,
+              title: TranslationUtils.tr('fv2_step_amount'),
+              isDone: controller.hasChannelsAnswer.value,
+            ),
+            SizedBox(height: 10.h),
+            // The account, amount and currency are frozen once a submit
+            // started.
+            AbsorbPointer(
+              absorbing: isSubmitting,
+              child: AccountPickerField(
+                label: TranslationUtils.tr('fv2_deposit_to'),
+                selected: controller.selectedAccount.value,
+                isLoading: controller.isLoadingAccounts.value,
+                onTap: onPickAccount,
+              ),
+            ),
+            SizedBox(height: 12.h),
+            AbsorbPointer(
+              absorbing: isSubmitting,
+              child: AmountCurrencyField(
+                controller: amountController,
+                currency: controller.currency.value,
+                currencies: controller.currencies,
+                onCurrencyTap:
+                    controller.currencies.length > 1 ? onPickCurrency : null,
+                helperText: conversion == null
+                    ? null
+                    : financeV2ConversionText(conversion),
+                errorText: controller.amountError.value,
+                onChanged: controller.onAmountChanged,
+                textInputAction: TextInputAction.done,
+                onSubmitted: onAmountSubmitted,
+              ),
+            ),
+          ],
+        );
+      }),
     );
+  }
+}
+
+/// Step 2: the options of the last Next.
+class _OptionsStep extends StatelessWidget {
+  final DepositAmountController controller;
+  final VoidCallback onUseNearest;
+  final VoidCallback onVerify;
+
+  const _OptionsStep({
+    required this.controller,
+    required this.onUseNearest,
+    required this.onVerify,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(
+      () => FinanceV2OptionsStep(
+        hasAnswer: controller.hasChannelsAnswer.value,
+        isFetching: controller.isFetchingChannels.value,
+        error: controller.channelsError.value,
+        canRetry: controller.canRetryChannels.value,
+        onRetry: controller.fetchChannels,
+        listing: controller.listing,
+        chips: controller.chips,
+        selectedChip: controller.selectedChip.value,
+        onChipSelected: controller.selectChip,
+        visible: controller.visibleChannels,
+        selectedSlug: controller.selectedSlug.value,
+        hasSelection: controller.selectedChannel != null,
+        selectableCount: controller.selectableCount,
+        amountLabel: controller.amountLabel,
+        nearest: controller.nearest,
+        onUseNearest: onUseNearest,
+        isSelectable: controller.isSelectable,
+        hasFailed: controller.hasFailed,
+        reasonFor: controller.reasonFor,
+        typeLabelOf: controller.typeLabel,
+        isLocal: controller.isLocalCurrency,
+        onSelect: controller.selectChannel,
+        onVerify: onVerify,
+      ),
+    );
+  }
+}
+
+/// Step 3: what will happen, for the picked option.
+class _ConfirmStep extends StatelessWidget {
+  final DepositAmountController controller;
+
+  const _ConfirmStep({super.key, required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final channel = controller.selectedChannel;
+      final quote = channel?.quote;
+      final accountLabel = controller.selectedAccount.value?.label ?? '';
+      final Widget child;
+      if (channel == null || quote == null) {
+        child = const SizedBox(width: double.infinity);
+      } else {
+        child = Padding(
+          padding: EdgeInsets.only(top: 8.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FinanceV2StepHeader(
+                number: 3,
+                title: TranslationUtils.tr('fv2_step_confirm'),
+              ),
+              SizedBox(height: 10.h),
+              FinanceV2SummaryCard(
+                rows: <FinanceV2SummaryRow>[
+                  FinanceV2SummaryRow(
+                    TranslationUtils.tr('fv2_you_pay'),
+                    quote.youPay,
+                    emphasize: true,
+                  ),
+                  FinanceV2SummaryRow(TranslationUtils.tr('fv2_with'), channel.name),
+                  FinanceV2SummaryRow(
+                    TranslationUtils.tr('fee'),
+                    quote.feeLine.isNotEmpty ? quote.feeLine : quote.feeLabel,
+                  ),
+                  FinanceV2SummaryRow(
+                    TranslationUtils.tr('fv2_credited'),
+                    quote.youGet,
+                  ),
+                  FinanceV2SummaryRow(
+                    TranslationUtils.tr('fv2_rate'),
+                    quote.rateLine,
+                  ),
+                  FinanceV2SummaryRow(
+                    TranslationUtils.tr('fv2_deposit_to'),
+                    accountLabel,
+                  ),
+                  FinanceV2SummaryRow(
+                    TranslationUtils.tr('fv2_processing_time'),
+                    financeV2ProcessingText(channel) ?? '',
+                  ),
+                ],
+                footnote: TranslationUtils.tr(
+                  channel.submitsDirectly
+                      ? 'fv2_confirm_redirect_note'
+                      : 'fv2_confirm_offline_note',
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+      return AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: child,
+      );
+    });
+  }
+}
+
+/// The bottom button: Next until the options are shown, then "Pay X" for an
+/// online option or Continue for an offline one.
+class _DepositCta extends StatelessWidget {
+  final DepositAmountController controller;
+  final VoidCallback onPressed;
+
+  const _DepositCta({required this.controller, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final channel = controller.selectedChannel;
+      final quote = channel?.quote;
+      final String label;
+      final bool enabled;
+      if (!controller.hasChannelsAnswer.value) {
+        label = TranslationUtils.tr('fv2_next');
+        enabled = controller.canFetch;
+      } else if (channel == null || quote == null) {
+        label = TranslationUtils.tr('fv2_choose_option');
+        enabled = false;
+      } else if (channel.submitsDirectly && quote.youPay.isNotEmpty) {
+        label = TranslationUtils.trArgs(
+          'fv2_pay_amount',
+          <String, String>{'amount': quote.youPay},
+        );
+        enabled = controller.canContinue;
+      } else {
+        label = TranslationUtils.tr('fv2_continue');
+        enabled = controller.canContinue;
+      }
+      return FinanceV2PrimaryButton(
+        label: label,
+        onPressed: onPressed,
+        isLoading: controller.isSubmitting.value ||
+            controller.isFetchingChannels.value,
+        enabled: enabled,
+      );
+    });
   }
 }
 
@@ -408,10 +556,11 @@ class _CurrencySheet extends StatelessWidget {
         itemCount: currencies.length,
         itemBuilder: (context, index) {
           final currency = currencies[index];
+          final sign = financeV2CurrencySign(currency);
           return ListTile(
             dense: true,
             title: Text(
-              currency,
+              sign == null ? currency : '$currency  $sign',
               textDirection: TextDirection.ltr,
               style: AppTextStyles.bodyText.copyWith(
                 color: AppColors.textPrimary,

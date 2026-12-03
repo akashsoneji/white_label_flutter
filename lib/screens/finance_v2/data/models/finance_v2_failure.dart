@@ -12,13 +12,20 @@ enum FinanceV2FailureKind {
   /// 403 FINANCE_DISABLED: show the message only, no tiles.
   financeDisabled,
 
+  /// 429: too many calls (options) or a code sent less than a minute ago.
+  tooManyRequests,
+
   /// 422 naming a details-screen field: message under that field.
   fieldError,
+
+  /// 422 naming crypto_address: message under the pasted address.
+  addressError,
 
   /// Any other 422: message under the amount, load the cards again.
   amountError,
 
-  /// Wrong withdrawal code (HTTP 200, status false): keep the sheet open.
+  /// Wrong or expired withdrawal code (HTTP 200, status false, one of
+  /// [FinanceV2Failure.otpMessages]): keep the sheet open.
   otpInvalid,
 
   /// Grey that card, select the next eligible one, show the message.
@@ -29,6 +36,15 @@ class FinanceV2Failure {
   static const String kycRequiredCode = 'KYC_REQUIRED';
   static const String quoteChangedCode = 'QUOTE_CHANGED';
   static const String financeDisabledCode = 'FINANCE_DISABLED';
+  static const String cryptoAddressField = 'crypto_address';
+
+  /// The only answers that mean a wrong or expired code; any other failure
+  /// after the code was accepted used the code up.
+  static const Set<String> otpMessages = <String>{
+    'otp not matched',
+    'otp expired',
+    'try with resending otp',
+  };
 
   /// A 422 the server sends for a wrong endpoint, which is a card problem and
   /// not something the client can fix by changing the amount.
@@ -87,10 +103,9 @@ class FinanceV2Failure {
 
   /// Builds a failure from an error answer.
   ///
-  /// [data] is the `data` object of the envelope. [httpCode] may be null: the
-  /// shared ApiClient drops the HTTP status, so every rule also works from
-  /// `data.error_code` and the field names alone. When a code is given it must
-  /// agree with the rule.
+  /// [data] is the `data` object of the envelope. [httpCode] is null when no
+  /// answer came back, so every rule also works from `data.error_code` and the
+  /// field names alone. When a code is given it must agree with the rule.
   factory FinanceV2Failure.from({
     int? httpCode,
     String? message,
@@ -108,9 +123,9 @@ class FinanceV2Failure {
       ...fieldErrors.keys,
     ];
     final detailField = namedFields.cast<String?>().firstWhere(
-          (name) => isDetailField(name!),
-          orElse: () => null,
-        );
+      (name) => isDetailField(name!),
+      orElse: () => null,
+    );
 
     bool codeIs(int expected) => httpCode == null || httpCode == expected;
 
@@ -121,8 +136,12 @@ class FinanceV2Failure {
       kind = FinanceV2FailureKind.quoteChanged;
     } else if (errorCode == financeDisabledCode && codeIs(403)) {
       kind = FinanceV2FailureKind.financeDisabled;
+    } else if (httpCode == 429) {
+      kind = FinanceV2FailureKind.tooManyRequests;
     } else if (detailField != null && codeIs(422)) {
       kind = FinanceV2FailureKind.fieldError;
+    } else if (namedFields.contains(cryptoAddressField) && codeIs(422)) {
+      kind = FinanceV2FailureKind.addressError;
     } else if (_isAmountError(httpCode, errorCode, namedFields)) {
       kind = FinanceV2FailureKind.amountError;
     } else if (_isOtpError(httpCode, errorCode, text, isWithdrawalSubmit)) {
@@ -135,7 +154,11 @@ class FinanceV2Failure {
       httpCode: httpCode,
       errorCode: errorCode,
       message: text,
-      field: kind == FinanceV2FailureKind.fieldError ? detailField : dataField,
+      field: switch (kind) {
+        FinanceV2FailureKind.fieldError => detailField,
+        FinanceV2FailureKind.addressError => cryptoAddressField,
+        _ => dataField,
+      },
       fieldErrors: fieldErrors,
       newQuote: ChannelQuote.tryParse(payload['quote']),
       kind: kind,
@@ -175,7 +198,7 @@ class FinanceV2Failure {
   ) {
     if (!isWithdrawalSubmit || errorCode != null) return false;
     if (httpCode != null && httpCode != 200) return false;
-    return message.toLowerCase().contains('otp');
+    return otpMessages.contains(message.trim().toLowerCase());
   }
 
   static Map<String, String> _parseFieldErrors(dynamic raw) {
@@ -183,9 +206,10 @@ class FinanceV2Failure {
     final result = <String, String>{};
     for (final entry in errors.entries) {
       final value = entry.value;
-      final text = value is List
-          ? (value.isEmpty ? '' : jsonString(value.first))
-          : jsonString(value);
+      final text =
+          value is List
+              ? (value.isEmpty ? '' : jsonString(value.first))
+              : jsonString(value);
       result[entry.key] = text;
     }
     return result;

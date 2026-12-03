@@ -28,7 +28,7 @@ class AccountPickerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = this.selected;
-    final balanceText = selected?.balanceText;
+    final details = selected == null ? '' : _detailsOf(selected);
     final radius = BorderRadius.circular(12.r);
 
     return Column(
@@ -52,50 +52,58 @@ class AccountPickerField extends StatelessWidget {
           child: InkWell(
             borderRadius: radius,
             onTap: isLoading ? null : onTap,
-            child: SizedBox(
-              height: 48.h,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: 48.h),
               child: Padding(
-                padding: EdgeInsetsDirectional.symmetric(horizontal: 12.w),
+                padding: EdgeInsetsDirectional.symmetric(
+                  horizontal: 12.w,
+                  vertical: 6.h,
+                ),
                 child: Row(
                   children: [
+                    if (selected != null) ...[
+                      _AccountIcon(isWallet: selected.isWallet),
+                      SizedBox(width: 10.w),
+                    ],
                     Expanded(
-                      child: selected == null
-                          ? Text(
-                              TranslationUtils.tr('fv2_select_account'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.bodyText.copyWith(
-                                color: AppColors.hint,
-                                fontSize: 14.sp,
-                              ),
-                            )
-                          : Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                selected.title,
+                      child:
+                          selected == null
+                              ? Text(
+                                TranslationUtils.tr('fv2_select_account'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                textDirection: TextDirection.ltr,
                                 style: AppTextStyles.bodyText.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.hint,
                                   fontSize: 14.sp,
-                                  fontWeight: FontWeight.w700,
                                 ),
+                              )
+                              : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    selected.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.bodyText.copyWith(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (details.isNotEmpty)
+                                    Text(
+                                      details,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.bodyText.copyWith(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 11.sp,
+                                      ),
+                                    ),
+                                ],
                               ),
-                            ),
                     ),
-                    if (balanceText != null && balanceText.isNotEmpty) ...[
-                      SizedBox(width: 8.w),
-                      Text(
-                        balanceText,
-                        maxLines: 1,
-                        textDirection: TextDirection.ltr,
-                        style: AppTextStyles.bodyText.copyWith(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                    ],
                     SizedBox(width: 8.w),
                     if (isLoading)
                       SizedBox(
@@ -143,8 +151,8 @@ Future<FinanceAccountOption?> showAccountPickerSheet(
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
     ),
-    builder: (_) =>
-        _AccountPickerSheet(accounts: accounts, selectedId: selectedId),
+    builder:
+        (_) => _AccountPickerSheet(accounts: accounts, selectedId: selectedId),
   );
 }
 
@@ -299,24 +307,20 @@ class _AccountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = account.subtitle;
-    final balanceText = account.balanceText;
+    final details = _detailsOf(account);
 
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: 52.h),
         child: Padding(
-          padding: EdgeInsetsDirectional.symmetric(horizontal: 16.w),
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: 16.w,
+            vertical: 6.h,
+          ),
           child: Row(
             children: [
-              Icon(
-                account.isWallet
-                    ? Icons.account_balance_wallet_outlined
-                    : Icons.candlestick_chart_outlined,
-                color: AppColors.primary,
-                size: 20.sp,
-              ),
+              _AccountIcon(isWallet: account.isWallet),
               SizedBox(width: 12.w),
               Expanded(
                 child: Column(
@@ -327,17 +331,16 @@ class _AccountRow extends StatelessWidget {
                       account.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      textDirection: TextDirection.ltr,
                       style: AppTextStyles.bodyText.copyWith(
                         color: AppColors.textPrimary,
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (subtitle != null && subtitle.isNotEmpty)
+                    if (details.isNotEmpty)
                       Text(
-                        subtitle,
-                        maxLines: 1,
+                        details,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodyText.copyWith(
                           color: AppColors.textGrey,
@@ -347,32 +350,58 @@ class _AccountRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (balanceText != null && balanceText.isNotEmpty) ...[
-                SizedBox(width: 8.w),
-                Text(
-                  balanceText,
-                  maxLines: 1,
-                  textDirection: TextDirection.ltr,
-                  style: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textSecondary,
-                    fontSize: 12.sp,
-                  ),
-                ),
-              ],
               SizedBox(width: 8.w),
               SizedBox(
                 width: 20.w,
-                child: isSelected
-                    ? Icon(
-                        Icons.check_rounded,
-                        color: AppColors.primary,
-                        size: 18.sp,
-                      )
-                    : null,
+                child:
+                    isSelected
+                        ? Icon(
+                          Icons.check_rounded,
+                          color: AppColors.primary,
+                          size: 18.sp,
+                        )
+                        : null,
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "2000024 · Free Margin: 669.25 USD": the number when the title does not
+/// already show it, then the balance.
+String _detailsOf(FinanceAccountOption account) {
+  final subtitle = account.subtitle?.trim() ?? '';
+  final balance = account.balanceText?.trim() ?? '';
+  return <String>[
+    if (subtitle.isNotEmpty && !account.title.contains(subtitle)) subtitle,
+    if (balance.isNotEmpty) balance,
+  ].join(' · ');
+}
+
+class _AccountIcon extends StatelessWidget {
+  final bool isWallet;
+
+  const _AccountIcon({required this.isWallet});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 32.w,
+      height: 32.w,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.iconBgPrimary,
+        borderRadius: BorderRadius.circular(10.r),
+      ),
+      child: Icon(
+        isWallet
+            ? Icons.account_balance_wallet_outlined
+            : Icons.candlestick_chart_outlined,
+        color: AppColors.primary,
+        size: 18.sp,
       ),
     );
   }

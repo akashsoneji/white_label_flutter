@@ -19,10 +19,10 @@ import 'deposit_proof_validator.dart';
 class DepositDetailsArgs {
   final FinanceChannel channel;
   final ChannelQuote quote;
-
-  /// Raw type of the tile (crypto, bank ...), needed to refresh the quote.
-  final String paymentType;
   final String accountId;
+
+  /// The account as the summary shows it ("Wallet (12345678)").
+  final String accountLabel;
   final String amount;
   final String amountCurrency;
 
@@ -33,8 +33,8 @@ class DepositDetailsArgs {
   const DepositDetailsArgs({
     required this.channel,
     required this.quote,
-    required this.paymentType,
     required this.accountId,
+    this.accountLabel = '',
     required this.amount,
     required this.amountCurrency,
     this.submitted,
@@ -57,9 +57,9 @@ class DepositDetailsController extends GetxController {
     required FinanceV2Repository repository,
     required this.args,
     String Function(String key)? translate,
-  })  : _repository = repository,
-        _translate = translate ?? TranslationUtils.tr,
-        quote = args.quote.obs {
+  }) : _repository = repository,
+       _translate = translate ?? TranslationUtils.tr,
+       quote = args.quote.obs {
     // The server names the UTR field in more than one way (`utr*`).
     _watch(
       utrController,
@@ -131,10 +131,11 @@ class DepositDetailsController extends GetxController {
     isLoading.value = true;
     loadError.value = null;
 
-    final (result, savedPayer) = await (
-      _repository.getDepositMethodDetail(args.channel.slug),
-      _repository.getSavedPayerKeys(),
-    ).wait;
+    final (result, savedPayer) =
+        await (
+          _repository.getDepositMethodDetail(args.channel.slug),
+          _repository.getSavedPayerKeys(),
+        ).wait;
     if (isClosed) return;
 
     // A failed saved-payer call does not block the deposit: every payer field
@@ -326,7 +327,6 @@ class DepositDetailsController extends GetxController {
     isSubmitting.value = true;
     final result = await _repository.getChannels(
       type: FinanceV2Repository.typeDeposit,
-      paymentType: args.paymentType,
       amount: args.amount,
       amountCurrency: args.amountCurrency,
     );
@@ -339,10 +339,15 @@ class DepositDetailsController extends GetxController {
           (channel) => channel.slug == args.channel.slug,
         );
         final freshQuote = fresh?.quote;
-        if (fresh == null || !fresh.isSelectable || freshQuote == null) {
+        if (fresh == null ||
+            !fresh.isSelectable ||
+            fresh.verificationReq ||
+            freshQuote == null) {
           final reason = fresh?.reason ?? '';
           return DepositFlowMessage(
-            reason.isNotEmpty ? reason : _translate('fv2_no_channel_for_amount'),
+            reason.isNotEmpty
+                ? reason
+                : _translate('fv2_no_channel_for_amount'),
           );
         }
         return DepositFlowQuoteChanged(
@@ -376,7 +381,8 @@ class DepositDetailsController extends GetxController {
   String _payerValue(PayerField field) {
     if (field.key == paymentPageKey) return _chosenPaymentPage;
 
-    final value = _payerValues[field.key] ??
+    final value =
+        _payerValues[field.key] ??
         payerControllers[field.key]?.text.trim() ??
         '';
     return switch (field.key) {
@@ -442,6 +448,8 @@ class DepositDetailsController extends GetxController {
         _applyFieldErrors(failure);
         return const DepositFlowFieldErrors();
       case FinanceV2FailureKind.financeDisabled:
+      case FinanceV2FailureKind.tooManyRequests:
+      case FinanceV2FailureKind.addressError:
       case FinanceV2FailureKind.amountError:
       case FinanceV2FailureKind.otpInvalid:
       case FinanceV2FailureKind.other:

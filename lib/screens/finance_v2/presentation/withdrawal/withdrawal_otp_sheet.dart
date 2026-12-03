@@ -8,6 +8,7 @@ import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_error_retry.dart';
 import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_primary_button.dart';
+import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_summary_card.dart';
 import 'package:crm_app/services/language_service.dart';
 
 import 'withdrawal_amount_controller.dart';
@@ -82,8 +83,9 @@ class _WithdrawalOtpSheetState extends State<WithdrawalOtpSheet> {
     super.dispose();
   }
 
-  Future<void> _sendCode() async {
-    final outcome = await _controller.sendOtp();
+  /// [channel] asks for the code the other way (mobile | email).
+  Future<void> _sendCode({String? channel}) async {
+    final outcome = await _controller.sendOtp(channel: channel);
     if (!mounted) return;
     // A refused resend keeps the code already typed for the earlier email.
     if (outcome == WithdrawalOutcome.success) _codeController.clear();
@@ -108,27 +110,49 @@ class _WithdrawalOtpSheetState extends State<WithdrawalOtpSheet> {
       case WithdrawalOutcome.quoteChanged:
       case WithdrawalOutcome.financeDisabled:
       case WithdrawalOutcome.amountError:
+      case WithdrawalOutcome.addressError:
       case WithdrawalOutcome.otpInvalid:
       case WithdrawalOutcome.channelRejected:
         Navigator.of(context).pop(WithdrawalOtpResult(outcome: outcome));
     }
   }
 
+  /// Fills the boxes with the digits on the clipboard.
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (!mounted) return;
+    final digits = (data?.text ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return;
+    final code =
+        digits.length > WithdrawalAmountController.otpLength
+            ? digits.substring(0, WithdrawalAmountController.otpLength)
+            : digits;
+    _codeController.value = TextEditingValue(
+      text: code,
+      selection: TextSelection.collapsed(offset: code.length),
+    );
+    _codeFocus.requestFocus();
+  }
+
   Future<void> _confirm() async {
     final code = _codeController.text.trim();
     final outcome = await _controller.submit(code);
     if (!mounted) return;
-    final staysOpen = outcome == WithdrawalOutcome.otpInvalid ||
+    final staysOpen =
+        outcome == WithdrawalOutcome.otpInvalid ||
         outcome == WithdrawalOutcome.invalid;
     if (staysOpen) return;
-    Navigator.of(context).pop(WithdrawalOtpResult(outcome: outcome, code: code));
+    Navigator.of(
+      context,
+    ).pop(WithdrawalOtpResult(outcome: outcome, code: code));
   }
 
   /// Keyboard "done": the same as the Confirm button, once all digits are in.
   void _onKeyboardDone() {
     final isComplete =
         _codeController.text.length == WithdrawalAmountController.otpLength;
-    final isBusy = _controller.isSendingOtp.value ||
+    final isBusy =
+        _controller.isSendingOtp.value ||
         _controller.isSubmitting.value ||
         _controller.otpSendError.value != null;
     if (isComplete && !isBusy) _confirm();
@@ -144,7 +168,9 @@ class _WithdrawalOtpSheetState extends State<WithdrawalOtpSheet> {
       final resendNotice = _controller.otpResendNotice.value;
       final resendSeconds = _controller.resendSeconds.value;
       final isEmail = _controller.otpChannel.value.toLowerCase() == 'email';
+      final alternate = _controller.otpAlternateChannel.value.toLowerCase();
       final canType = !isSending && !isSubmitting && sendError == null;
+      final submission = _controller.submission;
 
       return PopScope(
         canPop: !isSubmitting,
@@ -161,25 +187,56 @@ class _WithdrawalOtpSheetState extends State<WithdrawalOtpSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _SheetHeader(
-                    onClose: isSubmitting
-                        ? null
-                        : () => Navigator.of(context).maybePop(),
+                    onClose:
+                        isSubmitting
+                            ? null
+                            : () => Navigator.of(context).maybePop(),
                   ),
                   SizedBox(height: 4.h),
+                  if (submission != null) ...[
+                    FinanceV2SummaryCard(
+                      flat: true,
+                      rows: [
+                        FinanceV2SummaryRow(
+                          TranslationUtils.tr('fv2_amount'),
+                          submission.amountLabel,
+                        ),
+                        FinanceV2SummaryRow(
+                          TranslationUtils.tr('fv2_you_get'),
+                          submission.quote.youGet,
+                          emphasize: true,
+                        ),
+                        FinanceV2SummaryRow(
+                          TranslationUtils.tr('fv2_receive_in'),
+                          submission.destination,
+                        ),
+                        FinanceV2SummaryRow(
+                          TranslationUtils.tr('fv2_payout_option'),
+                          submission.channelName,
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 12.h),
+                  ],
                   if (isSending)
                     const _ShimmerLine()
                   else if (sendError != null)
                     FinanceV2ErrorRetry(
                       compact: true,
-                      message: sendError.isEmpty
-                          ? TranslationUtils.tr('general_something_went_wrong')
-                          : sendError,
+                      message:
+                          sendError.isEmpty
+                              ? TranslationUtils.tr(
+                                'general_something_went_wrong',
+                              )
+                              : sendError,
                       onRetry: _sendCode,
                     )
                   else
                     Text(
                       TranslationUtils.tr(
-                        isEmail ? 'fv2_code_sent_email' : 'fv2_code_sent_mobile',
+                        isEmail
+                            ? 'fv2_code_sent_email'
+                            : 'fv2_code_sent_mobile',
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -221,24 +278,87 @@ class _WithdrawalOtpSheetState extends State<WithdrawalOtpSheet> {
                       ),
                     ),
                   ],
-                  SizedBox(height: 8.h),
-                  _ResendRow(
-                    secondsLeft: resendSeconds,
-                    onResend: canType ? _sendCode : null,
+                  SizedBox(height: 4.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ResendRow(
+                          secondsLeft: resendSeconds,
+                          onResend: canType ? _sendCode : null,
+                        ),
+                      ),
+                      _SmallTextButton(
+                        icon: Icons.content_paste_rounded,
+                        label: TranslationUtils.tr('common_paste'),
+                        onPressed: canType ? _paste : null,
+                      ),
+                    ],
                   ),
+                  if (alternate == 'email' || alternate == 'mobile')
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _SmallTextButton(
+                        icon:
+                            alternate == 'email'
+                                ? Icons.alternate_email_rounded
+                                : Icons.sms_outlined,
+                        label: TranslationUtils.tr(
+                          alternate == 'email'
+                              ? 'fv2_send_code_by_email'
+                              : 'fv2_send_code_by_mobile',
+                        ),
+                        onPressed:
+                            canType && resendSeconds == 0
+                                ? () => _sendCode(channel: alternate)
+                                : null,
+                      ),
+                    ),
                   SizedBox(height: 12.h),
-                  ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: _codeController,
-                    builder: (context, value, _) {
-                      final isComplete = value.text.length ==
-                          WithdrawalAmountController.otpLength;
-                      return FinanceV2PrimaryButton(
-                        label: TranslationUtils.tr('general_confirm'),
-                        enabled: isComplete && canType,
-                        isLoading: isSubmitting,
-                        onPressed: _confirm,
-                      );
-                    },
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed:
+                              isSubmitting
+                                  ? null
+                                  : () => Navigator.of(context).maybePop(),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: Size.fromHeight(48.h),
+                            side: BorderSide(color: AppColors.border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                          ),
+                          child: Text(
+                            TranslationUtils.tr('cancel'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodyText.copyWith(
+                              color: AppColors.textPrimary,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _codeController,
+                          builder: (context, value, _) {
+                            final isComplete =
+                                value.text.length ==
+                                WithdrawalAmountController.otpLength;
+                            return FinanceV2PrimaryButton(
+                              label: TranslationUtils.tr('general_confirm'),
+                              enabled: isComplete && canType,
+                              isLoading: isSubmitting,
+                              onPressed: _confirm,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -427,6 +547,42 @@ class _OtpBox extends StatelessWidget {
   }
 }
 
+class _SmallTextButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  const _SmallTextButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = onPressed == null ? AppColors.textGrey : AppColors.primary;
+
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 16.sp, color: color),
+      label: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyles.bodyText.copyWith(
+          color: color,
+          fontSize: 12.sp,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      style: TextButton.styleFrom(
+        minimumSize: Size(40.w, 40.h),
+        padding: EdgeInsetsDirectional.symmetric(horizontal: 4.w),
+      ),
+    );
+  }
+}
+
 class _ResendRow extends StatelessWidget {
   final int secondsLeft;
   final VoidCallback? onResend;
@@ -439,8 +595,9 @@ class _ResendRow extends StatelessWidget {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 8.h),
         child: Text(
-          TranslationUtils.tr('fv2_resend_in')
-              .replaceAll('{seconds}', '$secondsLeft'),
+          TranslationUtils.tr(
+            'fv2_resend_in',
+          ).replaceAll('{seconds}', '$secondsLeft'),
           style: AppTextStyles.bodyText.copyWith(
             color: AppColors.textGrey,
             fontSize: 12.sp,

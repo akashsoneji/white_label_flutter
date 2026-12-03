@@ -11,6 +11,9 @@ const List<String> financeV2TypeOrder = <String>[
 
 const String _fallbackType = 'local';
 
+/// A payment_type as one of [financeV2TypeOrder]; unknown types are local.
+String financeV2TypeOf(String raw) => _knownTypeOrLocal(raw);
+
 String _knownTypeOrLocal(String raw) {
   final normalized = raw.trim().toLowerCase();
   return financeV2TypeOrder.contains(normalized) ? normalized : _fallbackType;
@@ -77,7 +80,8 @@ List<PaymentTypeGroup> _groupRows(
           type: type,
           label: typeInfo[type]?.label ?? '',
           rows: List<PaymentTypeOption>.unmodifiable(byType[type]!),
-          amountCurrencies: typeInfo[type]?.amountCurrencies ?? const <String>[],
+          amountCurrencies:
+              typeInfo[type]?.amountCurrencies ?? const <String>[],
         ),
     if (lockedRows.isNotEmpty)
       PaymentTypeGroup(

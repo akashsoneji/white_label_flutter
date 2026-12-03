@@ -3,39 +3,40 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import 'package:crm_app/routes/app_pages.dart';
-import 'package:crm_app/screens/finance_v2/data/models/payment_type_option.dart';
-import 'package:crm_app/screens/finance_v2/presentation/widgets/account_picker_field.dart';
-import 'package:crm_app/screens/finance_v2/presentation/widgets/amount_currency_field.dart';
-import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_empty_state.dart';
-import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_error_retry.dart';
-import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_primary_button.dart';
-import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_scaffold.dart';
-import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_shimmer.dart';
-import 'package:crm_app/screens/finance_v2/presentation/widgets/quote_changed_sheet.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
 
+import '../shared/finance_v2_format.dart';
+import '../widgets/account_picker_field.dart';
+import '../widgets/amount_currency_field.dart';
+import '../widgets/finance_v2_empty_state.dart';
+import '../widgets/finance_v2_error_retry.dart';
+import '../widgets/finance_v2_option_parts.dart';
+import '../widgets/finance_v2_primary_button.dart';
+import '../widgets/finance_v2_scaffold.dart';
+import '../widgets/finance_v2_shimmer.dart';
+import '../widgets/finance_v2_summary_card.dart';
+import '../widgets/quote_changed_sheet.dart';
 import 'withdrawal_amount_controller.dart';
 import 'withdrawal_channel_section.dart';
 import 'withdrawal_option_sheet.dart';
 import 'withdrawal_otp_sheet.dart';
 import 'withdrawal_pay_to_section.dart';
 
-/// Second screen of the quote-driven withdrawal flow (TSK-0119): account,
-/// amount, where to pay and the priced channel, then the code and the submit.
+/// The single withdrawal page (TSK-0257): 1. account and amount, then Next;
+/// 2. the options that take the amount; 3. a confirm card with where the
+/// money goes, while the button at the bottom turns into "Withdraw X". The
+/// code is asked in a sheet before the withdrawal is sent.
 class WithdrawalAmountScreen extends StatefulWidget {
-  final PaymentTypeGroup group;
-
-  /// The payment-types entry of [group], when the server sent one.
-  final PaymentTypeOption? typeInfo;
+  /// Type the page opens filtered on (crypto, bank ...); empty for all.
+  final String initialPaymentType;
 
   /// Account to preselect.
   final String? accountNumber;
 
   const WithdrawalAmountScreen({
     super.key,
-    required this.group,
-    this.typeInfo,
+    this.initialPaymentType = '',
     this.accountNumber,
   });
 
@@ -55,46 +56,79 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
 
   late final String _tag = 'withdrawal_amount_${identityHashCode(this)}';
   late final WithdrawalAmountController _controller;
-  bool _isPreparing = false;
+  final GlobalKey _confirmKey = GlobalKey();
+  final List<Worker> _workers = <Worker>[];
+  final RxBool _isPreparing = false.obs;
 
   @override
   void initState() {
     super.initState();
     _controller = Get.put(
       WithdrawalAmountController(
-        group: widget.group,
-        typeInfo: widget.typeInfo,
+        initialPaymentType: widget.initialPaymentType,
         initialAccountNumber: widget.accountNumber,
       ),
       tag: _tag,
     );
-    _controller.onKycRequired = _openKyc;
+    _workers
+      ..add(
+        ever<bool>(_controller.kycRequired, (required) {
+          if (!required) return;
+          _controller.kycRequired.value = false;
+          _openKyc();
+        }),
+      )
+      ..add(ever<String?>(_controller.selectedSlug, _revealConfirm));
   }
 
   @override
   void dispose() {
+    for (final worker in _workers) {
+      worker.dispose();
+    }
     Get.delete<WithdrawalAmountController>(tag: _tag);
     super.dispose();
   }
 
-  void _openKyc() {
-    Get.toNamed(AppPages.KYC_INTRO);
+  /// Scrolls the confirm card into view once an option is picked.
+  void _revealConfirm(String? slug) {
+    if (slug == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _confirmKey.currentContext;
+      if (!mounted || target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
   }
 
-  /// Opens the app's add-withdrawal-method screen; this screen stays below
-  /// it, so the typed amount is still there when the client comes back.
+  Future<void> _openKyc() async {
+    await Get.toNamed<void>(AppPages.KYC_INTRO);
+  }
+
+  Future<void> _openVerify() async {
+    await _openKyc();
+    if (mounted && _controller.hasChannelsAnswer.value) {
+      await _controller.fetchChannels();
+    }
+  }
+
+  /// Opens the app's add-withdrawal-method screen; this page stays below it,
+  /// so the form is still there when the client comes back.
   Future<void> _openAddMethod() async {
-    await Get.toNamed(
+    await Get.toNamed<void>(
       AppPages.KYC_BANK,
       arguments: <String, dynamic>{
         'screen_name': 'Withdrawal Method',
-        'account_type':
-            _addMethodAccountTypes[widget.group.type.trim().toLowerCase()],
+        'account_type': _addMethodAccountTypes[_controller.pickedType],
         'isFromKYC': false,
       },
     );
     if (!mounted) return;
-    await _controller.loadMethods();
+    await _controller.reloadSources();
   }
 
   Future<void> _pickAccount() async {
@@ -110,27 +144,43 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
     final picked = await showWithdrawalOptionSheet<String>(
       context,
       title: TranslationUtils.tr('fv2_amount'),
-      options: _controller.currencies,
-      labelOf: (currency) => currency,
+      options: _controller.currencies.toList(growable: false),
+      labelOf: (currency) {
+        final sign = financeV2CurrencySign(currency);
+        return sign == null ? currency : '$currency  $sign';
+      },
       selected: _controller.currency.value,
     );
     if (picked != null) _controller.selectCurrency(picked);
   }
 
-  Future<void> _onSubmit() async {
-    if (_isPreparing) return;
+  Future<void> _onCta() async {
     FocusManager.instance.primaryFocus?.unfocus();
+    if (!_controller.hasChannelsAnswer.value) {
+      await _controller.next();
+      return;
+    }
+    await _onSubmit();
+  }
 
-    setState(() => _isPreparing = true);
+  Future<void> _onAmountSubmitted(String _) async {
+    if (_controller.hasChannelsAnswer.value || !_controller.canFetch) return;
+    await _onCta();
+  }
+
+  Future<void> _onSubmit() async {
+    if (_isPreparing.value) return;
+    _isPreparing.value = true;
     final prepared = await _controller.prepareSubmit();
     // The code is requested before the sheet opens: the server refuses it
     // for a withdrawal it will not accept (not enough balance), and then
     // there is nothing to type a code for. The sheet reuses this code.
-    final sent = prepared == WithdrawalOutcome.success
-        ? await _controller.requestOtpOnOpen()
-        : prepared;
+    final sent =
+        prepared == WithdrawalOutcome.success
+            ? await _controller.requestOtpOnOpen()
+            : prepared;
     if (!mounted) return;
-    setState(() => _isPreparing = false);
+    _isPreparing.value = false;
 
     switch (sent) {
       case WithdrawalOutcome.success:
@@ -138,7 +188,7 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
       case WithdrawalOutcome.quoteRefreshed:
         _showRatesUpdated();
       case WithdrawalOutcome.kycRequired:
-        _openKyc();
+        await _openKyc();
       case WithdrawalOutcome.otpSendFailed:
         final message = _controller.otpSendError.value ?? '';
         _controller.endSubmission();
@@ -147,7 +197,14 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
               ? TranslationUtils.tr('general_something_went_wrong')
               : message,
         );
-      default:
+      case WithdrawalOutcome.invalid:
+      case WithdrawalOutcome.quoteChanged:
+      case WithdrawalOutcome.financeDisabled:
+      case WithdrawalOutcome.amountError:
+      case WithdrawalOutcome.addressError:
+      case WithdrawalOutcome.otpInvalid:
+      case WithdrawalOutcome.channelRejected:
+      case WithdrawalOutcome.submitFailed:
         // Nothing was sent, or the message is already on the form.
         if (prepared == WithdrawalOutcome.success) _controller.endSubmission();
     }
@@ -173,16 +230,14 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
       case WithdrawalOutcome.success:
         final message = _controller.successMessage;
         CustomToastService.showSuccess(
-          message: message.isEmpty
-              ? TranslationUtils.tr('fv2_withdrawal_submitted')
-              : message,
+          message:
+              message.isEmpty
+                  ? TranslationUtils.tr('fv2_withdrawal_submitted')
+                  : message,
         );
-        Get.offNamedUntil(
-          Routes.TRANSACTION_HISTORY,
-          (route) => route.isFirst,
-        );
+        Get.offNamedUntil(Routes.TRANSACTION_HISTORY, (route) => route.isFirst);
       case WithdrawalOutcome.kycRequired:
-        _openKyc();
+        await _openKyc();
       case WithdrawalOutcome.quoteChanged:
         await _confirmChangedQuote(code);
       case WithdrawalOutcome.quoteRefreshed:
@@ -203,6 +258,7 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
         await _askCode();
       case WithdrawalOutcome.financeDisabled:
       case WithdrawalOutcome.amountError:
+      case WithdrawalOutcome.addressError:
       case WithdrawalOutcome.otpSendFailed:
         // Already shown on the form.
         _controller.endSubmission();
@@ -211,7 +267,7 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
 
   /// Shows the new quote and, when the client accepts it, sends the
   /// withdrawal once more with it. The controller refuses a new quote that
-  /// ran out while the sheet was open and reloads the cards instead.
+  /// ran out while the sheet was open and reloads the options instead.
   Future<void> _confirmChangedQuote(String code) async {
     final newQuote = _controller.changedQuote;
     if (newQuote == null) {
@@ -248,120 +304,277 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final label = widget.group.label;
-
-    return FinanceV2Scaffold(
-      title: label.isEmpty ? TranslationUtils.tr('withdrawal') : label,
-      body: Obx(() {
-        final blockingMessage = _controller.blockingMessage.value;
-        if (blockingMessage != null) {
-          return Center(
-            child: FinanceV2EmptyState(
-              icon: Icons.info_outline_rounded,
-              title: blockingMessage.isEmpty
-                  ? TranslationUtils.tr('fv2_no_withdrawal_methods')
-                  : blockingMessage,
-            ),
-          );
-        }
-        if (_controller.isLoadingAccounts.value) {
-          return const SingleChildScrollView(
-            physics: NeverScrollableScrollPhysics(),
-            child: FinanceV2Shimmer.form(),
-          );
-        }
-        final accountsError = _controller.accountsError.value;
-        if (accountsError != null) {
-          return Center(
-            child: FinanceV2ErrorRetry(
-              message: accountsError,
-              onRetry: _controller.loadAccounts,
-            ),
-          );
-        }
-        if (_controller.accounts.isEmpty) {
-          return Center(
-            child: FinanceV2EmptyState(
-              icon: Icons.account_balance_wallet_outlined,
-              title: TranslationUtils.tr('common_no_accounts'),
-            ),
-          );
-        }
-        return AbsorbPointer(
-          // Nothing of a withdrawal being confirmed may change under it.
-          absorbing: _controller.isLocked,
-          child: _WithdrawalForm(
-            controller: _controller,
-            onPickAccount: _pickAccount,
-            onPickCurrency: _pickCurrency,
-            onAddMethod: _openAddMethod,
+    final title = TranslationUtils.tr('withdrawal');
+    return Obx(() {
+      if (_controller.isLoadingPage.value) {
+        return FinanceV2Scaffold(
+          title: title,
+          body: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: const FinanceV2Shimmer.form(),
           ),
         );
-      }),
-      bottomCta: Obx(() {
-        final isBlocked = _controller.blockingMessage.value != null;
-        return FinanceV2PrimaryButton(
-          label: TranslationUtils.tr('withdrawal_screen_submit_withdrawal'),
-          enabled: _controller.canSubmit && !isBlocked,
-          isLoading: _isPreparing || _controller.isSubmitting.value,
-          onPressed: _onSubmit,
+      }
+      final error = _controller.pageError.value;
+      if (error != null) {
+        return FinanceV2Scaffold(title: title, body: _pageError(error));
+      }
+      return FinanceV2Scaffold(
+        title: title,
+        bottomCta: _WithdrawalCta(
+          controller: _controller,
+          isPreparing: _isPreparing,
+          onPressed: _onCta,
+        ),
+        body: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.symmetric(vertical: 12.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _AmountStep(
+                controller: _controller,
+                onPickAccount: _pickAccount,
+                onPickCurrency: _pickCurrency,
+                onAmountSubmitted: _onAmountSubmitted,
+              ),
+              SizedBox(height: 16.h),
+              WithdrawalChannelSection(
+                controller: _controller,
+                onUseNearest: _controller.useNearestAmount,
+                onVerify: _openVerify,
+              ),
+              _ConfirmStep(
+                key: _confirmKey,
+                controller: _controller,
+                onAddMethod: _openAddMethod,
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget _pageError(String error) {
+    if (_controller.hasNoMethods.value) {
+      return FinanceV2EmptyState(
+        icon: Icons.account_balance_wallet_outlined,
+        title: error,
+      );
+    }
+    if (_controller.isFinanceDisabled.value) {
+      return Center(child: FinanceV2Hint(text: error));
+    }
+    if (_controller.needsKyc.value) {
+      return FinanceV2EmptyState(
+        icon: Icons.verified_user_outlined,
+        title: TranslationUtils.tr('fv2_verification_required'),
+        message: error,
+        actionLabel: TranslationUtils.tr('fv2_verify'),
+        onAction: () async {
+          await _openKyc();
+          if (mounted) await _controller.load();
+        },
+      );
+    }
+    return Center(
+      child: FinanceV2ErrorRetry(message: error, onRetry: _controller.load),
+    );
+  }
+}
+
+/// Step 1: where the money comes from and how much.
+class _AmountStep extends StatelessWidget {
+  final WithdrawalAmountController controller;
+  final VoidCallback onPickAccount;
+  final VoidCallback onPickCurrency;
+  final ValueChanged<String> onAmountSubmitted;
+
+  const _AmountStep({
+    required this.controller,
+    required this.onPickAccount,
+    required this.onPickCurrency,
+    required this.onAmountSubmitted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FinanceV2StepCard(
+      child: Obx(() {
+        final conversion = controller.conversion;
+        // The account, amount and currency are frozen once a submit started.
+        final isLocked = controller.isLocked;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FinanceV2StepHeader(
+              number: 1,
+              title: TranslationUtils.tr('fv2_step_amount'),
+              isDone: controller.hasChannelsAnswer.value,
+            ),
+            SizedBox(height: 10.h),
+            AbsorbPointer(
+              absorbing: isLocked,
+              child: AccountPickerField(
+                label: TranslationUtils.tr('fv2_withdraw_from'),
+                selected: controller.selectedAccount.value,
+                isLoading: false,
+                onTap: onPickAccount,
+              ),
+            ),
+            SizedBox(height: 12.h),
+            AbsorbPointer(
+              absorbing: isLocked,
+              child: AmountCurrencyField(
+                controller: controller.amountController,
+                currency: controller.currency.value,
+                currencies: controller.currencies,
+                onCurrencyTap:
+                    controller.currencies.length > 1 ? onPickCurrency : null,
+                helperText:
+                    conversion == null
+                        ? null
+                        : financeV2ConversionText(conversion),
+                errorText: controller.amountError.value,
+                onChanged: controller.onAmountChanged,
+                textInputAction: TextInputAction.done,
+                onSubmitted: onAmountSubmitted,
+              ),
+            ),
+          ],
         );
       }),
     );
   }
 }
 
-class _WithdrawalForm extends StatelessWidget {
+/// Step 3: what will happen and where the money goes, for the picked option.
+class _ConfirmStep extends StatelessWidget {
   final WithdrawalAmountController controller;
-  final VoidCallback onPickAccount;
-  final VoidCallback onPickCurrency;
   final VoidCallback onAddMethod;
 
-  const _WithdrawalForm({
+  const _ConfirmStep({
+    super.key,
     required this.controller,
-    required this.onPickAccount,
-    required this.onPickCurrency,
     required this.onAddMethod,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.symmetric(vertical: 12.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Obx(
-            () => AccountPickerField(
-              label: TranslationUtils.tr('fv2_select_account'),
-              selected: controller.selectedAccount.value,
-              onTap: onPickAccount,
-            ),
+    return Obx(() {
+      final channel = controller.selectedChannel;
+      final quote = channel?.quote;
+      final accountLabel = controller.selectedAccount.value?.label ?? '';
+      final Widget child;
+      if (channel == null || quote == null) {
+        child = const SizedBox(width: double.infinity);
+      } else {
+        child = Padding(
+          padding: EdgeInsets.only(top: 8.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FinanceV2StepHeader(
+                number: 3,
+                title: TranslationUtils.tr('fv2_step_confirm'),
+              ),
+              SizedBox(height: 10.h),
+              AbsorbPointer(
+                absorbing: controller.isLocked,
+                child: FinanceV2SummaryCard(
+                  rows: <FinanceV2SummaryRow>[
+                    FinanceV2SummaryRow(
+                      TranslationUtils.tr('fv2_you_receive'),
+                      quote.youGet,
+                      emphasize: true,
+                    ),
+                    FinanceV2SummaryRow(
+                      TranslationUtils.tr('fv2_with'),
+                      channel.name,
+                    ),
+                    FinanceV2SummaryRow(
+                      TranslationUtils.tr('fee'),
+                      quote.feeLine.isNotEmpty ? quote.feeLine : quote.feeLabel,
+                    ),
+                    FinanceV2SummaryRow(
+                      TranslationUtils.tr('fv2_rate'),
+                      quote.rateLine,
+                    ),
+                    FinanceV2SummaryRow(
+                      TranslationUtils.tr('fv2_withdraw_from'),
+                      accountLabel,
+                    ),
+                    FinanceV2SummaryRow(
+                      TranslationUtils.tr('fv2_processing_time'),
+                      financeV2ProcessingText(channel) ?? '',
+                    ),
+                  ],
+                  footnote: TranslationUtils.tr('fv2_confirm_withdrawal_note'),
+                  child:
+                      controller.isLocal
+                          ? null
+                          : WithdrawalPayToSection(
+                            controller: controller,
+                            onAddMethod: onAddMethod,
+                          ),
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: 12.h),
-          Obx(
-            () => AmountCurrencyField(
-              controller: controller.amountController,
-              currency: controller.currency.value,
-              currencies: controller.currencies,
-              onCurrencyTap: onPickCurrency,
-              errorText: controller.amountError.value,
-              onChanged: controller.onAmountChanged,
-            ),
-          ),
-          if (!controller.isLocal) ...[
-            SizedBox(height: 12.h),
-            WithdrawalPayToSection(
-              controller: controller,
-              onAddMethod: onAddMethod,
-            ),
-          ],
-          SizedBox(height: 12.h),
-          WithdrawalChannelSection(controller: controller),
-        ],
-      ),
-    );
+        );
+      }
+      return AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: child,
+      );
+    });
+  }
+}
+
+/// The bottom button: Next until the options are shown, then
+/// "Withdraw X" once an option is picked.
+class _WithdrawalCta extends StatelessWidget {
+  final WithdrawalAmountController controller;
+  final RxBool isPreparing;
+  final VoidCallback onPressed;
+
+  const _WithdrawalCta({
+    required this.controller,
+    required this.isPreparing,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final String label;
+      final bool enabled;
+      if (!controller.hasChannelsAnswer.value) {
+        label = TranslationUtils.tr('fv2_next');
+        enabled = controller.canFetch;
+      } else if (controller.selectedChannel == null) {
+        label = TranslationUtils.tr('fv2_choose_option');
+        enabled = false;
+      } else {
+        label = TranslationUtils.trArgs('fv2_withdraw_amount', <String, String>{
+          'amount': controller.amountLabel,
+        });
+        enabled = controller.canWithdraw;
+      }
+      return FinanceV2PrimaryButton(
+        label: label,
+        onPressed: onPressed,
+        isLoading:
+            isPreparing.value ||
+            controller.isSubmitting.value ||
+            controller.isFetchingChannels.value,
+        enabled: enabled,
+      );
+    });
   }
 }

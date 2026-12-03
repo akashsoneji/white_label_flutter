@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:crm_app/flavor_config.dart';
 import 'package:crm_app/screens/finance_v2/finance_flow_switch.dart';
-import 'package:crm_app/screens/finance_v2/presentation/deposit/deposit_type_screen.dart';
-import 'package:crm_app/screens/finance_v2/presentation/withdrawal/withdrawal_type_screen.dart';
+import 'package:crm_app/screens/finance_v2/presentation/deposit/deposit_amount_screen.dart';
+import 'package:crm_app/screens/finance_v2/presentation/withdrawal/withdrawal_amount_screen.dart';
 
 void _useFlavor({bool? newFlow}) {
   FlavorConfig.reset();
@@ -73,7 +73,7 @@ void main() {
   group('FinanceFlowSwitch with the flag on', () {
     setUp(() => _useFlavor(newFlow: true));
 
-    test('deposit opens the new type screen and never builds the old one', () {
+    test('deposit opens the one-page deposit and never builds the old one', () {
       var legacyBuilt = false;
       final result = FinanceFlowSwitch.deposit(
         accountNumber: '1001',
@@ -82,12 +82,14 @@ void main() {
           return const Text('old deposit');
         },
       );
-      expect(result, isA<DepositTypeScreen>());
-      expect((result as DepositTypeScreen).accountNumber, '1001');
+      expect(result, isA<DepositAmountScreen>());
+      final screen = result as DepositAmountScreen;
+      expect(screen.accountNumber, '1001');
+      expect(screen.initialPaymentType, isEmpty);
       expect(legacyBuilt, isFalse);
     });
 
-    test('withdrawal opens the new type screen with the account', () {
+    test('withdrawal opens the one-page withdrawal with the account', () {
       var legacyBuilt = false;
       final result = FinanceFlowSwitch.withdrawal(
         accountNumber: '1001',
@@ -96,8 +98,10 @@ void main() {
           return const Text('old withdrawal');
         },
       );
-      expect(result, isA<WithdrawalTypeScreen>());
-      expect((result as WithdrawalTypeScreen).accountNumber, '1001');
+      expect(result, isA<WithdrawalAmountScreen>());
+      final screen = result as WithdrawalAmountScreen;
+      expect(screen.accountNumber, '1001');
+      expect(screen.initialPaymentType, isEmpty);
       expect(legacyBuilt, isFalse);
     });
   });

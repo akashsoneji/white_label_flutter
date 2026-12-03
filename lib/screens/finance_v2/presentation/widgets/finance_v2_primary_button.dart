@@ -42,25 +42,33 @@ class FinanceV2PrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12.r),
           ),
         ),
-        child: isLoading
-            ? SizedBox(
-                height: 18.w,
-                width: 18.w,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: onPrimary,
-                ),
-              )
-            : Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodyText.copyWith(
-                  color: onPrimary,
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+        // The label changes with the step (Next → Pay 100 USD), so it fades
+        // between states instead of jumping.
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child:
+              isLoading
+                  ? SizedBox(
+                    key: const ValueKey<String>('loading'),
+                    height: 18.w,
+                    width: 18.w,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: onPrimary,
+                    ),
+                  )
+                  : Text(
+                    label,
+                    key: ValueKey<String>(label),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodyText.copyWith(
+                      color: onPrimary,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+        ),
       ),
     );
   }

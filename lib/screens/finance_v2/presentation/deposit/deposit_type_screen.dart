@@ -53,7 +53,7 @@ class _DepositTypeScreenState extends State<DepositTypeScreen> {
   void _openGroup(PaymentTypeGroup group) {
     Get.to<void>(
       () => DepositAmountScreen(
-        group: group,
+        initialPaymentType: group.type,
         accountNumber: widget.accountNumber,
       ),
     );
@@ -131,8 +131,9 @@ class _TypeList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final openGroups =
-        groups.where((group) => !group.locked).toList(growable: false);
+    final openGroups = groups
+        .where((group) => !group.locked)
+        .toList(growable: false);
     final lockedRows = groups
         .where((group) => group.locked)
         .expand((group) => group.rows)

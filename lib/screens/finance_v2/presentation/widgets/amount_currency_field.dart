@@ -7,21 +7,24 @@ import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/utils/single_decimal_point_formatter.dart';
 
-/// Amount input with a trailing currency pill.
+import '../shared/finance_v2_format.dart';
+
+/// Amount input with the currency sign in front and a currency pill behind.
 ///
 /// The pill opens a picker through [onCurrencyTap] only when [currencies]
-/// offers more than one choice. [min] and [max] are already formatted
-/// amounts shown as a range in the helper line; [errorText] replaces the
-/// helper when set.
+/// offers more than one choice; otherwise it is a plain label. [helperText]
+/// (the conversion line) shows under the box; [errorText] replaces it when
+/// set. [onSubmitted] runs on the keyboard's action key.
 class AmountCurrencyField extends StatelessWidget {
   final TextEditingController controller;
   final String currency;
   final List<String>? currencies;
   final VoidCallback? onCurrencyTap;
-  final String? min;
-  final String? max;
+  final String? helperText;
   final String? errorText;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final TextInputAction? textInputAction;
 
   const AmountCurrencyField({
     super.key,
@@ -29,26 +32,20 @@ class AmountCurrencyField extends StatelessWidget {
     required this.currency,
     this.currencies,
     this.onCurrencyTap,
-    this.min,
-    this.max,
+    this.helperText,
     this.errorText,
     this.onChanged,
+    this.onSubmitted,
+    this.textInputAction,
   });
-
-  String? get _rangeText {
-    final min = this.min;
-    final max = this.max;
-    if (min != null && max != null) return '$min – $max $currency';
-    if (min != null) return '≥ $min $currency';
-    if (max != null) return '≤ $max $currency';
-    return null;
-  }
 
   @override
   Widget build(BuildContext context) {
     final errorText = this.errorText;
     final hasError = errorText != null && errorText.isNotEmpty;
-    final rangeText = _rangeText;
+    final helperText = this.helperText;
+    final hasHelper = helperText != null && helperText.isNotEmpty;
+    final sign = financeV2CurrencySign(currency);
     final canPickCurrency =
         onCurrencyTap != null && (currencies?.length ?? 0) > 1;
     final amountStyle = AppTextStyles.bodyText.copyWith(
@@ -82,10 +79,20 @@ class AmountCurrencyField extends StatelessWidget {
           ),
           child: Row(
             children: [
+              if (sign != null) ...[
+                Text(
+                  sign,
+                  textDirection: TextDirection.ltr,
+                  style: amountStyle.copyWith(color: AppColors.textSecondary),
+                ),
+                SizedBox(width: 4.w),
+              ],
               Expanded(
                 child: TextField(
                   controller: controller,
                   onChanged: onChanged,
+                  onSubmitted: onSubmitted,
+                  textInputAction: textInputAction,
                   // Amounts stay left-to-right even in RTL locales.
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.left,
@@ -123,12 +130,12 @@ class AmountCurrencyField extends StatelessWidget {
             ],
           ),
         ),
-        if (hasError || rangeText != null) ...[
+        if (hasError || hasHelper) ...[
           SizedBox(height: 4.h),
           if (hasError)
             Text(
               errorText,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.bodyText.copyWith(
                 color: AppColors.errorText,
@@ -136,15 +143,31 @@ class AmountCurrencyField extends StatelessWidget {
               ),
             )
           else
-            Text(
-              rangeText ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textDirection: TextDirection.ltr,
-              style: AppTextStyles.bodyText.copyWith(
-                color: AppColors.textGrey,
-                fontSize: 11.sp,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.only(top: 1.h, end: 4.w),
+                  child: Icon(
+                    Icons.swap_horiz_rounded,
+                    color: AppColors.primary,
+                    size: 14.sp,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    helperText ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.ltr,
+                    style: AppTextStyles.bodyText.copyWith(
+                      color: AppColors.textSecondary,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
         ],
       ],
