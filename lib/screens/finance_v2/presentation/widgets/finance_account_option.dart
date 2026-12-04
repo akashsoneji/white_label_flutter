@@ -16,4 +16,13 @@ class FinanceAccountOption {
     this.balanceText,
     this.isWallet = false,
   });
+
+  /// One-line name for summaries: "Wallet (12345678)", or the title alone
+  /// when it already holds the number.
+  String get label {
+    final subtitle = this.subtitle ?? '';
+    return subtitle.isEmpty || title.contains(subtitle)
+        ? title
+        : '$title ($subtitle)';
+  }
 }

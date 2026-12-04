@@ -9,12 +9,14 @@ import 'package:crm_app/screens/wallet/data/repositories/wallet_repository_impl.
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/services/secure_storage_service.dart';
 
+import '../../data/models/finance_v2_json.dart';
+import '../../data/models/withdrawal_sources.dart';
 import '../widgets/finance_account_option.dart';
 
 const String _walletCurrency = 'USD';
 
 /// The accounts a finance_v2 deposit or withdrawal can use: the wallet first,
-/// then the live MT5 accounts (demo accounts are left out).
+/// then the live MT5 accounts (demo and scratch card accounts are left out).
 ///
 /// Reuses the calls the app already makes (wallet details and
 /// mt5accounts/get). A source that fails is skipped, so the list is empty
@@ -51,37 +53,84 @@ List<FinanceAccountOption> financeV2WalletOptions(dynamic walletData) {
   ];
 }
 
-/// Maps the rows of mt5accounts/get, keeping only live accounts.
+/// Maps the rows of mt5accounts/get, keeping only live accounts that are not
+/// scratch card accounts.
 List<FinanceAccountOption> financeV2Mt5Options(
-  List<MT5Account> accounts, {
+  dynamic rows, {
   bool forWithdrawal = false,
 }) {
-  return accounts
+  if (rows is! List) return const <FinanceAccountOption>[];
+  return rows
+      .whereType<Map>()
+      .map((row) => Map<String, dynamic>.from(row))
+      .where((row) => !jsonBool(row['is_scratchcard_account']))
+      .map(MT5Account.fromJson)
       .where(
         (account) =>
-            account.isRealAccount && account.metaAccountNumber.isNotEmpty,
+            account.isRealAccount &&
+            !account.isScratchCardAccount &&
+            account.metaAccountNumber.isNotEmpty,
       )
       .map(
         (account) => FinanceAccountOption(
           id: account.metaAccountNumber,
-          title: account.metaAccountNumber,
-          subtitle: account.mt5NickName.isNotEmpty
-              ? account.mt5NickName
-              : account.platformDisplayName,
-          balanceText: _balanceText(
-            forWithdrawal ? account.freeMargin : account.balance,
-            account.currency,
-          ),
+          title: _accountTitle(account.mt5NickName, account.metaAccountNumber),
+          subtitle: account.metaAccountNumber,
+          balanceText:
+              forWithdrawal
+                  ? _freeMarginText(
+                    account.freeMargin,
+                    account.isCentAccount ? 'USC' : account.currency,
+                  )
+                  : _balanceText(account.balance, account.currency),
         ),
       )
       .toList(growable: false);
 }
 
+/// The "Withdraw from" rows of a withdrawal-method answer, in its order.
+List<FinanceAccountOption> financeV2SourceOptions(WithdrawalSources sources) {
+  return sources.sources
+      .map((source) {
+        return switch (source.kind) {
+          WithdrawalSourceKind.wallet => FinanceAccountOption(
+            id: source.id,
+            title: TranslationUtils.tr('wallet'),
+            subtitle: source.id,
+            balanceText: _balanceText(source.amount, source.currency),
+            isWallet: true,
+          ),
+          WithdrawalSourceKind.account => FinanceAccountOption(
+            id: source.id,
+            title: _accountTitle(source.nickName, source.id),
+            subtitle: source.id,
+            balanceText: _freeMarginText(source.amount, source.currency),
+          ),
+          WithdrawalSourceKind.ib => FinanceAccountOption(
+            id: source.id,
+            title: TranslationUtils.tr('fv2_ib_account'),
+            subtitle: source.id,
+            balanceText: _balanceText(source.amount, source.currency),
+            isWallet: true,
+          ),
+          WithdrawalSourceKind.ibmWallet => FinanceAccountOption(
+            id: source.id,
+            title: TranslationUtils.tr('fv2_ib_wallet'),
+            subtitle: source.id,
+            balanceText: _balanceText(source.amount, source.currency),
+            isWallet: true,
+          ),
+        };
+      })
+      .toList(growable: false);
+}
+
 Future<List<FinanceAccountOption>> _loadWallet(String token) async {
   try {
-    final repo = Get.isRegistered<WalletRepository>()
-        ? Get.find<WalletRepository>()
-        : WalletRepositoryImpl(Get.find<ApiClient>());
+    final repo =
+        Get.isRegistered<WalletRepository>()
+            ? Get.find<WalletRepository>()
+            : WalletRepositoryImpl(Get.find<ApiClient>());
     final response = await repo.getWalletDetailsNew(token: token);
     return financeV2WalletOptions(_envelopeData(response));
   } catch (_) {
@@ -95,15 +144,13 @@ Future<List<FinanceAccountOption>> _loadLiveAccounts(
   required bool forWithdrawal,
 }) async {
   try {
-    final response =
-        await Get.find<FinanceRepository>().getMt5Accounts(token: token);
-    final rows = _envelopeData(response);
-    if (rows is! List) return const <FinanceAccountOption>[];
-    final accounts = rows
-        .whereType<Map>()
-        .map((row) => MT5Account.fromJson(Map<String, dynamic>.from(row)))
-        .toList(growable: false);
-    return financeV2Mt5Options(accounts, forWithdrawal: forWithdrawal);
+    final response = await Get.find<FinanceRepository>().getMt5Accounts(
+      token: token,
+    );
+    return financeV2Mt5Options(
+      _envelopeData(response),
+      forWithdrawal: forWithdrawal,
+    );
   } catch (_) {
     // Same as the wallet: the other source is still offered.
     return const <FinanceAccountOption>[];
@@ -120,4 +167,18 @@ String? _balanceText(String amount, String currency) {
   final value = amount.trim();
   if (value.isEmpty) return null;
   return currency.isEmpty ? value : '$value $currency';
+}
+
+/// "Free Margin: 669.25 USD", as the web shows a withdrawal account.
+String? _freeMarginText(String amount, String currency) {
+  final balance = _balanceText(amount, currency);
+  if (balance == null) return null;
+  return TranslationUtils.trArgs('fv2_free_margin_value', {'amount': balance});
+}
+
+/// The nick name, else "Account 2000024".
+String _accountTitle(String nickName, String number) {
+  final nick = nickName.trim();
+  if (nick.isNotEmpty) return nick;
+  return TranslationUtils.trArgs('fv2_account_number', {'number': number});
 }

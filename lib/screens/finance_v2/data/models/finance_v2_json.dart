@@ -26,6 +26,13 @@ int jsonInt(dynamic value) {
   return int.tryParse(jsonString(value)) ?? 0;
 }
 
+/// A number from a num or a decimal string ("9,700.00" included); 0 when
+/// there is none.
+double jsonDouble(dynamic value) {
+  if (value is num) return value.toDouble();
+  return double.tryParse(jsonString(value).replaceAll(',', '')) ?? 0;
+}
+
 /// A map from an object or from a JSON-encoded string (some gateway values
 /// arrive double-encoded); anything else gives an empty map.
 Map<String, dynamic> jsonMap(dynamic value) {

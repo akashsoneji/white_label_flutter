@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-
 import 'package:crm_app/routes/app_pages.dart';
 import 'package:crm_app/screens/finance_v2/data/models/payment_type_option.dart';
 import 'package:crm_app/screens/finance_v2/presentation/widgets/finance_v2_empty_state.dart';
@@ -51,8 +50,7 @@ class _WithdrawalTypeScreenState extends State<WithdrawalTypeScreen> {
   void _openAmount(PaymentTypeGroup group) {
     Get.to<void>(
       () => WithdrawalAmountScreen(
-        group: group,
-        typeInfo: _controller.typeInfoOf(group),
+        initialPaymentType: group.type,
         accountNumber: widget.accountNumber,
       ),
     );
@@ -197,7 +195,9 @@ class _TypeList extends StatelessWidget {
   /// The method names behind a tile, as the server named them.
   static String? _subtitleOf(PaymentTypeGroup group) {
     final names = group.rows
-        .map((row) => row.displayName.isEmpty ? row.methodName : row.displayName)
+        .map(
+          (row) => row.displayName.isEmpty ? row.methodName : row.displayName,
+        )
         .where((name) => name.isNotEmpty)
         .toSet()
         .join(', ');

@@ -1,19 +1,22 @@
-import 'dart:async';
-
 import 'package:get/get.dart';
 
 import 'package:crm_app/services/language_service.dart';
 
+import '../../data/finance_v2_grouping.dart';
+import '../../data/finance_v2_listing.dart';
 import '../../data/finance_v2_repository.dart';
 import '../../data/finance_v2_result.dart';
 import '../../data/models/deposit_submit_result.dart';
 import '../../data/models/finance_channel.dart';
 import '../../data/models/finance_v2_failure.dart';
+import '../../data/models/payment_type_option.dart';
 import '../shared/finance_v2_accounts.dart';
+import '../shared/finance_v2_format.dart';
 import '../widgets/finance_account_option.dart';
 import 'deposit_flow_action.dart';
 
-const String _defaultCurrency = 'USD';
+const String _usd = 'USD';
+const String _amountField = 'amount';
 
 /// The amount as it is sent: trimmed, `.5` becomes `0.5` and `100.` becomes
 /// `100`.
@@ -39,73 +42,77 @@ class DepositSubmitSnapshot {
   });
 }
 
-/// State of the deposit amount screen: target account, amount, the priced
-/// channel cards and the submit of online (redirect) cards.
+/// State of the single deposit page (TSK-0257): the account and amount, the
+/// options of one POST /finance/channels call with payment_type "all", and
+/// the submit of online (redirect) options.
 ///
-/// The controller never navigates; [continueDeposit] and [confirmNewQuote]
-/// return a [DepositFlowAction] the screen acts on.
+/// The options are asked for only when the client presses Next; changing the
+/// account, amount or currency hides them again. The controller never
+/// navigates: [next], [continueDeposit] and [confirmNewQuote] return a
+/// [DepositFlowAction] the screen acts on.
 class DepositAmountController extends GetxController {
   DepositAmountController({
     required FinanceV2Repository repository,
-    required this.paymentType,
-    List<String> amountCurrencies = const <String>[],
+    this.initialPaymentType = '',
     this.preselectedAccountId = '',
     Future<List<FinanceAccountOption>> Function()? accountsLoader,
     String Function(String key)? translate,
-    this.debounce = const Duration(milliseconds: 300),
-  })  : _repository = repository,
-        _loadAccounts = accountsLoader ?? loadFinanceV2Accounts,
-        _translate = translate ?? TranslationUtils.tr,
-        currencies = amountCurrencies.isEmpty
-            ? const <String>[_defaultCurrency]
-            : List<String>.unmodifiable(amountCurrencies) {
-    // Every channel takes USD; a local currency first in the list is not
-    // accepted by all of them (card answers 422 to INR).
-    currency.value = currencies.firstWhere(
-      (code) => code.toUpperCase() == _defaultCurrency,
-      orElse: () => currencies.first,
-    );
-  }
+  }) : _repository = repository,
+       _loadAccounts = accountsLoader ?? loadFinanceV2Accounts,
+       _translate = translate ?? TranslationUtils.tr;
 
   final FinanceV2Repository _repository;
   final Future<List<FinanceAccountOption>> Function() _loadAccounts;
   final String Function(String key) _translate;
 
-  /// Raw type of the tile that was tapped (crypto, bank, upi, card, local).
-  final String paymentType;
+  /// Type the page was opened for (crypto, bank ...); its chip is preset.
+  /// Empty shows every option.
+  final String initialPaymentType;
   final String preselectedAccountId;
-  final List<String> currencies;
-  final Duration debounce;
+
+  final isLoadingPage = true.obs;
+
+  /// Set when the page cannot be used (no methods, KYC, finance disabled).
+  final pageError = RxnString();
+  final isFinanceDisabled = false.obs;
+  final needsKyc = false.obs;
+  final hasNoMethods = false.obs;
+
+  /// GET /finance/payment-types: type labels and amount currencies.
+  final paymentTypes = <PaymentTypeOption>[].obs;
+
+  /// The client's own currencies first, USD last.
+  final currencies = <String>[_usd].obs;
 
   final accounts = <FinanceAccountOption>[].obs;
   final isLoadingAccounts = true.obs;
   final selectedAccount = Rxn<FinanceAccountOption>();
 
-  final currency = _defaultCurrency.obs;
+  final currency = _usd.obs;
   final amountText = ''.obs;
   final amountError = RxnString();
 
+  /// The last channels answer, locked cards included.
   final channels = <FinanceChannel>[].obs;
-  final selectedSlug = RxnString();
-  final isDebouncing = false.obs;
-  final isFetchingChannels = false.obs;
 
-  /// True once a channels call answered for the current amount.
+  /// True while the options of the current account and amount are shown.
   final hasChannelsAnswer = false.obs;
+  final isFetchingChannels = false.obs;
   final channelsError = RxnString();
 
-  /// False for FINANCE_DISABLED, which a retry cannot fix.
+  /// False when Retry cannot help (FINANCE_DISABLED, too many requests).
   final canRetryChannels = true.obs;
+  final selectedChip = RxnString();
+  final selectedSlug = RxnString();
 
-  /// Cards a submit failed on, with the server's message. They stay greyed
-  /// until the amount changes.
+  /// Options a submit failed on, with the server's message. They stay in the
+  /// list, marked, until the account, amount or currency changes.
   final cardErrors = <String, String>{}.obs;
   final isSubmitting = false.obs;
 
-  /// Set when loading the cards answered KYC_REQUIRED.
+  /// Set when the channels call answered KYC_REQUIRED.
   final kycRequired = false.obs;
 
-  Timer? _debounceTimer;
   int _channelsRequest = 0;
   FinanceChannel? _channelAwaitingQuote;
   DepositSubmitSnapshot? _snapshot;
@@ -116,12 +123,13 @@ class DepositAmountController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadAccounts();
+    final initial = initialPaymentType.trim();
+    if (initial.isNotEmpty) selectedChip.value = financeV2TypeOf(initial);
+    load();
   }
 
   @override
   void onClose() {
-    _debounceTimer?.cancel();
     // Drops the answer of a call that is still in flight.
     _channelsRequest++;
     super.onClose();
@@ -129,27 +137,129 @@ class DepositAmountController extends GetxController {
 
   bool get hasAmount => (double.tryParse(amountText.value) ?? 0) > 0;
 
-  bool get isLoadingChannels => isDebouncing.value || isFetchingChannels.value;
+  bool get isLocalCurrency => currency.value.toUpperCase() != _usd;
+
+  /// The typed amount as the header and messages print it.
+  String get amountLabel => financeV2Money(
+    double.tryParse(normalizeDepositAmount(amountText.value)) ?? 0,
+    currency.value,
+  );
+
+  ChannelListing get listing =>
+      ChannelListing.of(channels, failedSlugs: cardErrors.keys.toSet());
+
+  List<ChannelChip> get chips => channelChips(listing.open);
+
+  /// The open options under the chosen chip.
+  List<FinanceChannel> get visibleChannels {
+    final open = listing.open;
+    final chip = selectedChip.value;
+    if (chip == null || !chips.any((item) => item.type == chip)) return open;
+    return open
+        .where((channel) => financeV2TypeOf(channel.paymentType) == chip)
+        .toList(growable: false);
+  }
+
+  /// How many options can be picked for this amount.
+  int get selectableCount => listing.open.where(isSelectable).length;
 
   FinanceChannel? get selectedChannel {
     final slug = selectedSlug.value;
     if (slug == null) return null;
-    return channels.firstWhereOrNull((channel) => channel.slug == slug);
+    return channels.firstWhereOrNull(
+      (channel) => channel.slug == slug && isSelectable(channel),
+    );
   }
 
+  /// The amount some option takes, when none takes the typed one.
+  NearestAmount? get nearest {
+    if (!hasChannelsAnswer.value || selectableCount > 0) return null;
+    return nearestAmount(channels, local: isLocalCurrency);
+  }
+
+  /// The local amount against USD, for the picked option or the range over
+  /// all of them.
+  ConversionLine? get conversion {
+    if (!hasChannelsAnswer.value) return null;
+    return conversionLineOf(
+      listing.open.where(isSelectable).toList(growable: false),
+      picked: selectedChannel,
+      isDeposit: true,
+    );
+  }
+
+  bool get canFetch =>
+      selectedAccount.value != null &&
+      hasAmount &&
+      !isFetchingChannels.value &&
+      !isSubmitting.value;
+
   bool get canContinue =>
+      hasChannelsAnswer.value &&
       selectedAccount.value != null &&
       hasAmount &&
       selectedChannel != null &&
-      !isLoadingChannels &&
+      !isFetchingChannels.value &&
       !isSubmitting.value;
 
+  /// A card that needs verification is never picked here: it has its own
+  /// section with a Verify button.
   bool isSelectable(FinanceChannel channel) =>
-      channel.isSelectable && !cardErrors.containsKey(channel.slug);
+      channel.isSelectable &&
+      !channel.verificationReq &&
+      !cardErrors.containsKey(channel.slug);
 
-  /// The text under a card that cannot be picked.
+  bool hasFailed(FinanceChannel channel) =>
+      cardErrors.containsKey(channel.slug);
+
+  /// The text on a card that cannot be picked.
   String reasonFor(FinanceChannel channel) =>
       cardErrors[channel.slug] ?? channel.reason;
+
+  String typeLabel(String type) =>
+      financeV2TypeLabel(type, paymentTypes, translate: _translate);
+
+  Future<void> load() async {
+    isLoadingPage.value = true;
+    pageError.value = null;
+    isFinanceDisabled.value = false;
+    needsKyc.value = false;
+    hasNoMethods.value = false;
+
+    final accountsFuture = loadAccounts();
+    final rowsFuture = _repository.getDepositRows();
+    final typesFuture = _repository.getPaymentTypes(
+      FinanceV2Repository.typeDeposit,
+    );
+    final rows = await rowsFuture;
+    final types = await typesFuture;
+    await accountsFuture;
+    if (isClosed) return;
+
+    final failure = rows.failureOrNull ?? _blockingFailure(types);
+    if (failure != null) {
+      pageError.value = failure.message;
+      isFinanceDisabled.value =
+          failure.kind == FinanceV2FailureKind.financeDisabled;
+      needsKyc.value = failure.kind == FinanceV2FailureKind.kycRequired;
+      isLoadingPage.value = false;
+      return;
+    }
+    if ((rows.valueOrNull ?? const <PaymentTypeOption>[]).isEmpty) {
+      pageError.value = _translate('fv2_no_deposit_methods');
+      hasNoMethods.value = true;
+      isLoadingPage.value = false;
+      return;
+    }
+
+    // Payment types only add labels and currencies: without them the amount
+    // is typed in USD.
+    final typeList = types.valueOrNull ?? const <PaymentTypeOption>[];
+    paymentTypes.assignAll(typeList);
+    currencies.assignAll(amountCurrencyOrder(typeList));
+    currency.value = currencies.first;
+    isLoadingPage.value = false;
+  }
 
   Future<void> loadAccounts() async {
     isLoadingAccounts.value = true;
@@ -164,7 +274,8 @@ class DepositAmountController extends GetxController {
 
     accounts.assignAll(loaded);
     final current = selectedAccount.value;
-    selectedAccount.value = loaded.firstWhereOrNull(
+    selectedAccount.value =
+        loaded.firstWhereOrNull(
           (account) => account.id == (current?.id ?? preselectedAccountId),
         ) ??
         loaded.firstOrNull;
@@ -172,68 +283,111 @@ class DepositAmountController extends GetxController {
   }
 
   void selectAccount(FinanceAccountOption account) {
-    if (isSubmitting.value) return;
+    if (isSubmitting.value || account.id == selectedAccount.value?.id) return;
     selectedAccount.value = account;
+    _hideOptions();
   }
 
   void onAmountChanged(String value) {
-    amountText.value = value.trim();
+    final text = value.trim();
+    if (text == amountText.value) return;
+    amountText.value = text;
     amountError.value = null;
-    cardErrors.clear();
-    _scheduleChannels();
+    _hideOptions();
   }
 
   void selectCurrency(String value) {
     if (isSubmitting.value || value == currency.value) return;
     currency.value = value;
     amountError.value = null;
-    cardErrors.clear();
-    _scheduleChannels();
+    _hideOptions();
+  }
+
+  /// Null shows every type.
+  void selectChip(String? type) {
+    if (isSubmitting.value) return;
+    selectedChip.value = type;
+    final picked = selectedChannel;
+    if (picked != null && !visibleChannels.contains(picked)) {
+      selectedSlug.value = null;
+    }
   }
 
   void selectChannel(String slug) {
+    if (isSubmitting.value) return;
     final channel = channels.firstWhereOrNull((item) => item.slug == slug);
     if (channel == null || !isSelectable(channel)) return;
     selectedSlug.value = slug;
   }
 
-  /// Loads the cards for the typed amount. Called after the debounce, by the
-  /// inline Retry and whenever a quote must be refreshed.
+  /// Puts the [nearest] amount into the field and hides the options; the
+  /// screen writes the returned text into the field, then calls
+  /// [fetchChannels]. Null when there is no such amount.
+  String? applyNearestAmount() {
+    final best = nearest;
+    if (best == null) return null;
+    final code = best.currency.toUpperCase();
+    if (currencies.contains(code)) currency.value = code;
+    final text = financeV2AmountInput(best.amount);
+    amountText.value = text;
+    amountError.value = null;
+    _hideOptions();
+    return text;
+  }
+
+  /// The call-to-action. Asks for the options until they are shown, then
+  /// continues with the picked one.
+  Future<DepositFlowAction> next() async {
+    if (selectedAccount.value == null || isSubmitting.value) {
+      return const DepositFlowNone();
+    }
+    if (!hasAmount) {
+      amountError.value = _translate('deposit_validation_amount');
+      return const DepositFlowNone();
+    }
+    if (!hasChannelsAnswer.value) {
+      await fetchChannels();
+      return const DepositFlowNone();
+    }
+    return continueDeposit();
+  }
+
+  /// Asks for the options of the typed amount. Called by Next, by Retry and
+  /// whenever a quote must be refreshed.
   Future<void> fetchChannels() async {
     if (!hasAmount) return;
     final request = ++_channelsRequest;
     isFetchingChannels.value = true;
     channelsError.value = null;
     canRetryChannels.value = true;
+    amountError.value = null;
 
     final result = await _repository.getChannels(
       type: FinanceV2Repository.typeDeposit,
-      paymentType: paymentType,
-      amount: amountText.value,
+      amount: normalizeDepositAmount(amountText.value),
       amountCurrency: currency.value,
     );
     if (request != _channelsRequest || isClosed) return;
 
     isFetchingChannels.value = false;
-    hasChannelsAnswer.value = true;
     switch (result) {
       case FinanceV2Ok<List<FinanceChannel>>(:final value):
         channels.assignAll(value);
+        hasChannelsAnswer.value = true;
         _selectEligible();
       case FinanceV2Err<List<FinanceChannel>>(:final failure):
+        channels.clear();
+        selectedSlug.value = null;
+        hasChannelsAnswer.value = false;
         _onChannelsFailure(failure);
     }
   }
 
-  /// Handles the call-to-action. Sends nothing when the quote is stale.
+  /// Continues with the picked option. Sends nothing when the quote is stale.
   ///
   /// The account, amount and currency are frozen into [submitSnapshot] here,
   /// so a resend or the details screen cannot pick up a later edit.
   Future<DepositFlowAction> continueDeposit() async {
-    if (!hasAmount) {
-      amountError.value = _translate('deposit_validation_amount');
-      return const DepositFlowNone();
-    }
     final channel = selectedChannel;
     final quote = channel?.quote;
     final account = selectedAccount.value;
@@ -257,8 +411,8 @@ class DepositAmountController extends GetxController {
   }
 
   /// Sends the deposit again with the quote the client accepted in the
-  /// quote-changed sheet. A second QUOTE_CHANGED only reloads the cards, and
-  /// so does a quote that ran out while the sheet was open.
+  /// quote-changed sheet. A second QUOTE_CHANGED only reloads the options,
+  /// and so does a quote that ran out while the sheet was open.
   Future<DepositFlowAction> confirmNewQuote(ChannelQuote quote) async {
     final channel = _channelAwaitingQuote;
     _channelAwaitingQuote = null;
@@ -270,59 +424,69 @@ class DepositAmountController extends GetxController {
     return _submit(channel, quote, isFirstAttempt: false);
   }
 
-  /// The quote-changed sheet was cancelled: show fresh cards.
+  /// The quote-changed sheet was cancelled: show fresh options.
   Future<void> dismissQuoteChange() async {
     _channelAwaitingQuote = null;
     await fetchChannels();
   }
 
-  void _scheduleChannels() {
-    _debounceTimer?.cancel();
-    // A newer amount makes the answer of a running call useless.
+  void _hideOptions() {
+    // A running call answers for values that are gone.
     _channelsRequest++;
     isFetchingChannels.value = false;
-
-    if (!hasAmount) {
-      isDebouncing.value = false;
-      hasChannelsAnswer.value = false;
-      channelsError.value = null;
-      channels.clear();
-      selectedSlug.value = null;
-      return;
-    }
-    isDebouncing.value = true;
-    _debounceTimer = Timer(debounce, () {
-      isDebouncing.value = false;
-      fetchChannels();
-    });
+    hasChannelsAnswer.value = false;
+    channelsError.value = null;
+    canRetryChannels.value = true;
+    channels.clear();
+    cardErrors.clear();
+    selectedSlug.value = null;
   }
 
-  /// Keeps the current card when it can still be picked, else takes the first
-  /// eligible one.
+  /// Keeps the current option when it can still be picked; otherwise picks
+  /// the only one there is, and nothing when there are several.
   void _selectEligible() {
-    final current = selectedChannel;
-    if (current != null && isSelectable(current)) return;
-    selectedSlug.value = channels.firstWhereOrNull(isSelectable)?.slug;
+    if (selectedChannel != null) return;
+    final selectable = listing.open.where(isSelectable).toList();
+    selectedSlug.value = selectable.length == 1 ? selectable.single.slug : null;
+  }
+
+  FinanceV2Failure? _blockingFailure(
+    FinanceV2Result<List<PaymentTypeOption>> types,
+  ) {
+    final failure = types.failureOrNull;
+    if (failure == null) return null;
+    final blocks =
+        failure.kind == FinanceV2FailureKind.financeDisabled ||
+        failure.kind == FinanceV2FailureKind.kycRequired;
+    return blocks ? failure : null;
   }
 
   void _onChannelsFailure(FinanceV2Failure failure) {
-    channels.clear();
-    selectedSlug.value = null;
     switch (failure.kind) {
       case FinanceV2FailureKind.kycRequired:
         channelsError.value = failure.message;
         kycRequired.value = true;
       case FinanceV2FailureKind.financeDisabled:
+      case FinanceV2FailureKind.tooManyRequests:
+        // Next stays enabled, so the client can try again later.
         channelsError.value = failure.message;
         canRetryChannels.value = false;
       case FinanceV2FailureKind.amountError:
-        amountError.value = failure.message;
+        amountError.value = _amountMessage(failure);
       case FinanceV2FailureKind.quoteChanged:
       case FinanceV2FailureKind.fieldError:
+      case FinanceV2FailureKind.addressError:
       case FinanceV2FailureKind.otpInvalid:
       case FinanceV2FailureKind.other:
         channelsError.value = failure.message;
     }
+  }
+
+  String _amountMessage(FinanceV2Failure failure) {
+    final own = failure.messageFor(_amountField);
+    if (own != null && own.isNotEmpty) return own;
+    if (failure.message.isNotEmpty) return failure.message;
+    return failure.fieldErrors.values.firstOrNull ?? '';
   }
 
   Future<DepositFlowAction> _submit(
@@ -350,10 +514,10 @@ class DepositAmountController extends GetxController {
         return switch (value.nextStep) {
           DepositNextStep.redirect => DepositFlowRedirect(value),
           DepositNextStep.details => DepositFlowShowDetails(
-              channel: channel,
-              quote: quote,
-              result: value,
-            ),
+            channel: channel,
+            quote: quote,
+            result: value,
+          ),
           DepositNextStep.created => DepositFlowCreated(message),
         };
       case FinanceV2Err<DepositSubmitResult>(:final failure):
@@ -387,6 +551,7 @@ class DepositAmountController extends GetxController {
         await fetchChannels();
         return const DepositFlowRatesUpdated();
       case FinanceV2FailureKind.financeDisabled:
+      case FinanceV2FailureKind.tooManyRequests:
         return DepositFlowMessage(failure.message);
       case FinanceV2FailureKind.amountError:
         // fetchChannels bumps the counter once when it runs; any other value
@@ -395,12 +560,15 @@ class DepositAmountController extends GetxController {
             hasAmount ? _channelsRequest + 1 : _channelsRequest;
         await fetchChannels();
         if (!isClosed && expectedRequest == _channelsRequest) {
-          amountError.value = failure.message;
+          amountError.value = _amountMessage(failure);
         }
         return const DepositFlowNone();
       case FinanceV2FailureKind.fieldError:
+      case FinanceV2FailureKind.addressError:
       case FinanceV2FailureKind.otpInvalid:
       case FinanceV2FailureKind.other:
+        // The option goes back to the list, marked; the amount and account
+        // stay as they are.
         cardErrors[channel.slug] = failure.message;
         selectedSlug.value = null;
         _selectEligible();

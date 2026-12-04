@@ -6,12 +6,26 @@ class ApiResponse<T> {
   final String? message;
   final T? data;
 
-  ApiResponse({required this.success, this.message, this.data});
+  /// HTTP status of the answer; null when no answer came back.
+  final int? statusCode;
 
-  factory ApiResponse.success(T data) => ApiResponse(success: true, data: data);
+  ApiResponse({
+    required this.success,
+    this.message,
+    this.data,
+    this.statusCode,
+  });
 
-  factory ApiResponse.error(String message, {T? data}) =>
-      ApiResponse(success: false, message: message, data: data);
+  factory ApiResponse.success(T data, {int? statusCode}) =>
+      ApiResponse(success: true, data: data, statusCode: statusCode);
+
+  factory ApiResponse.error(String message, {T? data, int? statusCode}) =>
+      ApiResponse(
+        success: false,
+        message: message,
+        data: data,
+        statusCode: statusCode,
+      );
 }
 
 /// One file + metadata for multi-file uploads.

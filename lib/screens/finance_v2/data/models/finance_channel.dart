@@ -1,5 +1,51 @@
 import 'finance_v2_json.dart';
 
+/// The amount range of a card. A max of 0 means no upper limit.
+class ChannelLimits {
+  final double minUsd;
+  final double maxUsd;
+  final double minLocal;
+  final double maxLocal;
+
+  /// Currency of [minLocal] / [maxLocal].
+  final String currency;
+
+  const ChannelLimits({
+    this.minUsd = 0,
+    this.maxUsd = 0,
+    this.minLocal = 0,
+    this.maxLocal = 0,
+    this.currency = '',
+  });
+
+  factory ChannelLimits.fromJson(Map<String, dynamic> json) {
+    return ChannelLimits(
+      minUsd: jsonDouble(json['min_usd']),
+      maxUsd: jsonDouble(json['max_usd']),
+      minLocal: jsonDouble(json['min_local']),
+      maxLocal: jsonDouble(json['max_local']),
+      currency: jsonString(json['currency']),
+    );
+  }
+
+  /// Null when [json] is not a limits object.
+  static ChannelLimits? tryParse(dynamic json) {
+    final map = jsonMap(json);
+    if (map.isEmpty) return null;
+    return ChannelLimits.fromJson(map);
+  }
+
+  /// The minimum in [local] currency or in USD.
+  double minIn({required bool local}) => local ? minLocal : minUsd;
+
+  /// The maximum in [local] currency or in USD; 0 when there is none.
+  double maxIn({required bool local}) => local ? maxLocal : maxUsd;
+
+  /// The currency of [minIn] / [maxIn].
+  String currencyIn({required bool local}) =>
+      local && currency.isNotEmpty ? currency : 'USD';
+}
+
 /// The server-priced quote of a channel card. The app does no fee or rate
 /// maths: the display strings are shown as they come.
 class ChannelQuote {
@@ -18,6 +64,20 @@ class ChannelQuote {
   /// figures before submit.
   final bool adjusted;
 
+  /// Code of the currency the card pays or receives in (INR, USD ...).
+  final String currency;
+  final String currencyMode;
+
+  /// False for a USD card: nothing is converted.
+  final bool converts;
+
+  /// Decimal strings as sent ("9700.00").
+  final String amountUsd;
+  final String payUsd;
+  final String grossLocal;
+  final String netLocal;
+  final ChannelLimits? limits;
+
   const ChannelQuote({
     required this.quoteId,
     this.expiresAt,
@@ -27,6 +87,14 @@ class ChannelQuote {
     this.feeLine = '',
     this.feeLabel = '',
     this.adjusted = false,
+    this.currency = '',
+    this.currencyMode = '',
+    this.converts = false,
+    this.amountUsd = '',
+    this.payUsd = '',
+    this.grossLocal = '',
+    this.netLocal = '',
+    this.limits,
   });
 
   factory ChannelQuote.fromJson(Map<String, dynamic> json) {
@@ -40,6 +108,14 @@ class ChannelQuote {
       feeLine: jsonString(display['fee_line']),
       feeLabel: jsonString(jsonMap(json['fee'])['label']),
       adjusted: jsonBool(json['adjusted']),
+      currency: jsonString(json['currency']),
+      currencyMode: jsonString(json['currency_mode']),
+      converts: jsonBool(json['converts']),
+      amountUsd: jsonString(json['amount_usd']),
+      payUsd: jsonString(json['pay_usd']),
+      grossLocal: jsonString(json['gross_local']),
+      netLocal: jsonString(json['net_local']),
+      limits: ChannelLimits.tryParse(json['limits']),
     );
   }
 
@@ -85,6 +161,9 @@ class FinanceChannel {
   final String uptoLabel;
   final ChannelQuote? quote;
 
+  /// The card's own limits (sent on refused cards), else the quote's.
+  final ChannelLimits? limits;
+
   const FinanceChannel({
     required this.slug,
     this.name = '',
@@ -101,15 +180,17 @@ class FinanceChannel {
     this.averageLabel = '',
     this.uptoLabel = '',
     this.quote,
+    this.limits,
   });
 
   factory FinanceChannel.fromJson(Map<String, dynamic> json) {
     final label = jsonString(json['label']);
     final icon = jsonString(json['icon']);
+    final quote = ChannelQuote.tryParse(json['quote']);
     return FinanceChannel(
       slug: jsonString(json['slug']),
       name: label.isEmpty ? jsonString(json['name']) : label,
-      logo: icon.isEmpty ? jsonString(json['logo']) : icon,
+      logo: logoUrl(icon.isEmpty ? jsonString(json['logo']) : icon),
       paymentType: jsonString(json['payment_type']),
       eligible: jsonBool(json['eligible']),
       reason: jsonString(json['reason']),
@@ -121,8 +202,17 @@ class FinanceChannel {
       verificationReq: jsonBool(json['verification_req']),
       averageLabel: jsonString(json['average_label']),
       uptoLabel: jsonString(json['upto_label']),
-      quote: ChannelQuote.tryParse(json['quote']),
+      quote: quote,
+      limits: ChannelLimits.tryParse(json['limits']) ?? quote?.limits,
     );
+  }
+
+  /// An icon URL ending in `getimgs/` has no file: the broker set no
+  /// picture, so the default icon is shown instead.
+  static String logoUrl(String url) {
+    final trimmed = url.trim();
+    final path = trimmed.replaceFirst(RegExp(r'/+$'), '');
+    return path.endsWith('/getimgs') || path == 'getimgs' ? '' : trimmed;
   }
 
   /// True when the card can be picked and submitted.

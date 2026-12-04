@@ -7,8 +7,9 @@ class UserWithdrawalMethod {
   final String withdrawalSlug;
   final String id;
 
-  /// bank | upi | crypto | card.
+  /// bank | upi | crypto | card | local.
   final String withdrawalMethod;
+  final String holderName;
   final String upiAddress;
   final String bankAccountNo;
   final String bankName;
@@ -21,6 +22,7 @@ class UserWithdrawalMethod {
     required this.withdrawalSlug,
     this.id = '',
     this.withdrawalMethod = '',
+    this.holderName = '',
     this.upiAddress = '',
     this.bankAccountNo = '',
     this.bankName = '',
@@ -35,6 +37,7 @@ class UserWithdrawalMethod {
       withdrawalSlug: jsonString(json['withdrawal_slug']),
       id: jsonString(json['id']),
       withdrawalMethod: jsonString(json['withdrawal_method']),
+      holderName: jsonString(json['holder_name']),
       upiAddress: jsonString(json['upi_address']),
       bankAccountNo: jsonString(json['bank_account_no']),
       bankName: jsonString(json['bank_name']),
@@ -52,15 +55,16 @@ class UserWithdrawalMethod {
     return normalized.isEmpty || normalized == 'approved' || normalized == '1';
   }
 
-  /// The line to show under "Pay to".
-  String get primaryLabel {
+  /// Bank name and account number, UPI address, crypto address, or card
+  /// brand and last 4; else the holder name. Empty when there is nothing to
+  /// show, so the caller can fall back to the type label.
+  String get displayLabel {
+    if (bankAccountNo.isNotEmpty) {
+      return bankName.isEmpty ? bankAccountNo : '$bankName ($bankAccountNo)';
+    }
     if (upiAddress.isNotEmpty) return upiAddress;
-    if (bankAccountNo.isNotEmpty) return bankAccountNo;
     if (cryptoAddress.isNotEmpty) return cryptoAddress;
-    if (cardLast4.isNotEmpty) return '•••• $cardLast4';
-    return withdrawalSlug;
+    if (cardLast4.isNotEmpty) return '$cardBrand •••• $cardLast4'.trim();
+    return holderName;
   }
-
-  /// Bank name or card brand, when there is one.
-  String get secondaryLabel => bankName.isNotEmpty ? bankName : cardBrand;
 }

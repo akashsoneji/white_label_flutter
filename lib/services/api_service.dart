@@ -136,7 +136,7 @@ class ApiService {
         return errorResponse;
       }
 
-      return _parseApiResponse(response.body);
+      return _parseApiResponse(response.body, statusCode: response.statusCode);
     } catch (e, t) {
       _logError('GET', endpoint, e, t);
       return _handleError(e);
@@ -250,7 +250,7 @@ class ApiService {
         return errorResponse;
       }
 
-      return _parseApiResponse(response.body);
+      return _parseApiResponse(response.body, statusCode: response.statusCode);
     } catch (e, t) {
       _logError('POST', endpoint, e, t);
       return _handleError(e);
@@ -328,7 +328,7 @@ class ApiService {
         return errorResponse;
       }
 
-      return _parseApiResponse(response.body);
+      return _parseApiResponse(response.body, statusCode: response.statusCode);
     } catch (e, t) {
       _logError('PUT', endpoint, e, t);
       return _handleError(e);
@@ -379,7 +379,7 @@ class ApiService {
         return errorResponse;
       }
 
-      return _parseApiResponse(response.body);
+      return _parseApiResponse(response.body, statusCode: response.statusCode);
     } catch (e, t) {
       _logError('PATCH', endpoint, e, t);
       return _handleError(e);
@@ -448,7 +448,7 @@ class ApiService {
         return errorResponse;
       }
 
-      return _parseApiResponse(response.body);
+      return _parseApiResponse(response.body, statusCode: response.statusCode);
     } catch (e, t) {
       _logError('DELETE', endpoint, e, t);
       return _handleError(e);
@@ -488,7 +488,7 @@ class ApiService {
         return _handleError(response);
       }
 
-      return _parseApiResponse(response.body);
+      return _parseApiResponse(response.body, statusCode: response.statusCode);
     } catch (e, t) {
       _logError('POST_FORM', endpoint, e, t);
       return _handleError(e);
@@ -545,7 +545,7 @@ class ApiService {
         return _handleError(response);
       }
 
-      return _parseApiResponse(response.body);
+      return _parseApiResponse(response.body, statusCode: response.statusCode);
     } catch (e, t) {
       _logError('POST_FORM_FILE', endpoint, e, t);
       return _handleError(e);
@@ -553,7 +553,7 @@ class ApiService {
   }
 
   /// Helper method to parse API response and check status
-  static ApiResponse _parseApiResponse(String responseBody) {
+  static ApiResponse _parseApiResponse(String responseBody, {int? statusCode}) {
     try {
       final responseData = jsonDecode(responseBody);
 
@@ -631,7 +631,11 @@ class ApiService {
           print('   Has Success Field: $hasSuccessField');
           print('   Returning error with message: $message');
 
-          return ApiResponse.error(message, data: validErrorData);
+          return ApiResponse.error(
+            message,
+            data: validErrorData,
+            statusCode: statusCode,
+          );
         }
 
         // API returned status: true or success: true, return success
@@ -639,14 +643,17 @@ class ApiService {
         print('   Message: $message');
         print('   Status: $apiStatus');
         print('   Success: $apiSuccess');
-        return ApiResponse.success(responseData);
+        return ApiResponse.success(responseData, statusCode: statusCode);
       }
 
-      return ApiResponse.success(responseData);
+      return ApiResponse.success(responseData, statusCode: statusCode);
     } catch (e) {
       print('❌ Error parsing API response: $e');
       print('   Response body: $responseBody');
-      return ApiResponse.error('Failed to parse response: $e');
+      return ApiResponse.error(
+        'Failed to parse response: $e',
+        statusCode: statusCode,
+      );
     }
   }
 
@@ -1169,6 +1176,7 @@ class ApiService {
       final responseData = json.decode(response.body);
       file.delete();
       return ApiResponse(
+        statusCode: response.statusCode,
         success: responseData['status'] as bool,
         message:
             responseData['message'] ?? 'Deposit request created successfully',

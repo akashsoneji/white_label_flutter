@@ -13,11 +13,14 @@ import 'package:crm_app/widgets/custom_toast.dart';
 import '../../data/finance_v2_repository.dart';
 import '../../data/models/deposit_method_detail.dart';
 import '../../data/models/deposit_submit_result.dart';
+import '../../data/models/finance_channel.dart';
+import '../shared/finance_v2_format.dart';
 import '../widgets/copyable_info_row.dart';
 import '../widgets/finance_v2_error_retry.dart';
 import '../widgets/finance_v2_primary_button.dart';
 import '../widgets/finance_v2_scaffold.dart';
 import '../widgets/finance_v2_shimmer.dart';
+import '../widgets/finance_v2_summary_card.dart';
 import '../widgets/proof_upload_tile.dart';
 import '../widgets/quote_changed_sheet.dart';
 import 'deposit_details_controller.dart';
@@ -93,9 +96,9 @@ class _DepositDetailsScreenState extends State<DepositDetailsScreen> {
       final picked = switch (source) {
         _ProofSource.gallery => await FilePicker.pickFile(type: FileType.image),
         _ProofSource.file => await FilePicker.pickFile(
-            type: FileType.custom,
-            allowedExtensions: _proofFileExtensions,
-          ),
+          type: FileType.custom,
+          allowedExtensions: _proofFileExtensions,
+        ),
       };
       final path = picked?.path;
       if (path == null) return;
@@ -158,9 +161,10 @@ class _DepositDetailsScreenState extends State<DepositDetailsScreen> {
         );
       case DepositFlowCreated(:final message):
         CustomToastService.showSuccess(
-          message: message.isNotEmpty
-              ? message
-              : TranslationUtils.tr('fv2_deposit_submitted'),
+          message:
+              message.isNotEmpty
+                  ? message
+                  : TranslationUtils.tr('fv2_deposit_submitted'),
         );
         openDepositTransactionHistory();
       case DepositFlowKyc():
@@ -192,55 +196,55 @@ class _DepositDetailsScreenState extends State<DepositDetailsScreen> {
         if (!didPop) _onBack();
       },
       child: FinanceV2Scaffold(
-        title: channelName.isNotEmpty
-            ? channelName
-            : TranslationUtils.tr('deposit'),
+        title:
+            channelName.isNotEmpty
+                ? channelName
+                : TranslationUtils.tr('deposit'),
         onBack: _onBack,
-        bottomCta: submitted != null
-            ? FinanceV2PrimaryButton(
-                label: TranslationUtils.tr(
-                  'cregis_address_screen_go_to_transaction_history',
+        bottomCta:
+            submitted != null
+                ? FinanceV2PrimaryButton(
+                  label: TranslationUtils.tr(
+                    'cregis_address_screen_go_to_transaction_history',
+                  ),
+                  onPressed: openDepositTransactionHistory,
+                )
+                : Obx(
+                  () => FinanceV2PrimaryButton(
+                    label: TranslationUtils.tr('common_submit'),
+                    onPressed: _onSubmit,
+                    isLoading: _controller.isSubmitting.value,
+                    enabled: _controller.canSubmit,
+                  ),
                 ),
-                onPressed: openDepositTransactionHistory,
-              )
-            : Obx(
-                () => FinanceV2PrimaryButton(
-                  label: TranslationUtils.tr('common_submit'),
-                  onPressed: _onSubmit,
-                  isLoading: _controller.isSubmitting.value,
-                  enabled: _controller.canSubmit,
-                ),
-              ),
-        body: submitted != null
-            ? _SubmittedBody(
-                youPay: widget.args.quote.youPay,
-                result: submitted,
-              )
-            : Obx(() {
-                final detail = _controller.detail.value;
-                final loadError = _controller.loadError.value;
-                if (_controller.isLoading.value) {
-                  return Padding(
-                    padding: EdgeInsets.only(top: 12.h),
-                    child: const Align(
-                      alignment: Alignment.topCenter,
-                      child: FinanceV2Shimmer.form(),
-                    ),
+        body:
+            submitted != null
+                ? _SubmittedBody(args: widget.args, result: submitted)
+                : Obx(() {
+                  final detail = _controller.detail.value;
+                  final loadError = _controller.loadError.value;
+                  if (_controller.isLoading.value) {
+                    return Padding(
+                      padding: EdgeInsets.only(top: 12.h),
+                      child: const Align(
+                        alignment: Alignment.topCenter,
+                        child: FinanceV2Shimmer.form(),
+                      ),
+                    );
+                  }
+                  if (detail == null) {
+                    return FinanceV2ErrorRetry(
+                      message: loadError ?? '',
+                      onRetry: _controller.load,
+                    );
+                  }
+                  return _DetailsForm(
+                    controller: _controller,
+                    detail: detail,
+                    keyFor: _keyFor,
+                    onPickProof: _pickProof,
                   );
-                }
-                if (detail == null) {
-                  return FinanceV2ErrorRetry(
-                    message: loadError ?? '',
-                    onRetry: _controller.load,
-                  );
-                }
-                return _DetailsForm(
-                  controller: _controller,
-                  detail: detail,
-                  keyFor: _keyFor,
-                  onPickProof: _pickProof,
-                );
-              }),
+                }),
       ),
     );
   }
@@ -265,12 +269,16 @@ class _ProofSourceSheet extends StatelessWidget {
           SizedBox(height: 8.h),
           _ProofSourceTile(
             icon: Icons.photo_library_outlined,
-            label: TranslationUtils.tr('deposit_instruction_choose_from_gallery'),
+            label: TranslationUtils.tr(
+              'deposit_instruction_choose_from_gallery',
+            ),
             source: _ProofSource.gallery,
           ),
           _ProofSourceTile(
             icon: Icons.insert_drive_file_outlined,
-            label: TranslationUtils.tr('deposit_instruction_screen_upload_file'),
+            label: TranslationUtils.tr(
+              'deposit_instruction_screen_upload_file',
+            ),
             source: _ProofSource.file,
           ),
           SizedBox(height: 8.h),
@@ -353,64 +361,53 @@ class _DiscardDialog extends StatelessWidget {
   }
 }
 
-/// The amount to pay, as the server quoted it.
+/// The deposit as the server quoted it.
 class _SummaryStrip extends StatelessWidget {
-  final String youPay;
+  final DepositDetailsArgs args;
+  final ChannelQuote quote;
 
-  const _SummaryStrip({required this.youPay});
+  const _SummaryStrip({required this.args, required this.quote});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Text(
-            TranslationUtils.tr('fv2_you_pay'),
-            style: AppTextStyles.bodyText.copyWith(
-              color: AppColors.textGrey,
-              fontSize: 12.sp,
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Text(
-              youPay,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.end,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.bodyText.copyWith(
-                color: AppColors.textPrimary,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return FinanceV2SummaryCard(
+      rows: <FinanceV2SummaryRow>[
+        FinanceV2SummaryRow(
+          TranslationUtils.tr('fv2_you_pay'),
+          quote.youPay,
+          emphasize: true,
+        ),
+        FinanceV2SummaryRow(
+          TranslationUtils.tr('fv2_deposit_to'),
+          args.accountLabel,
+        ),
+        FinanceV2SummaryRow(
+          TranslationUtils.tr('fee'),
+          quote.feeLine.isNotEmpty ? quote.feeLine : quote.feeLabel,
+        ),
+        FinanceV2SummaryRow(TranslationUtils.tr('fv2_credited'), quote.youGet),
+        FinanceV2SummaryRow(
+          TranslationUtils.tr('fv2_processing_time'),
+          financeV2ProcessingText(args.channel) ?? '',
+        ),
+      ],
     );
   }
 }
 
 /// Shown when the deposit already exists: where to pay and the reference.
 class _SubmittedBody extends StatelessWidget {
-  final String youPay;
+  final DepositDetailsArgs args;
   final DepositSubmitResult result;
 
-  const _SubmittedBody({required this.youPay, required this.result});
+  const _SubmittedBody({required this.args, required this.result});
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: EdgeInsets.symmetric(vertical: 12.h),
       children: [
-        _SummaryStrip(youPay: youPay),
+        _SummaryStrip(args: args, quote: args.quote),
         SizedBox(height: 8.h),
         if (result.referenceNumber.isNotEmpty)
           CopyableInfoRow(
@@ -456,7 +453,7 @@ class _DetailsForm extends StatelessWidget {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.symmetric(vertical: 12.h),
       children: [
-        _SummaryStrip(youPay: controller.quote.value.youPay),
+        _SummaryStrip(args: controller.args, quote: controller.quote.value),
         if (detail.payLines.isNotEmpty) SizedBox(height: 8.h),
         for (final line in detail.payLines)
           CopyableInfoRow(
@@ -468,13 +465,14 @@ class _DetailsForm extends StatelessWidget {
           _InstructionCard(
             text: detail.instructions,
             // With nothing else to pay to, the instructions are the details.
-            initiallyExpanded:
-                detail.payLines.isEmpty && detail.qrPath.isEmpty,
+            initiallyExpanded: detail.payLines.isEmpty && detail.qrPath.isEmpty,
           ),
         ],
         if (detail.qrPath.isNotEmpty) ...[
           gap,
-          _FieldLabel(text: TranslationUtils.tr('deposit_instruction_screen_qr_code')),
+          _FieldLabel(
+            text: TranslationUtils.tr('deposit_instruction_screen_qr_code'),
+          ),
           SizedBox(height: 8.h),
           DepositQrImage(qrPath: detail.qrPath),
         ],
@@ -527,8 +525,8 @@ class _DetailsForm extends StatelessWidget {
             field: field,
             controller: controller.payerControllers[field.key],
             errorText: controller.errorFor(field.fieldName),
-            onOptionPicked: (value) =>
-                controller.selectPayerValue(field, value),
+            onOptionPicked:
+                (value) => controller.selectPayerValue(field, value),
           ),
         ],
       ],
@@ -580,10 +578,14 @@ class _InstructionCard extends StatelessWidget {
   const _InstructionCard({required this.text, this.initiallyExpanded = false});
 
   /// Instructions may come as rich text; tags are dropped, the wording stays.
-  String get _plainText => text
-      .replaceAll(RegExp(r'<br\s*/?>|</p>|</li>', caseSensitive: false), '\n')
-      .replaceAll(RegExp(r'<[^>]*>'), '')
-      .trim();
+  String get _plainText =>
+      text
+          .replaceAll(
+            RegExp(r'<br\s*/?>|</p>|</li>', caseSensitive: false),
+            '\n',
+          )
+          .replaceAll(RegExp(r'<[^>]*>'), '')
+          .trim();
 
   @override
   Widget build(BuildContext context) {
@@ -734,36 +736,36 @@ class _PayerInput extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
       ),
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: ListView(
-          shrinkWrap: true,
-          padding: EdgeInsets.symmetric(vertical: 8.h),
-          children: [
-            for (final option in field.options)
-              ListTile(
-                dense: true,
-                title: Text(
-                  option.label.isNotEmpty ? option.label : option.value,
-                  style: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textPrimary,
-                    fontSize: 14.sp,
+      builder:
+          (sheetContext) => SafeArea(
+            top: false,
+            child: ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              children: [
+                for (final option in field.options)
+                  ListTile(
+                    dense: true,
+                    title: Text(
+                      option.label.isNotEmpty ? option.label : option.value,
+                      style: AppTextStyles.bodyText.copyWith(
+                        color: AppColors.textPrimary,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+                    onTap: () => Navigator.of(sheetContext).pop(option.value),
                   ),
-                ),
-                onTap: () => Navigator.of(sheetContext).pop(option.value),
-              ),
-          ],
-        ),
-      ),
+              ],
+            ),
+          ),
     );
     if (picked != null) onOptionPicked(picked);
   }
 
   @override
   Widget build(BuildContext context) {
-    final label = field.label.isNotEmpty
-        ? field.label
-        : depositPayLineLabel(field.key);
+    final label =
+        field.label.isNotEmpty ? field.label : depositPayLineLabel(field.key);
     final input = _TextInput(
       label: label,
       controller: controller,
