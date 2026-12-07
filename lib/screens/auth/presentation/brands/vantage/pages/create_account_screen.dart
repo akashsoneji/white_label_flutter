@@ -8,6 +8,7 @@ import 'package:crm_app/flavor_config.dart';
 import 'package:crm_app/routes/app_pages.dart';
 import 'package:crm_app/screens/auth/view_models/auth_view_model.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:crm_app/services/referral_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
@@ -39,6 +40,7 @@ class _VantageCreateAccountScreenState
   final _lastNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
+  final _referrerController = TextEditingController();
   final _passwordController = TextEditingController();
 
   String _selectedCountryCode = '';
@@ -53,6 +55,12 @@ class _VantageCreateAccountScreenState
   final AuthController _authController = Get.find<AuthController>();
   final LanguageService _languageService = Get.find<LanguageService>();
   bool _enableBiometricAfterRegister = false;
+  final ReferralService? _referralService =
+      Get.isRegistered<ReferralService>() ? Get.find<ReferralService>() : null;
+  Worker? _referralWorker;
+
+  /// The referrer field is only shown when a deep link supplied a code.
+  bool get _hasLinkReferral => _referralService?.pending.value != null;
 
   // Apple 5.1.1(v): Proactive must not require a phone number at signup on
   // iOS. Android (and every other platform) keeps the phone mandatory.
@@ -66,10 +74,23 @@ class _VantageCreateAccountScreenState
     super.initState();
     _addListeners();
     _setDeviceCountry();
+    final referralService = _referralService;
+    if (referralService != null) {
+      _referrerController.text = referralService.pending.value?.code ?? '';
+      // A link opened while this screen is visible still fills the field.
+      _referralWorker = ever<PendingReferral?>(referralService.pending, (
+        referral,
+      ) {
+        if (!mounted || referral == null) return;
+        setState(() => _referrerController.text = referral.code);
+      });
+    }
   }
 
   @override
   void dispose() {
+    _referralWorker?.dispose();
+    _referrerController.dispose();
     _firstNameController.dispose();
     _lastNameController.dispose();
     _phoneController.dispose();
@@ -178,6 +199,13 @@ class _VantageCreateAccountScreenState
     if (otp != null && otp.isNotEmpty) {
       data['otp'] = otp;
     }
+    final referrerCode = _referrerController.text.trim();
+    if (referrerCode.isNotEmpty) {
+      data['ib_affiliate_refcode'] = referrerCode;
+      data.addAll(
+        _referralService?.registrationFieldsFor(referrerCode) ?? const {},
+      );
+    }
     return data;
   }
 
@@ -205,7 +233,8 @@ class _VantageCreateAccountScreenState
   Future<void> _verifyOtpAndCompleteRegistration(String otp) async {
     try {
       final registrationData = Map<String, dynamic>.from(
-        _registrationData ?? _buildRegistrationData(registerEventType: 'register'),
+        _registrationData ??
+            _buildRegistrationData(registerEventType: 'register'),
       );
       registrationData['register_event_type'] = 'verifyOtp';
       registrationData['otp'] = otp;
@@ -215,6 +244,8 @@ class _VantageCreateAccountScreenState
       );
       if (!mounted) return;
       if (otpVerified) {
+        await _referralService?.clear();
+        if (!mounted) return;
         Navigator.of(context).pop();
 
         if (_enableBiometricAfterRegister) {
@@ -237,13 +268,17 @@ class _VantageCreateAccountScreenState
         Get.offAllNamed(AppPages.ACCOUNT_CREATED);
       }
     } catch (e) {
-      CustomToastService.showError(title: _languageService.tr('trading_error'), message: '$e');
+      CustomToastService.showError(
+        title: _languageService.tr('trading_error'),
+        message: '$e',
+      );
     }
   }
 
   Future<void> _resendRegistrationOtp() async {
     final resendData = Map<String, dynamic>.from(
-      _registrationData ?? _buildRegistrationData(registerEventType: 'register'),
+      _registrationData ??
+          _buildRegistrationData(registerEventType: 'register'),
     );
     resendData.remove('otp');
     resendData['register_event_type'] = 'register';
@@ -275,219 +310,233 @@ class _VantageCreateAccountScreenState
   Widget build(BuildContext context) {
     return VantageAuthScaffold(
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              _languageService.tr('create_account_screen_title'),
-              style: AppTextStyles.bodyText.copyWith(
-                color: VantageAuthTheme.text,
-                fontSize: 24.sp,
-                fontWeight: FontWeight.w800,
-              ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _languageService.tr('create_account_screen_title'),
+            style: AppTextStyles.bodyText.copyWith(
+              color: VantageAuthTheme.text,
+              fontSize: 24.sp,
+              fontWeight: FontWeight.w800,
             ),
-            SizedBox(height: 18.h),
-            VantagePillTextField(
-              controller: _firstNameController,
-              hintText: _languageService.tr('create_account_screen_first_name'),
-              prefixIcon: Icon(Icons.person_outline_rounded),
-            ),
-            SizedBox(height: 10.h),
-            VantagePillTextField(
-              controller: _lastNameController,
-              hintText: _languageService.tr('create_account_screen_last_name'),
-              prefixIcon: Icon(Icons.person_outline_rounded),
-            ),
-            SizedBox(height: 10.h),
-            Row(
-              children: [
-                InkWell(
-                  onTap: _showCountryPicker,
-                  borderRadius: BorderRadius.circular(24.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14.w,
-                      vertical: 12.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: VantageAuthTheme.fieldFill,
-                      borderRadius: BorderRadius.circular(24.r),
-                      border: Border.all(color: VantageAuthTheme.fieldBorder),
-                    ),
-                    child: Text(
-                      _selectedCountryFlag.isNotEmpty
-                          ? _selectedCountryFlag
-                          : '🌐',
-                      style: AppTextStyles.bodyText.copyWith(fontSize: 16.sp),
-                    ),
+          ),
+          SizedBox(height: 18.h),
+          VantagePillTextField(
+            controller: _firstNameController,
+            hintText: _languageService.tr('create_account_screen_first_name'),
+            prefixIcon: Icon(Icons.person_outline_rounded),
+          ),
+          SizedBox(height: 10.h),
+          VantagePillTextField(
+            controller: _lastNameController,
+            hintText: _languageService.tr('create_account_screen_last_name'),
+            prefixIcon: Icon(Icons.person_outline_rounded),
+          ),
+          SizedBox(height: 10.h),
+          Row(
+            children: [
+              InkWell(
+                onTap: _showCountryPicker,
+                borderRadius: BorderRadius.circular(24.r),
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 12.h,
                   ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: TextFormField(
-                    controller: _phoneController,
-                    keyboardType: TextInputType.phone,
-                    autovalidateMode: AutovalidateMode.disabled,
-                    inputFormatters: [LengthLimitingTextInputFormatter(20)],
-                    onChanged: (_) => _validateForm(),
-                    decoration: VantageAuthTheme.pillDecoration(
-                      hintText: _languageService.tr(
-                        _isPhoneOptional
-                            ? 'create_account_screen_phone_number_optional'
-                            : 'create_account_screen_phone_number',
-                      ),
-                    ),
+                  decoration: BoxDecoration(
+                    color: VantageAuthTheme.fieldFill,
+                    borderRadius: BorderRadius.circular(24.r),
+                    border: Border.all(color: VantageAuthTheme.fieldBorder),
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: 10.h),
-            VantagePillTextField(
-              controller: _emailController,
-              hintText: _languageService.tr('create_account_screen_email'),
-              keyboardType: TextInputType.emailAddress,
-              prefixIcon: Icon(Icons.mail_outline_rounded),
-              onChanged: (_) => _validateForm(),
-            ),
-            SizedBox(height: 10.h),
-            VantagePillTextField(
-              controller: _passwordController,
-              hintText: _languageService.tr('create_account_screen_password'),
-              obscureText: !_passwordVisible,
-              prefixIcon: Icon(Icons.lock_outline_rounded),
-              suffixIcon: IconButton(
-                onPressed:
-                    () => setState(() => _passwordVisible = !_passwordVisible),
-                icon: Icon(
-                  _passwordVisible
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  color: AppColors.isDarkMode ? Colors.white : VantageAuthTheme.muted,
-                ),
-              ),
-              onChanged: (_) => _validateForm(),
-            ),
-            SizedBox(height: 16.h),
-            Row(
-              children: [
-                Checkbox(
-                  value: _enableBiometricAfterRegister,
-                  onChanged: (v) async {
-                    final value = v ?? false;
-                    if (!value) {
-                      setState(() => _enableBiometricAfterRegister = false);
-                      return;
-                    }
-
-                    final supported =
-                        await BiometricService.instance.isDeviceSupported();
-                    final enrolled =
-                        await BiometricService.instance.isEnrolled();
-                    if (!supported || !enrolled) {
-                      setState(() => _enableBiometricAfterRegister = false);
-                      return;
-                    }
-
-                    if (!mounted) return;
-                    setState(() => _enableBiometricAfterRegister = true);
-                  },
-                  activeColor: VantageAuthTheme.primary,
-                  checkColor: AppColors.isDarkMode ? Colors.black : Colors.white,
-                  side: BorderSide(
-                    color: AppColors.isDarkMode ? Colors.white : Colors.grey,
-                    width: 1.5,
-                  ),
-                ),
-                Expanded(
                   child: Text(
-                    _languageService.tr('biometric_enable_checkbox'),
-                    style: AppTextStyles.bodyText.copyWith(
-                      color: VantageAuthTheme.muted,
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
+                    _selectedCountryFlag.isNotEmpty
+                        ? _selectedCountryFlag
+                        : '🌐',
+                    style: AppTextStyles.bodyText.copyWith(fontSize: 16.sp),
+                  ),
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: TextFormField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  autovalidateMode: AutovalidateMode.disabled,
+                  inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                  onChanged: (_) => _validateForm(),
+                  decoration: VantageAuthTheme.pillDecoration(
+                    hintText: _languageService.tr(
+                      _isPhoneOptional
+                          ? 'create_account_screen_phone_number_optional'
+                          : 'create_account_screen_phone_number',
                     ),
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+          SizedBox(height: 10.h),
+          VantagePillTextField(
+            controller: _emailController,
+            hintText: _languageService.tr('create_account_screen_email'),
+            keyboardType: TextInputType.emailAddress,
+            prefixIcon: Icon(Icons.mail_outline_rounded),
+            onChanged: (_) => _validateForm(),
+          ),
+          SizedBox(height: 10.h),
+          VantagePillTextField(
+            controller: _passwordController,
+            hintText: _languageService.tr('create_account_screen_password'),
+            obscureText: !_passwordVisible,
+            prefixIcon: Icon(Icons.lock_outline_rounded),
+            suffixIcon: IconButton(
+              onPressed:
+                  () => setState(() => _passwordVisible = !_passwordVisible),
+              icon: Icon(
+                _passwordVisible
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color:
+                    AppColors.isDarkMode
+                        ? Colors.white
+                        : VantageAuthTheme.muted,
+              ),
             ),
-            SizedBox(height: 6.h),
-            Obx(() {
-              return VantagePrimaryButton(
-                text: _languageService.tr('create_account_screen_sign_up'),
-                isLoading: _authController.isLoading,
-                onPressed:
-                    !_isFormValid || _authController.isLoading
-                        ? null
-                        : _startRegistration,
-              );
-            }),
-            SizedBox(height: 10.h),
-            TextButton(
-              onPressed: () => Get.offAllNamed(AppPages.LOGIN),
-              child: Text.rich(
-                TextSpan(
-                  text: _languageService.tr('create_account_screen_already_have_account'),
+            onChanged: (_) => _validateForm(),
+          ),
+          // if (_hasLinkReferral) ...[
+          //   SizedBox(height: 10.h),
+          //   VantagePillTextField(
+          //     controller: _referrerController,
+          //     hintText: _languageService.tr('auth_referrer_code'),
+          //     prefixIcon: Icon(Icons.group_add_outlined),
+          //   ),
+          // ],
+          SizedBox(height: 16.h),
+          Row(
+            children: [
+              Checkbox(
+                value: _enableBiometricAfterRegister,
+                onChanged: (v) async {
+                  final value = v ?? false;
+                  if (!value) {
+                    setState(() => _enableBiometricAfterRegister = false);
+                    return;
+                  }
+
+                  final supported =
+                      await BiometricService.instance.isDeviceSupported();
+                  final enrolled = await BiometricService.instance.isEnrolled();
+                  if (!supported || !enrolled) {
+                    setState(() => _enableBiometricAfterRegister = false);
+                    return;
+                  }
+
+                  if (!mounted) return;
+                  setState(() => _enableBiometricAfterRegister = true);
+                },
+                activeColor: VantageAuthTheme.primary,
+                checkColor: AppColors.isDarkMode ? Colors.black : Colors.white,
+                side: BorderSide(
+                  color: AppColors.isDarkMode ? Colors.white : Colors.grey,
+                  width: 1.5,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  _languageService.tr('biometric_enable_checkbox'),
                   style: AppTextStyles.bodyText.copyWith(
                     color: VantageAuthTheme.muted,
                     fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
                   ),
-                  children: [
-                    TextSpan(
-                      text: _languageService.tr('login_screen_sign_in'),
-                      style: AppTextStyles.bodyText.copyWith(
-                        color: VantageAuthTheme.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
                 ),
               ),
-            ),
-            SizedBox(height: 6.h),
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
+            ],
+          ),
+          SizedBox(height: 6.h),
+          Obx(() {
+            return VantagePrimaryButton(
+              text: _languageService.tr('create_account_screen_sign_up'),
+              isLoading: _authController.isLoading,
+              onPressed:
+                  !_isFormValid || _authController.isLoading
+                      ? null
+                      : _startRegistration,
+            );
+          }),
+          SizedBox(height: 10.h),
+          TextButton(
+            onPressed: () => Get.offAllNamed(AppPages.LOGIN),
+            child: Text.rich(
+              TextSpan(
+                text: _languageService.tr(
+                  'create_account_screen_already_have_account',
+                ),
                 style: AppTextStyles.bodyText.copyWith(
                   color: VantageAuthTheme.muted,
-                  fontSize: 11.sp,
+                  fontSize: 13.sp,
                 ),
                 children: [
                   TextSpan(
-                    text: '${_languageService.tr("register_by_signing_up")} ',
-                  ),
-                  TextSpan(
-                    text: _languageService.tr("legal_documents_customer_agreement"),
+                    text: _languageService.tr('login_screen_sign_in'),
                     style: AppTextStyles.bodyText.copyWith(
                       color: VantageAuthTheme.primary,
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = AgreementLauncher.openTerms,
-                  ),
-                  TextSpan(
-                    text: ' ${_languageService.tr("common_and")} ',
-                  ),
-                  TextSpan(
-                    text: _languageService.tr("legal_documents_privacy_policy"),
-                    style: AppTextStyles.bodyText.copyWith(
-                      color: VantageAuthTheme.primary,
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = AgreementLauncher.openPrivacy,
                   ),
                 ],
               ),
             ),
-            // SizedBox(height: 6.h),
-            // if (_selectedCountryCode.isNotEmpty)
-            //   Text(
-            //     'Selected code: $_selectedCountryCode',
-            //     textAlign: TextAlign.center,
-            //     style: AppTextStyles.bodyText.copyWith(color: VantageAuthTheme.muted, fontSize: 11.sp),
-            //   ),
-          ],
+          ),
+          SizedBox(height: 6.h),
+          RichText(
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              style: AppTextStyles.bodyText.copyWith(
+                color: VantageAuthTheme.muted,
+                fontSize: 11.sp,
+              ),
+              children: [
+                TextSpan(
+                  text: '${_languageService.tr("register_by_signing_up")} ',
+                ),
+                TextSpan(
+                  text: _languageService.tr(
+                    "legal_documents_customer_agreement",
+                  ),
+                  style: AppTextStyles.bodyText.copyWith(
+                    color: VantageAuthTheme.primary,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  recognizer:
+                      TapGestureRecognizer()
+                        ..onTap = AgreementLauncher.openTerms,
+                ),
+                TextSpan(text: ' ${_languageService.tr("common_and")} '),
+                TextSpan(
+                  text: _languageService.tr("legal_documents_privacy_policy"),
+                  style: AppTextStyles.bodyText.copyWith(
+                    color: VantageAuthTheme.primary,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  recognizer:
+                      TapGestureRecognizer()
+                        ..onTap = AgreementLauncher.openPrivacy,
+                ),
+              ],
+            ),
+          ),
+          // SizedBox(height: 6.h),
+          // if (_selectedCountryCode.isNotEmpty)
+          //   Text(
+          //     'Selected code: $_selectedCountryCode',
+          //     textAlign: TextAlign.center,
+          //     style: AppTextStyles.bodyText.copyWith(color: VantageAuthTheme.muted, fontSize: 11.sp),
+          //   ),
+        ],
       ),
     );
   }
