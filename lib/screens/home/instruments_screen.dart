@@ -29,6 +29,7 @@ import 'package:crm_app/screens/trading/view_models/banner_controller.dart';
 import 'chart_screen.dart';
 import 'dart:developer' as dev;
 import '../../services/symbol_selection_service.dart';
+import '../../widgets/trading_bottom_navigation.dart';
 
 class InstrumentsScreen extends StatefulWidget {
   final Function(String)? onNavigateToChart;
@@ -192,6 +193,8 @@ class _InstrumentsScreenState extends State<InstrumentsScreen>
       backgroundColor: AppColors.tradeBackgroundCenterColor,
       // drawer: const GlobalDrawer(),
       body: SafeArea(
+        // Glass bar: the list scrolls behind it and pads by padding.bottom.
+        bottom: !TradingBottomNavigation.usesLiquidGlass,
         child: Column(
           children: [
             _buildHeader(),

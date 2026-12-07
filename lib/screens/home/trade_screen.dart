@@ -28,6 +28,7 @@ import 'package:crm_app/models/websocket_trading_response.dart';
 import 'package:crm_app/models/trade_history_model.dart';
 import 'package:crm_app/utils/svg_color_helper.dart';
 import 'package:crm_app/flavor_config.dart';
+import 'package:crm_app/widgets/trading_bottom_navigation.dart';
 
 // Tab-specific metric configuration
 class TabMetricConfig {
@@ -345,6 +346,8 @@ class _TradeScreenState extends State<TradeScreen> {
       body: Stack(
         children: [
           SafeArea(
+            // Glass bar: the list scrolls behind it and pads by padding.bottom.
+            bottom: !TradingBottomNavigation.usesLiquidGlass,
             child: Column(
               children: [
                 _buildHeader(context, accountController, tradingController),

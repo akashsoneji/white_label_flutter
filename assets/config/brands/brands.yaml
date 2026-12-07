@@ -317,16 +317,16 @@ brands:
  splashColor: "#000000"
  launcherBackground: "#000000"
  urls:
- api: "https://login.skyriss.com/api/"
- websocket: "wss://login.skyriss.com/trade-engine"
- chart: "https://login.skyriss.com"
+ api: "https://crm.skyriss.com/api/"
+ websocket: "wss://crm.skyriss.com/trade-engine"
+ chart: "https://crm.skyriss.com"
  assets:
  appIcon: "assets/brands/skyriss/icon.png"
  logo: "assets/brands/skyriss/logo.svg"
  splashLogo: "assets/brands/skyriss/splash_logo.svg"
  features:
  useNewChart: "false"
- useNewDepositWithdrawFlow: "false"
+ useNewDepositWithdrawFlow: "true"
 
   - name: starfx
     type: child

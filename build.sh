@@ -162,23 +162,27 @@ build_flavor() {
     if [ "$BUILD_TYPE" == "apk" ] && [ "$UNIVERSAL_APK" != "true" ]; then
         SPLIT_FLAG=" --split-per-abi"
     fi
+    local PARENT_FLAG=""
+    if [ -n "$PARENT" ]; then
+        PARENT_FLAG=" --dart-define=PARENT=$PARENT"
+    fi
     if [ "$MODE" == "release" ]; then
         if [ "$BUILD_TYPE" == "apk" ]; then
-            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR --release$SPLIT_FLAG"
+            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --release$SPLIT_FLAG"
         else
-            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR --release"
+            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --release"
         fi
     elif [ "$MODE" == "debug" ]; then
         if [ "$BUILD_TYPE" == "apk" ]; then
-            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR --debug$SPLIT_FLAG"
+            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --debug$SPLIT_FLAG"
         else
-            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR --debug"
+            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --debug"
         fi
     elif [ "$MODE" == "profile" ]; then
         if [ "$BUILD_TYPE" == "apk" ]; then
-            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR --profile$SPLIT_FLAG"
+            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --profile$SPLIT_FLAG"
         else
-            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR --profile"
+            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --profile"
         fi
     else
         echo -e "${RED}❌ Invalid mode: $MODE${NC}"

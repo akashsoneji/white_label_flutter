@@ -2,6 +2,7 @@ import 'dart:ui'; // 👈 Needed for ImageFilter.blur
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:native_liquid_glass/native_liquid_glass.dart';
 import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/services/language_service.dart';
@@ -20,6 +21,11 @@ class TradingBottomNavigation extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
   });
+
+  /// Proactive on iOS 26+ shows the native floating Liquid Glass bar, and the
+  /// tab pages draw behind it. False on Android and older iOS.
+  static bool get usesLiquidGlass =>
+      BrandSwitcher.isProactive && NativeLiquidGlassUtils.supportsLiquidGlass;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +175,58 @@ class TradingBottomNavigation extends StatelessWidget {
       );
     }
 
+    // Proactive on iOS 26+: native floating Liquid Glass bar tinted with the
+    // brand colour. Android and older iOS keep the Vantage bar below.
+    if (usesLiquidGlass) {
+      LiquidGlassTabItem item(String icon, String selectedIcon, String key) =>
+          LiquidGlassTabItem(
+            label: languageService.tr(key),
+            icon: NativeLiquidGlassIcon.asset(icon),
+            selectedIcon: NativeLiquidGlassIcon.asset(selectedIcon),
+          );
+
+      // The native bar keeps its own gap above the home indicator, so no
+      // bottom SafeArea here (it would float the pill too high).
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: LiquidGlassTabBar(
+          currentIndex: currentIndex,
+          onTabSelected: onTap,
+          selectedItemColor: AppColors.primary,
+          height: 64,
+          items: [
+            item(
+              "assets/svg/bottom_navigation/trend-up.svg",
+              "assets/svg/bottom_navigation/trend-up_bold.svg",
+              'nav_prices',
+            ),
+            item(
+              "assets/svg/bottom_navigation/chart.svg",
+              "assets/svg/bottom_navigation/chart_bold.svg",
+              'meta_trade_chart',
+            ),
+            item(
+              "assets/svg/bottom_navigation/candle.svg",
+              "assets/svg/bottom_navigation/candle_bold.svg",
+              'nav_position',
+            ),
+            item(
+              "assets/svg/bottom_navigation/wallet.svg",
+              "assets/svg/bottom_navigation/wallet_bold.svg",
+              'nav_accounts',
+            ),
+            item(
+              "assets/svg/copy_trading/bottom_navigation/dashboard.svg",
+              "assets/svg/copy_trading/bottom_navigation/dashboard_bold.svg",
+              'copy_trading_nav_dashboard',
+            ),
+          ],
+        ),
+      );
+    }
+
     if (isVantage) {
+      final hideTradingTabs = BrandSwitcher.isSkyriss;
       // Solid bottom bar (no bump / no transparent reserved zone → no gray
       // strip above it). Selected tab gets a normal in-bar circle animation.
       // Theme-aware via AppColors.card; safe-area padding handled inline so it
@@ -193,30 +250,32 @@ class TradingBottomNavigation extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(
-              child: _buildVantageNavItem(
-                0,
-                "assets/svg/bottom_navigation/trend-up.svg",
-                "assets/svg/bottom_navigation/trend-up_bold.svg",
-                languageService.tr('nav_prices'),
+            if (!hideTradingTabs) ...[
+              Expanded(
+                child: _buildVantageNavItem(
+                  0,
+                  "assets/svg/bottom_navigation/trend-up.svg",
+                  "assets/svg/bottom_navigation/trend-up_bold.svg",
+                  languageService.tr('nav_prices'),
+                ),
               ),
-            ),
-            Expanded(
-              child: _buildVantageNavItem(
-                1,
-                "assets/svg/bottom_navigation/chart.svg",
-                "assets/svg/bottom_navigation/chart_bold.svg",
-                languageService.tr('meta_trade_chart'),
+              Expanded(
+                child: _buildVantageNavItem(
+                  1,
+                  "assets/svg/bottom_navigation/chart.svg",
+                  "assets/svg/bottom_navigation/chart_bold.svg",
+                  languageService.tr('meta_trade_chart'),
+                ),
               ),
-            ),
-            Expanded(
-              child: _buildVantageNavItem(
-                2,
-                "assets/svg/bottom_navigation/candle.svg",
-                "assets/svg/bottom_navigation/candle_bold.svg",
-                languageService.tr('nav_position'),
+              Expanded(
+                child: _buildVantageNavItem(
+                  2,
+                  "assets/svg/bottom_navigation/candle.svg",
+                  "assets/svg/bottom_navigation/candle_bold.svg",
+                  languageService.tr('nav_position'),
+                ),
               ),
-            ),
+            ],
             Expanded(
               child: _buildVantageNavItem(
                 3,

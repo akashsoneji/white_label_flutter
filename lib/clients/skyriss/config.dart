@@ -18,10 +18,10 @@ class SkyrissConfig extends BaseClientConfig {
           logoSvgPath: 'logo.svg',
           splashLogoPath: 'splash_logo.svg',
           appIconPath: 'icon.png',
- apiBaseUrl: 'https://login.skyriss.com/api/',
- websocketUrl: 'wss://login.skyriss.com/trade-engine',
- chartBaseUrl: 'https://login.skyriss.com',
+ apiBaseUrl: 'https://crm.skyriss.com/api/',
+ websocketUrl: 'wss://crm.skyriss.com/trade-engine',
+ chartBaseUrl: 'https://crm.skyriss.com',
  useNewChart: false,
- useNewDepositWithdrawFlow: false,
+ useNewDepositWithdrawFlow: true,
  );
 }

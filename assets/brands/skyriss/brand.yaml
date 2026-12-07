@@ -24,9 +24,9 @@ colors:
   launcherBackground: "#000000"
 
 urls:
-  api: https://login.skyriss.com/api/
-  websocket: wss://login.skyriss.com/trade-engine
-  chart: https://login.skyriss.com
+  api: https://crm.skyriss.com/api/
+  websocket: wss://crm.skyriss.com/trade-engine
+  chart: https://crm.skyriss.com
 
 assets:
   appIcon: icon.png
@@ -35,4 +35,4 @@ assets:
 
 features:
  useNewChart: false
- useNewDepositWithdrawFlow: false
+ useNewDepositWithdrawFlow: true

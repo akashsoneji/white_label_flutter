@@ -1,15 +1,22 @@
 {
-  "default": "tenax",
+  "default": "skyriss",
   "brands": [
-    "tenax",
+    "skyriss",
+    "iquote",
     "vantage"
   ],
   "brandDetails": [
     {
-      "name": "tenax",
+      "name": "skyriss",
       "type": "child",
-      "inheritsFrom": "vantage",
-      "label": "Tenax",
+      "inheritsFrom": "iquote",
+      "label": "Skyriss",
+      "themeMode": "both"
+    },
+    {
+      "name": "iquote",
+      "type": "parent",
+      "label": "iQuote",
       "themeMode": "both"
     },
     {

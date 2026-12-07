@@ -57,6 +57,8 @@ class AccountHeaderWidget extends StatelessWidget {
             : null;
 
     return SafeArea(
+      // With the floating glass bar, padding.bottom is the bar height.
+      bottom: false,
       child: Container(
         padding:
             padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),

@@ -31,6 +31,8 @@ class BrandSwitcher {
 
   static bool get isSkyriss => _active == 'skyriss';
 
+  static bool get isProactive => _active == 'proactive';
+
   static bool get isKantara => _active == 'kantara';
 
   /// Lowercased name of the active flavor. Always safe to read, even when

@@ -27,6 +27,7 @@ import 'package:crm_app/screens/wallet/view_models/wallet_controller.dart';
 import 'package:crm_app/screens/trading/view_models/banner_controller.dart';
 import 'package:crm_app/screens/more/view_models/more_controller.dart';
 import 'package:crm_app/flavor_config.dart';
+import 'package:crm_app/brand_switcher.dart';
 import '../../services/one_click_trading_service.dart';
 import '../../services/app_status/app_status_service.dart';
 import 'package:crm_app/services/symbol_selection_service.dart';
@@ -52,6 +53,7 @@ class _TradingMainScreenState extends State<TradingMainScreen> {
   int _currentIndex = 0;
   late List<Widget> _screens;
   late final bool _isVantage;
+  late final bool _isSkyrissVantage;
   final SymbolSelectionService _symbolSelectionService = Get.put(
     SymbolSelectionService(),
     permanent: true,
@@ -100,7 +102,11 @@ class _TradingMainScreenState extends State<TradingMainScreen> {
     super.initState();
     TradingMainScreen.changeTabCallback = _onTabChanged;
     _isVantage = FlavorConfig.isVantage();
+    _isSkyrissVantage = BrandSwitcher.isSkyriss && _isVantage;
     final isIquote = FlavorConfig.usesIquoteUi();
+    if (_isSkyrissVantage) {
+      _currentIndex = 3;
+    }
 
     // NOTE: No headless chart pre-warm here. The 5 tabs live in an
     // eager IndexedStack (see build → _screens built in initState), so the
@@ -121,8 +127,9 @@ class _TradingMainScreenState extends State<TradingMainScreen> {
     final arguments = Get.arguments;
     if (arguments != null && arguments is int) {
       // If argument is a valid tab index, set it
+      final minIndex = _isSkyrissVantage ? 3 : 0;
       final maxIndex = isIquote ? 4 : (_isVantage ? 4 : 4);
-      if (arguments >= 0 && arguments <= maxIndex) {
+      if (arguments >= minIndex && arguments <= maxIndex) {
         _currentIndex = arguments;
         print('TradingMainScreen: Initial tab set to index $arguments');
       }
@@ -309,6 +316,7 @@ class _TradingMainScreenState extends State<TradingMainScreen> {
 
   // Handle tab changes and manage WebSocket connections
   void _onTabChanged(int index) {
+    if (_isSkyrissVantage && (index < 3 || index > 4)) return;
     if (_currentIndex == index) return;
 
     final int previousIndex = _currentIndex;
@@ -380,15 +388,20 @@ class _TradingMainScreenState extends State<TradingMainScreen> {
   @override
   Widget build(BuildContext context) {
     final isIquote = FlavorConfig.usesIquoteUi();
+    // With the floating glass bar the pages draw behind it; Scaffold then
+    // reports the bar height as MediaQuery padding.bottom to the pages.
+    final usesGlassBar = TradingBottomNavigation.usesLiquidGlass;
     return ExitConfirmationWrapper(
       forceExitDialog: true,
       child: RTLWrapper(
         child: Scaffold(
+          extendBody: usesGlassBar,
           backgroundColor:
               isIquote
                   ? AppColors.background
                   : AppColors.tradeBackgroundCenterColor,
           body: SafeArea(
+            bottom: !usesGlassBar,
             child: IndexedStack(
               index: _currentIndex,
               children: _screens,
