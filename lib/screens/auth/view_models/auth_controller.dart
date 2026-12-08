@@ -40,7 +40,6 @@ import 'package:crm_app/services/enabled_modules_service.dart';
 import 'package:crm_app/services/stream_websocket_service.dart';
 import 'package:crm_app/flavor_config.dart';
 
-
 class AuthController extends GetxController {
   GoogleOtpService get _googleOtpService => Get.find<GoogleOtpService>();
   final AuthRepository _authRepo = Get.find<AuthRepository>();
@@ -108,7 +107,9 @@ class AuthController extends GetxController {
       return userData;
     } catch (e) {
       print('AuthController: Error getting user data: $e');
-      _setError('${TranslationUtils.tr('auth_controller_failed_to_get_user_data')}: $e');
+      _setError(
+        '${TranslationUtils.tr('auth_controller_failed_to_get_user_data')}: $e',
+      );
       return null;
     }
   }
@@ -189,9 +190,10 @@ class AuthController extends GetxController {
         // Reuse the permanent instance registered in main.dart (L340). Marking
         // it permanent here prevents it being disposed/recreated, which would
         // re-fire onInit's duplicate mt5accounts/get fetch.
-        final dashboardController = Get.isRegistered<DashboardController>()
-            ? Get.find<DashboardController>()
-            : Get.put(DashboardController(), permanent: true);
+        final dashboardController =
+            Get.isRegistered<DashboardController>()
+                ? Get.find<DashboardController>()
+                : Get.put(DashboardController(), permanent: true);
         print(
           '⏱️ [PERFORMANCE] DashboardController initialized: ${stopwatch.elapsedMilliseconds - controllerInitStart}ms',
         );
@@ -222,7 +224,9 @@ class AuthController extends GetxController {
             final enrolled = await BiometricService.instance.isEnrolled();
             if (supported && enrolled) {
               final ok = await BiometricService.instance.authenticate(
-                reason: TranslationUtils.tr('auth_controller_confirm_biometric_to_enable_login'),
+                reason: TranslationUtils.tr(
+                  'auth_controller_confirm_biometric_to_enable_login',
+                ),
               );
               if (ok) {
                 try {
@@ -318,7 +322,9 @@ class AuthController extends GetxController {
         // instance already present → no duplicate fetch), self-heals after logout.
         if (!Get.isRegistered<DashboardController>()) {
           Get.put<DashboardController>(DashboardController(), permanent: true);
-          print('AuthController: DashboardController re-registered after logout');
+          print(
+            'AuthController: DashboardController re-registered after logout',
+          );
         }
         if (!Get.isRegistered<AccountController>()) {
           Get.put<AccountController>(AccountController(), permanent: true);
@@ -487,11 +493,15 @@ class AuthController extends GetxController {
         final errorMessage =
             response.message?.isNotEmpty == true
                 ? response.message!
-                : TranslationUtils.tr('auth_controller_otp_verification_failed_try_again');
+                : TranslationUtils.tr(
+                  'auth_controller_otp_verification_failed_try_again',
+                );
         _setError(errorMessage);
       }
     } catch (e) {
-      _setError('${TranslationUtils.tr('auth_controller_otp_verification_error')}: $e');
+      _setError(
+        '${TranslationUtils.tr('auth_controller_otp_verification_error')}: $e',
+      );
     } finally {
       _setLoading(false);
     }
@@ -544,7 +554,9 @@ class AuthController extends GetxController {
         final enrolled = await BiometricService.instance.isEnrolled();
         if (supported && enrolled) {
           final ok = await BiometricService.instance.authenticate(
-            reason: TranslationUtils.tr('auth_controller_confirm_biometric_to_enable_login'),
+            reason: TranslationUtils.tr(
+              'auth_controller_confirm_biometric_to_enable_login',
+            ),
           );
           if (ok) {
             try {
@@ -652,7 +664,10 @@ class AuthController extends GetxController {
       if (Get.isRegistered<TradingWebSocketService>()) {
         Get.delete<TradingWebSocketService>(force: true);
       }
-      Get.put<TradingWebSocketService>(TradingWebSocketService(), permanent: true);
+      Get.put<TradingWebSocketService>(
+        TradingWebSocketService(),
+        permanent: true,
+      );
     } catch (_) {}
 
     try {
@@ -691,7 +706,9 @@ class AuthController extends GetxController {
         final message = _resolveApiMessage(
           data: response.data,
           responseMessage: response.message,
-          fallback: TranslationUtils.tr('auth_controller_registration_initiated_successfully'),
+          fallback: TranslationUtils.tr(
+            'auth_controller_registration_initiated_successfully',
+          ),
         );
         CustomToastService.showSuccess(
           message: message,
@@ -712,7 +729,8 @@ class AuthController extends GetxController {
         return false;
       }
     } catch (e) {
-      final errorMessage = '${TranslationUtils.tr('auth_controller_registration_error')}: $e';
+      final errorMessage =
+          '${TranslationUtils.tr('auth_controller_registration_error')}: $e';
       _errorMessage.value = errorMessage;
       CustomToastService.showError(
         message: errorMessage,
@@ -750,9 +768,18 @@ class AuthController extends GetxController {
           // Merge registration payload data into the user model if they exist
           final fetchedUser = response.data!.data.user;
           final updatedUser = fetchedUser.copyWith(
-            firstName: fetchedUser.firstName.isNotEmpty ? fetchedUser.firstName : data['first_name']?.toString(),
-            lastName: fetchedUser.lastName.isNotEmpty ? fetchedUser.lastName : data['last_name']?.toString(),
-            mobile: fetchedUser.mobile.isNotEmpty ? fetchedUser.mobile : data['mobile']?.toString(),
+            firstName:
+                fetchedUser.firstName.isNotEmpty
+                    ? fetchedUser.firstName
+                    : data['first_name']?.toString(),
+            lastName:
+                fetchedUser.lastName.isNotEmpty
+                    ? fetchedUser.lastName
+                    : data['last_name']?.toString(),
+            mobile:
+                fetchedUser.mobile.isNotEmpty
+                    ? fetchedUser.mobile
+                    : data['mobile']?.toString(),
           );
 
           final loginData = {
@@ -919,9 +946,12 @@ class AuthController extends GetxController {
             'AuthController: All controllers re-initialized for new registered user',
           );
 
-          final message = response.data!.message.trim().isNotEmpty
-              ? response.data!.message
-              : TranslationUtils.tr('auth_controller_registration_completed_successfully');
+          final message =
+              response.data!.message.trim().isNotEmpty
+                  ? response.data!.message
+                  : TranslationUtils.tr(
+                    'auth_controller_registration_completed_successfully',
+                  );
           CustomToastService.showSuccess(
             message: message,
             title: TranslationUtils.tr('general_success'),
@@ -952,7 +982,8 @@ class AuthController extends GetxController {
 
       return true;
     } catch (e) {
-      final errorMessage = '${TranslationUtils.tr('auth_controller_registration_error')}: $e';
+      final errorMessage =
+          '${TranslationUtils.tr('auth_controller_registration_error')}: $e';
       _errorMessage.value = errorMessage;
       CustomToastService.showError(
         message: errorMessage,
@@ -1070,7 +1101,9 @@ class AuthController extends GetxController {
           // so the engine drops the subscription immediately instead of
           // waiting for the TCP close to be observed.
           await Get.find<StreamWebSocketService>().unsubscribeForLogout();
-          print('AuthController: StreamWebSocketService unsubscribed for logout');
+          print(
+            'AuthController: StreamWebSocketService unsubscribed for logout',
+          );
         }
       } catch (e) {
         print('AuthController: Error unsubscribing StreamWebSocketService: $e');
@@ -1188,7 +1221,9 @@ class AuthController extends GetxController {
         // Show error toast before navigation
         CustomToastService.showError(
           title: TranslationUtils.tr('general_error'),
-          message: response.message ?? TranslationUtils.tr('general_something_went_wrong'),
+          message:
+              response.message ??
+              TranslationUtils.tr('general_something_went_wrong'),
         );
       }
     } catch (e) {
@@ -1382,7 +1417,9 @@ class AuthController extends GetxController {
         return profileData;
       } else {
         CustomToastService.showError(
-          message: response.message ?? TranslationUtils.tr('auth_controller_failed_to_load_profile'),
+          message:
+              response.message ??
+              TranslationUtils.tr('auth_controller_failed_to_load_profile'),
         );
         return null;
       }
@@ -1405,12 +1442,12 @@ class AuthController extends GetxController {
     final profileUser = profileData.data.user;
     if (profileUser.id == 0) return;
 
-    final currentUser = _userData.value ?? await SecureStorageService.getUserData();
+    final currentUser =
+        _userData.value ?? await SecureStorageService.getUserData();
     final updatedUser = UserModel(
       id: profileUser.id,
       email: profileUser.email,
-      emailVerifiedAt:
-          profileUser.emailVerifiedAt.toIso8601String(),
+      emailVerifiedAt: profileUser.emailVerifiedAt.toIso8601String(),
       createdAt: profileUser.createdAt.toIso8601String(),
       updatedAt: profileUser.updatedAt.toIso8601String(),
       userSlug: profileUser.userSlug,
@@ -1501,15 +1538,21 @@ class AuthController extends GetxController {
       if (response.success) {
         // Show success toast
         CustomToastService.showSuccess(
-          message: response.message ?? TranslationUtils.tr('auth_controller_profile_updated_successfully'),
+          message:
+              response.message ??
+              TranslationUtils.tr(
+                'auth_controller_profile_updated_successfully',
+              ),
         );
 
         // Navigate to next page
-        Get.toNamed(AppPages.KYC_DOCS);
+        Get.toNamed(AppPages.COMPLIANCE_WIZARD);
       } else {
         // Show error toast
         CustomToastService.showError(
-          message: response.message ?? TranslationUtils.tr('auth_controller_failed_to_update_profile'),
+          message:
+              response.message ??
+              TranslationUtils.tr('auth_controller_failed_to_update_profile'),
         );
       }
     } catch (e) {
@@ -1557,7 +1600,9 @@ class AuthController extends GetxController {
         // Navigate to verify code screen with email
         Get.toNamed(AppPages.VERIFY_CODE, arguments: email);
       } else {
-        final errorMessage = response.message ?? TranslationUtils.tr('auth_controller_failed_to_send_otp');
+        final errorMessage =
+            response.message ??
+            TranslationUtils.tr('auth_controller_failed_to_send_otp');
         CustomToastService.showError(
           title: TranslationUtils.tr('general_error'),
           message: errorMessage,
@@ -1585,7 +1630,9 @@ class AuthController extends GetxController {
       final response = await _verifyPasswordResetOtp(email: email, otp: otp);
 
       if (response.success && response.data != null) {
-        final message = response.data?['message'] ?? TranslationUtils.tr('auth_controller_otp_verified');
+        final message =
+            response.data?['message'] ??
+            TranslationUtils.tr('auth_controller_otp_verified');
         CustomToastService.showSuccess(
           message: message,
           title: TranslationUtils.tr('general_success'),
@@ -1597,12 +1644,16 @@ class AuthController extends GetxController {
           arguments: {'email': email, 'otp': otp},
         );
       } else {
-        final errorMessage = response.message ?? TranslationUtils.tr('auth_otp_verification_failed');
+        final errorMessage =
+            response.message ??
+            TranslationUtils.tr('auth_otp_verification_failed');
         CustomToastService.showError(message: errorMessage);
         _setError(errorMessage);
       }
     } catch (e) {
-      _setError('${TranslationUtils.tr('auth_controller_otp_verification_error')}: $e');
+      _setError(
+        '${TranslationUtils.tr('auth_controller_otp_verification_error')}: $e',
+      );
       CustomToastService.showError(
         message: '${TranslationUtils.tr('auth_otp_verification_failed')}: $e',
       );
@@ -1640,12 +1691,16 @@ class AuthController extends GetxController {
         // Navigate to login screen
         Get.offAllNamed(AppPages.LOGIN);
       } else {
-        final errorMessage = response.message ?? TranslationUtils.tr('auth_controller_password_reset_failed');
+        final errorMessage =
+            response.message ??
+            TranslationUtils.tr('auth_controller_password_reset_failed');
         CustomToastService.showError(message: errorMessage);
         _setError(errorMessage);
       }
     } catch (e) {
-      _setError('${TranslationUtils.tr('auth_controller_reset_password_error')}: $e');
+      _setError(
+        '${TranslationUtils.tr('auth_controller_reset_password_error')}: $e',
+      );
       CustomToastService.showError(
         message:
             '${TranslationUtils.tr('auth_controller_password_reset_failed')}: $e',

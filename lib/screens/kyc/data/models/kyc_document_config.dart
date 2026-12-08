@@ -2,6 +2,8 @@
 /// category, the default-flow back-side rule and the already submitted sides.
 library;
 
+import 'shufti_kyc.dart';
+
 const String kycIdProof = 'id_proof';
 const String kycAddressProof = 'address_proof';
 const String kycSideFront = 'front';
@@ -73,6 +75,8 @@ class KycDocumentConfig {
     required this.documents,
     required this.documentsSubmitted,
     required this.hasRejectedDocuments,
+    this.kycStatus = '',
+    this.shufti = KycShuftiState.none,
   });
 
   final String kycMode;
@@ -83,8 +87,21 @@ class KycDocumentConfig {
   final bool documentsSubmitted;
   final bool hasRejectedDocuments;
 
+  /// `user_details.kyc_status`: pending, completed, …
+  final String kycStatus;
+  final KycShuftiState shufti;
+
+  bool get isShufti => kycMode == 'shufti';
+
+  bool get isKycComplete =>
+      const {'completed', 'approved', 'verified'}.contains(kycStatus);
+
   /// Sumsub / Shufti clients verify through the provider SDK; the upload APIs
   /// refuse them, so the manual form must not be shown.
+  ///
+  /// Sumsub (reference only, not built yet: no client has it enabled): the
+  /// documents step only shows a notice. The client portal's Sumsub APIs
+  /// (e.g. `POST user/kyc/sumsub/refresh`) are in client-portal-endpoints.md.
   bool get isProviderMode => kycMode == 'sumsub' || kycMode == 'shufti';
 
   /// After a rejection only the rejected sides are re-uploaded.
@@ -92,23 +109,27 @@ class KycDocumentConfig {
 
   /// [body] is the whole `GET user/kyc` envelope.
   factory KycDocumentConfig.fromKycResponse(Map<String, dynamic> body) {
-    final data = body['data'] is Map<String, dynamic>
-        ? body['data'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-    final details = data['user_details'] is Map<String, dynamic>
-        ? data['user_details'] as Map<String, dynamic>
-        : const <String, dynamic>{};
-    final options = data['document_options'] is Map<String, dynamic>
-        ? data['document_options'] as Map<String, dynamic>
-        : const <String, dynamic>{};
+    final data =
+        body['data'] is Map<String, dynamic>
+            ? body['data'] as Map<String, dynamic>
+            : const <String, dynamic>{};
+    final details =
+        data['user_details'] is Map<String, dynamic>
+            ? data['user_details'] as Map<String, dynamic>
+            : const <String, dynamic>{};
+    final options =
+        data['document_options'] is Map<String, dynamic>
+            ? data['document_options'] as Map<String, dynamic>
+            : const <String, dynamic>{};
 
-    List<KycDocumentOption> parseOptions(dynamic raw) => raw is List
-        ? raw
-            .whereType<Map<String, dynamic>>()
-            .map(KycDocumentOption.fromJson)
-            .where((o) => o.id.isNotEmpty)
-            .toList()
-        : const [];
+    List<KycDocumentOption> parseOptions(dynamic raw) =>
+        raw is List
+            ? raw
+                .whereType<Map<String, dynamic>>()
+                .map(KycDocumentOption.fromJson)
+                .where((o) => o.id.isNotEmpty)
+                .toList()
+            : const [];
 
     final rawDocuments = data['documents'];
     final rawBackSides = data['required_back_sides'];
@@ -117,17 +138,21 @@ class KycDocumentConfig {
       kycMode: (data['kyc_mode']?.toString() ?? 'manual').toLowerCase(),
       idProofOptions: parseOptions(options[kycIdProof]),
       addressProofOptions: parseOptions(options[kycAddressProof]),
-      requiredBackSides: rawBackSides is List
-          ? rawBackSides.map((e) => e.toString()).toList()
-          : const [],
-      documents: rawDocuments is List
-          ? rawDocuments
-              .whereType<Map<String, dynamic>>()
-              .map(KycSubmittedDocument.fromJson)
-              .toList()
-          : const [],
+      requiredBackSides:
+          rawBackSides is List
+              ? rawBackSides.map((e) => e.toString()).toList()
+              : const [],
+      documents:
+          rawDocuments is List
+              ? rawDocuments
+                  .whereType<Map<String, dynamic>>()
+                  .map(KycSubmittedDocument.fromJson)
+                  .toList()
+              : const [],
       documentsSubmitted: details['documents_submitted'] == true,
       hasRejectedDocuments: details['has_rejected_documents'] == true,
+      kycStatus: (details['kyc_status']?.toString() ?? '').toLowerCase(),
+      shufti: KycShuftiState.fromJson(data['shufti']),
     );
   }
 

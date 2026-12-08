@@ -2501,8 +2501,8 @@ class VerifyAccountCard extends StatelessWidget {
             onTap: () async {
               final model = controller.dashboardModel.value;
               final stage = model?.data?.stageCompletion;
-              // Navigate to KYC intro and refresh data when returning
-              await Get.toNamed(AppPages.KYC_INTRO, arguments: stage);
+              // Open the KYC wizard and refresh data when returning
+              await Get.toNamed(AppPages.COMPLIANCE_WIZARD, arguments: stage);
               // Refresh data when returning from KYC screens
               controller.loadMoreScreenData();
             },

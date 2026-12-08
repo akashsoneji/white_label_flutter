@@ -62,6 +62,36 @@
             "preLaunchTask": "prepare-celestial"
         },
         {
+            "name": "Giivaa (parent: Vantage) (debug)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "args": ["--flavor", "giivaa", "--dart-define=CLIENT=giivaa", "--dart-define=FLAVOR=giivaa", "--dart-define=PARENT=vantage", "--no-enable-impeller"],
+            "flutterMode": "debug",
+            "console": "terminal",
+            "preLaunchTask": "prepare-giivaa"
+        },
+        {
+            "name": "Giivaa (parent: Vantage) (profile)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "args": ["--flavor", "giivaa", "--dart-define=CLIENT=giivaa", "--dart-define=FLAVOR=giivaa", "--dart-define=PARENT=vantage"],
+            "flutterMode": "profile",
+            "console": "terminal",
+            "preLaunchTask": "prepare-giivaa"
+        },
+        {
+            "name": "Giivaa (parent: Vantage) (release)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "args": ["--flavor", "giivaa", "--dart-define=CLIENT=giivaa", "--dart-define=FLAVOR=giivaa", "--dart-define=PARENT=vantage"],
+            "flutterMode": "release",
+            "console": "terminal",
+            "preLaunchTask": "prepare-giivaa"
+        },
+        {
             "name": "GTX Prime (parent: Vantage) (debug)",
             "request": "launch",
             "type": "dart",

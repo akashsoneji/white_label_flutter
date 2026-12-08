@@ -122,8 +122,8 @@ class _PartnershipProgramScreenState extends State<PartnershipProgramScreen> {
               onTap: () async {
                 final model = controller.dashboardModel.value;
                 final stage = model?.data?.stageCompletion;
-                // Navigate to KYC intro and refresh data when returning
-                await Get.toNamed(AppPages.KYC_INTRO, arguments: stage);
+                // Open the KYC wizard and refresh data when returning
+                await Get.toNamed(AppPages.COMPLIANCE_WIZARD, arguments: stage);
                 // Refresh data when returning from KYC screens
                 controller.loadMoreScreenData();
                 // Handle personal information
@@ -369,12 +369,14 @@ class _PartnershipProgramScreenState extends State<PartnershipProgramScreen> {
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w400,
                   height: 1.58,
-                  color: _canOpenIbTerms
-                      ? AppColors.primary
-                      : AppColors.textPrimary,
-                  decoration: _canOpenIbTerms
-                      ? TextDecoration.underline
-                      : TextDecoration.none,
+                  color:
+                      _canOpenIbTerms
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
+                  decoration:
+                      _canOpenIbTerms
+                          ? TextDecoration.underline
+                          : TextDecoration.none,
                 ),
               ),
             ),

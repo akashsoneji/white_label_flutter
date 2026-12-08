@@ -60,10 +60,6 @@ import '../screens/finance/presentation/pages/trader_transfer_screen.dart';
 import '../screens/finance/view_models/trader_transfer_controller.dart';
 import '../screens/finance/presentation/pages/wallet_screen.dart';
 import '../screens/finance/presentation/pages/withdrawal_screen.dart';
-import '../screens/home/more/kyc_verification_screen.dart';
-import '../screens/kyc/presentation/pages/kyc_intro_screen.dart';
-import '../screens/kyc/presentation/pages/kyc_details_screen.dart';
-import '../screens/kyc/presentation/pages/kyc_docs_screen.dart';
 import '../screens/kyc/presentation/pages/kyc_success_screen.dart';
 import '../screens/kyc/presentation/pages/unified_compliance_wizard.dart';
 import '../screens/finance/presentation/pages/transaction_history_screen.dart';
@@ -160,11 +156,11 @@ class AppPages {
   static const DEMO_CONTEST_HISTORY = _Paths.DEMO_CONTEST_HISTORY;
   static const DEMO_CONTEST_MY_STATS = _Paths.DEMO_CONTEST_MY_STATS;
   static const DEMO_CONTEST_WINNERS = _Paths.DEMO_CONTEST_WINNERS;
-  
+
   // ── IBM ──
   static const IBM_MANAGER_PORTAL = _Paths.IBM_MANAGER_PORTAL;
   static const IBM_APPLICATION = _Paths.IBM_APPLICATION;
-  
+
   static const SETTING = _Paths.SETTING;
   static const SUPPORT = _Paths.SUPPORT;
   static const TICKET_LIST = _Paths.TICKET_LIST;
@@ -237,24 +233,23 @@ class AppPages {
       name: _Paths.ACTIVE_SESSIONS,
       page: () => const ActiveSessionsScreen(),
     ),
-    GetPage(
-      name: _Paths.PLATFORMS,
-      page: () => const PlatformsScreen(),
-    ),
+    GetPage(name: _Paths.PLATFORMS, page: () => const PlatformsScreen()),
     GetPage(
       name: _Paths.LOGIN_ACTIVITY,
       page: () => const LoginActivityScreen(),
     ),
     GetPage(
       name: _Paths.PAYMENT_METHOD,
-      page: () => FinanceFlowSwitch.deposit(
-        accountNumber: '',
-        legacy: () => PaymentMethodsScreen(accountNumber: ''),
-      ),
+      page:
+          () => FinanceFlowSwitch.deposit(
+            accountNumber: '',
+            legacy: () => PaymentMethodsScreen(accountNumber: ''),
+          ),
       // The new flow builds its own controllers; the legacy ones would only
       // fire the old deposit calls.
       binding: BindingsBuilder(() {
-        if (!FinanceFlowSwitch.useNewFlow) PaymentMethodBinding().dependencies();
+        if (!FinanceFlowSwitch.useNewFlow)
+          PaymentMethodBinding().dependencies();
       }),
     ),
     GetPage(name: _Paths.BANK_LIST, page: () => BankListScreen()),
@@ -327,16 +322,19 @@ class AppPages {
     GetPage(name: _Paths.VIEW_PROFILE, page: () => const ViewProfileScreen()),
     GetPage(
       name: _Paths.WITHDRAWAL,
-      page: () => FinanceFlowSwitch.withdrawal(
-        legacy: () => const WithdrawalScreen(),
-      ),
+      page:
+          () => FinanceFlowSwitch.withdrawal(
+            legacy: () => const WithdrawalScreen(),
+          ),
     ),
     GetPage(
       name: _Paths.DEPOSIT,
-      page: () => FinanceFlowSwitch.deposit(
-        accountNumber: Get.arguments is String ? Get.arguments as String : '',
-        legacy: () => DepositScreen(accountNumber: Get.arguments ?? ''),
-      ),
+      page:
+          () => FinanceFlowSwitch.deposit(
+            accountNumber:
+                Get.arguments is String ? Get.arguments as String : '',
+            legacy: () => DepositScreen(accountNumber: Get.arguments ?? ''),
+          ),
       binding: BindingsBuilder(() {
         if (!FinanceFlowSwitch.useNewFlow) DepositBinding().dependencies();
       }),
@@ -353,16 +351,20 @@ class AppPages {
         return const TransactionHistoryScreen();
       },
     ),
+    // The old KYC screens are retired: their routes open the unified wizard.
     GetPage(
       name: _Paths.KYC_VERIFICATION,
-      page: () => const KycVerificationScreen(),
+      page: () => const UnifiedComplianceWizard(),
     ),
     GetPage(
       name: _Paths.KYC_INTRO,
-      page: () => KycIntroScreen(stageCompletion: Get.arguments),
+      page: () => const UnifiedComplianceWizard(),
     ),
-    GetPage(name: _Paths.KYC_DETAILS, page: () => const KycDetailsScreen()),
-    GetPage(name: _Paths.KYC_DOCS, page: () => const KycDocsScreen()),
+    GetPage(
+      name: _Paths.KYC_DETAILS,
+      page: () => const UnifiedComplianceWizard(),
+    ),
+    GetPage(name: _Paths.KYC_DOCS, page: () => const UnifiedComplianceWizard()),
     GetPage(name: _Paths.KYC_SUCCESS, page: () => const KycSuccessScreen()),
     GetPage(
       name: _Paths.COMPLIANCE_WIZARD,
@@ -478,17 +480,14 @@ class AppPages {
       },
       binding: DemoContestBinding(),
     ),
-    
+
     // ── IBM Routes ──
-    GetPage(
-      name: _Paths.IBM_MANAGER_PORTAL,
-      page: () => const IbmMainShell(),
-    ),
+    GetPage(name: _Paths.IBM_MANAGER_PORTAL, page: () => const IbmMainShell()),
     GetPage(
       name: _Paths.IBM_APPLICATION,
       page: () => const IbmApplicationScreen(),
     ),
-    
+
     GetPage(name: _Paths.SETTING, page: () => const SettingScreen()),
     GetPage(name: _Paths.SUPPORT, page: () => const SupportScreen()),
     GetPage(

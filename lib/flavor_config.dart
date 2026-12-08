@@ -3,10 +3,10 @@
 
 import 'package:flutter/material.dart';
 import 'clients/base_config.dart';
-import 'clients/skyriss/config.dart';
+import 'clients/giivaa/config.dart';
 
 enum Flavor {
-  skyriss,
+  giivaa,
 }
 
 class FlavorConfig {
@@ -17,6 +17,10 @@ class FlavorConfig {
   final Color darkPrimaryColor;
   final Color secondaryColor;
   final Color accentColor;
+  final Color? lightBackgroundColor;
+  final Color? darkBackgroundColor;
+  final Color? lightTextColor;
+  final Color? darkTextColor;
   final String apiBaseUrl;
   final String chartBaseUrl;
   final String websocketUrl;
@@ -39,6 +43,10 @@ class FlavorConfig {
  required Color darkPrimaryColor,
  required Color secondaryColor,
  required Color accentColor,
+ Color? lightBackgroundColor,
+ Color? darkBackgroundColor,
+ Color? lightTextColor,
+ Color? darkTextColor,
  required String apiBaseUrl,
  required String websocketUrl,
  required String chartBaseUrl,
@@ -59,6 +67,10 @@ class FlavorConfig {
  darkPrimaryColor: darkPrimaryColor,
  secondaryColor: secondaryColor,
  accentColor: accentColor,
+ lightBackgroundColor: lightBackgroundColor,
+ darkBackgroundColor: darkBackgroundColor,
+ lightTextColor: lightTextColor,
+ darkTextColor: darkTextColor,
  apiBaseUrl: apiBaseUrl,
  websocketUrl: websocketUrl,
  chartBaseUrl: chartBaseUrl,
@@ -83,6 +95,10 @@ class FlavorConfig {
  required this.darkPrimaryColor,
  required this.secondaryColor,
  required this.accentColor,
+ this.lightBackgroundColor,
+ this.darkBackgroundColor,
+ this.lightTextColor,
+ this.darkTextColor,
  required this.apiBaseUrl,
  required this.websocketUrl,
  required this.chartBaseUrl,
@@ -95,7 +111,7 @@ class FlavorConfig {
  this.useNewDepositWithdrawFlow = false,
  }) : appTitle = title;
 
-  static FlavorConfig get instance => _instance ?? activate(Flavor.skyriss);
+  static FlavorConfig get instance => _instance ?? activate(Flavor.giivaa);
 
   static void reset() {
     _instance = null;
@@ -111,21 +127,21 @@ class FlavorConfig {
     final normalized = name.trim().toLowerCase();
     final flavor = Flavor.values.firstWhere(
       (value) => value.name == normalized,
-      orElse: () => Flavor.skyriss,
+      orElse: () => Flavor.giivaa,
     );
     return activate(flavor);
   }
 
   static FlavorConfig _configFor(Flavor flavor) {
     switch (flavor) {
-      case Flavor.skyriss:
-        const config = SkyrissConfig();
-        return config.toFlavorConfig(Flavor.skyriss, 'skyriss');
+      case Flavor.giivaa:
+        const config = GiivaaConfig();
+        return config.toFlavorConfig(Flavor.giivaa, 'giivaa');
     }
   }
 
-  static bool isSkyriss() => _instance?.flavor == Flavor.skyriss;
-  static FlavorConfig get skyriss => activate(Flavor.skyriss);
+  static bool isGiivaa() => _instance?.flavor == Flavor.giivaa;
+  static FlavorConfig get giivaa => activate(Flavor.giivaa);
 
   static bool isVantage() => usesVantageUi();
 
@@ -134,8 +150,8 @@ class FlavorConfig {
     if (explicitParent == 'vantage') return true;
     if (explicitParent.isNotEmpty && explicitParent != 'vantage') return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.skyriss.name).toLowerCase();
-    return const <String>{'vantage', 'baazex', 'gtxprime', 'iquote', 'pipze', 'proactive', 'riyadex', 'telifox', 'tenax'}.contains(name);
+    final name = (_instance?.flavor.name ?? Flavor.giivaa.name).toLowerCase();
+    return const <String>{'vantage', 'baazex', 'giivaa', 'gtxprime', 'iquote', 'pipze', 'proactive', 'riyadex', 'telifox', 'tenax'}.contains(name);
   }
 
   static bool isCelestial() => usesCelestialUi();
@@ -145,7 +161,7 @@ class FlavorConfig {
     if (explicitParent == 'celestial') return true;
     if (explicitParent.isNotEmpty && explicitParent != 'celestial') return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.skyriss.name).toLowerCase();
+    final name = (_instance?.flavor.name ?? Flavor.giivaa.name).toLowerCase();
     return const <String>{'celestial', 'kantara', 'moneygenius', 'starfx'}.contains(name);
   }
 
@@ -154,7 +170,7 @@ class FlavorConfig {
     if (explicitParent == 'iquote') return true;
     if (explicitParent.isNotEmpty && explicitParent != 'iquote') return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.skyriss.name).toLowerCase();
+    final name = (_instance?.flavor.name ?? Flavor.giivaa.name).toLowerCase();
     return const <String>{'iquote', 'skyriss'}.contains(name);
   }
 
@@ -195,6 +211,10 @@ class FlavorConfig {
  darkPrimaryColor: _parseColor(config['darkPrimaryColor']) ?? current.darkPrimaryColor,
  secondaryColor: _parseColor(config['secondaryColor']) ?? current.secondaryColor,
  accentColor: _parseColor(config['accentColor']) ?? current.accentColor,
+ lightBackgroundColor: _parseColor(config['lightBackgroundColor']) ?? current.lightBackgroundColor,
+ darkBackgroundColor: _parseColor(config['darkBackgroundColor']) ?? current.darkBackgroundColor,
+ lightTextColor: _parseColor(config['lightTextColor']) ?? current.lightTextColor,
+ darkTextColor: _parseColor(config['darkTextColor']) ?? current.darkTextColor,
  apiBaseUrl: config['apiBaseUrl']?.toString() ?? current.apiBaseUrl,
  websocketUrl: config['websocketUrl']?.toString() ?? current.websocketUrl,
  chartBaseUrl: config['chartBaseUrl']?.toString() ?? current.chartBaseUrl,
@@ -279,6 +299,10 @@ class FlavorConfig {
     Color? darkPrimaryColor,
     Color? secondaryColor,
     Color? accentColor,
+    Color? lightBackgroundColor,
+    Color? darkBackgroundColor,
+    Color? lightTextColor,
+    Color? darkTextColor,
     String? appName,
     String? appTitle,
     String? apiBaseUrl,
@@ -300,6 +324,10 @@ class FlavorConfig {
       darkPrimaryColor: darkPrimaryColor ?? this.darkPrimaryColor,
       secondaryColor: secondaryColor ?? this.secondaryColor,
       accentColor: accentColor ?? this.accentColor,
+      lightBackgroundColor: lightBackgroundColor ?? this.lightBackgroundColor,
+      darkBackgroundColor: darkBackgroundColor ?? this.darkBackgroundColor,
+      lightTextColor: lightTextColor ?? this.lightTextColor,
+      darkTextColor: darkTextColor ?? this.darkTextColor,
       apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
       websocketUrl: websocketUrl ?? this.websocketUrl,
       chartBaseUrl: chartBaseUrl ?? this.chartBaseUrl,
@@ -325,6 +353,10 @@ class FlavorConfig {
  darkPrimaryColor: darkPrimaryColor,
  secondaryColor: secondaryColor,
  accentColor: accentColor,
+ lightBackgroundColor: lightBackgroundColor,
+ darkBackgroundColor: darkBackgroundColor,
+ lightTextColor: lightTextColor,
+ darkTextColor: darkTextColor,
  websocketUrl: websocketUrl,
  chartBaseUrl: chartBaseUrl,
  apiBaseUrl: apiBaseUrl,

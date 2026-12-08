@@ -1,57 +1,58 @@
 # Android Release Signing — Keystore Reference
 
 > **This file is safe to commit. It contains NO passwords.**
-> Actual secrets (passwords, aliases) live in each flavor's gitignored
-> `android/keystore/<flavor>/<flavor>_credentials.txt` and `<flavor>.properties`.
+> Keystores live in the repo-root `keystores/<flavor>/` folder. Passwords are only in
+> each flavor's gitignored `<flavor>.properties` and `<flavor>_keystore_info.txt`
+> (also backed up in `~/keystore-backups/whitelabel/`).
 
 ## How per-flavor signing works
 Each brand flavor is signed with its OWN keystore. `android/app/build.gradle.kts`
 loops the brand flavors and, for any flavor that has a
-`android/keystore/<flavor>/<flavor>.properties` file, creates a matching
+`keystores/<flavor>/<flavor>.properties` file, creates a matching
 `signingConfig` and assigns it in `productFlavors`. Flavors WITHOUT their own
 properties file fall back to the global `release` key (if `android/keystore.properties`
 exists) or the `debug` key.
 
-- Selection is automatic by **name match** — `--flavor pippro` uses
-  `keystore/pippro/pippro.properties` → its `storeFile` (`pippro.jks`).
-- Adding a new flavor needs ONLY a new `keystore/<flavor>/` folder + files —
+- Selection is automatic by **flavor name** — `--flavor proactive` uses
+  `keystores/proactive/proactive.properties` → its `storeFile` (`pippro.jks`,
+  relative to that folder).
+- Adding a new flavor needs ONLY a new `keystores/<flavor>/` folder + files —
   NO `build.gradle.kts` change.
 
 ## Folder layout
 ```
-android/keystore/
-├── <flavor>/
-│   ├── <flavor>.jks               (gitignored — the signing key)
-│   ├── <flavor>.properties        (gitignored — storeFile/passwords/alias)
-│   └── <flavor>_credentials.txt   (gitignored — human-readable notes)
-├── keystore.properties.example    (committed — template)
-└── README.md                      (committed — this file)
+keystores/
+└── <flavor>/
+    ├── <flavor>.jks                  (committed — the signing key)
+    ├── <flavor>.properties           (gitignored — storeFile/passwords/alias)
+    └── <flavor>_keystore_info.txt    (gitignored — every keytool question + answer,
+                                       fingerprints, how to move to a new machine)
 ```
 
 ## Flavors with their own keystore
 | Flavor | Keystore path | Alias | Password convention |
 |--------|---------------|-------|---------------------|
-| pipze  | `android/keystore/pipze/pipze.jks`   | `pipze`  | `<flavor>@123` |
-| baazex | `android/keystore/baazex/baazex.jks` | `baazex` | `<flavor>@123` |
-| pippro | `android/keystore/pippro/pippro.jks` | `pippro` | `<flavor>@123` |
-
-> Convention: store & key password = `<flavor>@123`, alias = `<flavor>`.
-> Exact passwords are in each flavor's gitignored `<flavor>_credentials.txt`.
+| pipze     | `keystores/pipze/pipze.jks`       | `pipze`  | `<alias>@123` |
+| baazex    | `keystores/baazex/baazex.jks`     | `baazex` | `<alias>@123` |
+| proactive | `keystores/proactive/pippro.jks`  | `pippro` | `<alias>@123` |
+| giivaa    | `keystores/giivaa/giivaa.jks`     | `giivaa` | `<alias>@123` |
 
 ## Generate a keystore (new flavor)
 ```
-keytool -genkey -v -keystore android/keystore/<flavor>/<flavor>.jks \
+keytool -genkeypair -v -keystore keystores/<flavor>/<flavor>.jks -storetype PKCS12 \
   -keyalg RSA -keysize 2048 -validity 10000 -alias <flavor> \
   -storepass <flavor>@123 -keypass <flavor>@123 \
-  -dname "CN=<flavor>, OU=<flavor>, O=<flavor>, L=NA, ST=NA, C=NA"
+  -dname "CN=<Brand Name>, OU=<flavor>, O=<Brand Name>, L=NA, ST=NA, C=NA"
 ```
-Then create `android/keystore/<flavor>/<flavor>.properties`:
+Then create `keystores/<flavor>/<flavor>.properties`:
 ```
-storeFile=keystore/<flavor>/<flavor>.jks
+storeFile=<flavor>.jks
 storePassword=<flavor>@123
 keyAlias=<flavor>
 keyPassword=<flavor>@123
 ```
+and `keystores/<flavor>/<flavor>_keystore_info.txt` (copy an existing one), then
+back the folder up to `~/keystore-backups/whitelabel/<flavor>/`.
 
 ## Build an AAB at 1.0.0
 ```

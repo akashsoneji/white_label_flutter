@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:crm_app/clients/baazex/config.dart';
 import 'package:crm_app/clients/base_config.dart';
 import 'package:crm_app/clients/celestial/config.dart';
+import 'package:crm_app/clients/giivaa/config.dart';
 import 'package:crm_app/clients/gtxprime/config.dart';
 import 'package:crm_app/clients/iquote/config.dart';
 import 'package:crm_app/clients/kantara/config.dart';
@@ -25,6 +26,7 @@ void main() {
     const brands = <String, BaseClientConfig>{
       'baazex': BaazexConfig(),
       'celestial': CelestialConfig(),
+      'giivaa': GiivaaConfig(),
       'gtxprime': GtxprimeConfig(),
       'iquote': IquoteConfig(),
       'kantara': KantaraConfig(),
@@ -48,13 +50,14 @@ void main() {
 
     // Only these brands have switched to the new flow; every other brand
     // must keep the old deposit/withdraw screens.
-    const newFlowBrands = {'baazex', 'tenax'};
+    const newFlowBrands = {'baazex', 'giivaa', 'proactive', 'skyriss', 'tenax'};
 
     test('is on only for the brands that switched to the new flow', () {
-      final enabled = brands.entries
-          .where((entry) => entry.value.useNewDepositWithdrawFlow)
-          .map((entry) => entry.key)
-          .toSet();
+      final enabled =
+          brands.entries
+              .where((entry) => entry.value.useNewDepositWithdrawFlow)
+              .map((entry) => entry.key)
+              .toSet();
       expect(enabled, newFlowBrands);
     });
 
@@ -63,8 +66,12 @@ void main() {
         FlavorConfig.reset();
         final config = FlavorConfig.activate(flavor);
         final expected = newFlowBrands.contains(flavor.name);
-        expect(config.useNewDepositWithdrawFlow, expected,
-            reason: '${flavor.name} must ${expected ? 'use the new' : 'keep the old'} deposit/withdraw flow');
+        expect(
+          config.useNewDepositWithdrawFlow,
+          expected,
+          reason:
+              '${flavor.name} must ${expected ? 'use the new' : 'keep the old'} deposit/withdraw flow',
+        );
         expect(FlavorConfig.instance.useNewDepositWithdrawFlow, expected);
       }
     });
@@ -72,7 +79,8 @@ void main() {
     test('FlavorConfig carries the flag through the factory and copyWith', () {
       FlavorConfig.reset();
       final config = FlavorConfig(
-        flavor: Flavor.vantage,
+        // The generated enum may hold only the active brand.
+        flavor: Flavor.values.first,
         appName: 'vantage',
         appTitle: 'vantage',
         primaryColor: const Color(0xFF000000),
@@ -90,7 +98,8 @@ void main() {
       expect(config.useNewDepositWithdrawFlow, isTrue);
       expect(FlavorConfig.instance.useNewDepositWithdrawFlow, isTrue);
       expect(
-        config.copyWith(useNewDepositWithdrawFlow: false)
+        config
+            .copyWith(useNewDepositWithdrawFlow: false)
             .useNewDepositWithdrawFlow,
         isFalse,
       );

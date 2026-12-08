@@ -18,6 +18,14 @@ class AppColors {
         Brightness.dark;
   }
 
+  static FlavorConfig get _brand => FlavorConfig.instance;
+
+  // Dark cards/fields are lifted from the brand's dark background when set.
+  static Color? _darkBgLift(double amount) {
+    final bg = _brand.darkBackgroundColor;
+    return bg == null ? null : Color.lerp(bg, const Color(0xFFFFFFFF), amount);
+  }
+
   // ── Brand Colors (flavor-driven) ──────────────────────────────────────────
   // Primary color - brand-specific in both modes, with darkPrimaryColor for dark mode.
   static Color get primary =>
@@ -33,7 +41,9 @@ class AppColors {
   // ── Common Black & Grey ───────────────────────────────────────────────────
   // Primary text — black in light, white in dark
   static Color get textPrimary =>
-      isDarkMode ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+      isDarkMode
+          ? _brand.darkTextColor ?? const Color(0xFFFFFFFF)
+          : _brand.lightTextColor ?? const Color(0xFF000000);
   // Secondary text — lighter grey in both modes
   static Color get textSecondary =>
       isDarkMode ? const Color(0xFFC0C0C0) : const Color(0xFF757984);
@@ -50,18 +60,26 @@ class AppColors {
   // ── Common White & Surface ─────────────────────────────────────────────────
   // Off-white for light surfaces — used for light theme backgrounds
   static Color get whiteColor =>
-      isDarkMode ? const Color(0xFF2C2C2C) : const Color(0xFFFFFFFF);
+      isDarkMode
+          ? _darkBgLift(0.06) ?? const Color(0xFF2C2C2C)
+          : const Color(0xFFFFFFFF);
   // Pure white for buttons and text — always white regardless of theme
   static Color get pureWhite => const Color(0xFFFFFFFF);
   // Scaffold background — #FFFFFF in light, #121212 in dark
   static Color get scaffold =>
-      isDarkMode ? const Color(0xFF121212) : const Color(0xFFFFFFFF);
+      isDarkMode
+          ? _brand.darkBackgroundColor ?? const Color(0xFF121212)
+          : _brand.lightBackgroundColor ?? const Color(0xFFFFFFFF);
   // Card background — #FFFFFF in light, #2C2C2C in dark
   static Color get card =>
-      isDarkMode ? const Color(0xFF2C2C2C) : const Color(0xFFFFFFFF);
+      isDarkMode
+          ? _darkBgLift(0.06) ?? const Color(0xFF2C2C2C)
+          : const Color(0xFFFFFFFF);
   // Surface / divider — #F5F5F5 in light, #000000 in dark
   static Color get surface =>
-      isDarkMode ? const Color(0xFF000000) : const Color(0xFFF5F5F5);
+      isDarkMode
+          ? _brand.darkBackgroundColor ?? const Color(0xFF000000)
+          : const Color(0xFFF5F5F5);
   // Background alias for scaffold
   static Color get background => scaffold;
   // Card background alias
@@ -70,11 +88,15 @@ class AppColors {
   // ── Trade Background ──────────────────────────────────────────────────────
   // Main scaffold bg for feature screens — #F7F7F7 in light, #000000 in dark
   static Color get tradeBackground =>
-      isDarkMode ? const Color(0xFF000000) : const Color(0xFFF7F7F7);
+      isDarkMode
+          ? _brand.darkBackgroundColor ?? const Color(0xFF000000)
+          : const Color(0xFFF7F7F7);
 
   // Text field/input background — slightly lighter than card in dark mode for visibility
   static Color get textFieldBg =>
-      isDarkMode ? const Color(0xFF333333) : const Color(0xFFFFFFFF);
+      isDarkMode
+          ? _darkBgLift(0.10) ?? const Color(0xFF333333)
+          : const Color(0xFFFFFFFF);
 
   // ── Border & Divider ──────────────────────────────────────────────────────
   // Main border color — lighter in dark mode for visibility
@@ -95,7 +117,9 @@ class AppColors {
   // ── Icon Background ────────────────────────────────────────────────────────
   static Color get iconBgSurface => surface;
   static Color get iconBgTertiary =>
-      isDarkMode ? const Color(0xFF2C2C2C) : const Color(0xFFF0F0F0);
+      isDarkMode
+          ? _darkBgLift(0.06) ?? const Color(0xFF2C2C2C)
+          : const Color(0xFFF0F0F0);
   static Color get iconBgPrimary => primary.withValues(alpha: 0.12);
   static Color get iconBgGreen => statusGreen.withValues(alpha: 0.08);
 
@@ -242,6 +266,47 @@ class AppColors {
   static const Color quickActionOrange = Color(0xFFFF9800);
   static const Color quickActionBlue = Color(0xFF2196F3);
 
+  // ── Base Palette ────────────────────────────────────────────────────────────
+  // Fixed colours that used to be written as Colors.* / Color(0x…) in screens.
+  // Theme-dependent UI should use the mode-aware getters above instead.
+  static const Color neutral50 = Color(0xFFFAFAFA);
+  static const Color neutral100 = Color(0xFFF5F5F5);
+  static const Color neutral200 = Color(0xFFEEEEEE);
+  static const Color neutral300 = Color(0xFFE0E0E0);
+  static const Color neutral400 = Color(0xFFBDBDBD);
+  static const Color neutral500 = Color(0xFF9E9E9E);
+  static const Color neutral600 = Color(0xFF757575);
+  static const Color neutral700 = Color(0xFF616161);
+  static const Color neutral800 = Color(0xFF424242);
+  static const Color neutral900 = Color(0xFF212121);
+
+  static const Color white70 = Color(0xB3FFFFFF);
+  static const Color white60 = Color(0x99FFFFFF);
+  static const Color white54 = Color(0x8AFFFFFF);
+  static const Color white24 = Color(0x3DFFFFFF);
+  static const Color white12 = Color(0x1FFFFFFF);
+  static const Color black87 = Color(0xDD000000);
+  static const Color black54 = Color(0x8A000000);
+  static const Color black45 = Color(0x73000000);
+  static const Color black26 = Color(0x42000000);
+
+  static const Color redDark = Color(0xFFD32F2F);
+  static const Color redAccent = Color(0xFFFF5252);
+  static const Color greenMedium = Color(0xFF43A047);
+  static const Color greenDark = Color(0xFF388E3C);
+  static const Color greenDarker = Color(0xFF2E7D32);
+  static const Color orangeDark = Color(0xFFF57C00);
+  static const Color orangeDarker = Color(0xFFEF6C00);
+  static const Color purple = Color(0xFF9C27B0);
+  static const Color indigo = Color(0xFF3F51B5);
+  static const Color emerald = Color(0xFF10B981);
+  static const Color mint = Color(0xFF00C48C);
+  static const Color pink = Color(0xFFE91E63);
+  static const Color darkSurface1E = Color(0xFF1E1E1E);
+  static const Color darkSurface2C = Color(0xFF2C2C2C);
+  static const Color slate500 = Color(0xFF6B7280);
+  static const Color slate900 = Color(0xFF111827);
+
   // ── Legacy Aliases (backward compatibility) ────────────────────────────────
   /// @deprecated Use `tradeBackground` instead
   static Color get tradeBackgroundCenterColor => tradeBackground;
@@ -254,19 +319,23 @@ class AppColors {
   static Color get backgroundLight => scaffold;
 
   /// @deprecated Use `scaffold` / `background` instead
-  static Color get backgroundLightTheme => const Color(0xFFFFFFFF);
+  static Color get backgroundLightTheme =>
+      _brand.lightBackgroundColor ?? const Color(0xFFFFFFFF);
 
   /// @deprecated Use `scaffold` / `background` instead
-  static Color get backgroundDarkTheme => const Color(0xFF121212);
+  static Color get backgroundDarkTheme =>
+      _brand.darkBackgroundColor ?? const Color(0xFF121212);
 
   /// @deprecated Use `surface` instead
-  static Color get surfaceDarkTheme => const Color(0xFF000000);
+  static Color get surfaceDarkTheme =>
+      _brand.darkBackgroundColor ?? const Color(0xFF000000);
 
   /// @deprecated Use `surface` instead
   static Color get surfaceLightTheme => const Color(0xFFF5F5F5);
 
   /// @deprecated Use `card` instead
-  static Color get cardDarkTheme => const Color(0xFF2C2C2C);
+  static Color get cardDarkTheme =>
+      _darkBgLift(0.06) ?? const Color(0xFF2C2C2C);
 
   /// @deprecated Use `card` instead
   static Color get cardLightTheme => const Color(0xFFFFFFFF);
@@ -305,10 +374,10 @@ class AppColors {
   static Color get textGreyDark => textGrey;
 
   /// @deprecated Use `textPrimary` instead
-  static Color get textPrimaryLight => Colors.black;
+  static Color get textPrimaryLight => _brand.lightTextColor ?? Colors.black;
 
   /// @deprecated Use `textPrimary` instead
-  static Color get textPrimaryDark => Colors.white;
+  static Color get textPrimaryDark => _brand.darkTextColor ?? Colors.white;
 
   /// @deprecated Use `textSecondary` instead
   static Color get textSecondaryLight => const Color(0xFF757984);
@@ -320,7 +389,8 @@ class AppColors {
   static Color get whiteColorLight => const Color(0xFFF6F6F6);
 
   /// @deprecated Use `whiteColor` instead
-  static Color get whiteColorDark => const Color(0xFF2C2C2C);
+  static Color get whiteColorDark =>
+      _darkBgLift(0.06) ?? const Color(0xFF2C2C2C);
 
   /// @deprecated Use `chipDefault` instead
   static Color get chipSurface => iconBgTertiary;

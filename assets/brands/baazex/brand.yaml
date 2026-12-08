@@ -11,7 +11,7 @@ android:
   appName: Baazex
 
 ios:
-  bundleId: com.baazex.app
+  bundleId: com.baazex.me
   appName: Baazex
 
 colors:

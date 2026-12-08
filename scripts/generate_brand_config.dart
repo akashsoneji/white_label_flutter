@@ -1,4 +1,5 @@
 #!/usr/bin/env dart
+
 //
 // scripts/generate_brand_config.dart
 //
@@ -268,8 +269,9 @@ List<Map<String, dynamic>> parseYaml(String yaml) {
     if (currentSection == 'parents') {
       final listMatch = RegExp(r'^-\s*(.+)$').firstMatch(trimmed);
       if (listMatch != null) {
-        (currentEntry['parents'] as List<String>)
-            .add(listMatch.group(1)!.trim().toLowerCase());
+        (currentEntry['parents'] as List<String>).add(
+          listMatch.group(1)!.trim().toLowerCase(),
+        );
       }
       continue;
     }
@@ -414,6 +416,20 @@ Future<void> generateBrandConfigs(List<Map<String, dynamic>> brands) async {
     final darkPrimary = colors['darkPrimary'] ?? '#FFFFFF';
     final secondary = colors['secondary'] ?? '#FFFFFF';
     final accent = colors['accent'] ?? primary;
+    final optionalColors = StringBuffer();
+    const optionalColorKeys = {
+      'lightBackground': 'lightBackgroundColor',
+      'darkBackground': 'darkBackgroundColor',
+      'lightText': 'lightTextColor',
+      'darkText': 'darkTextColor',
+    };
+    for (final entry in optionalColorKeys.entries) {
+      final value = colors[entry.key];
+      if (value == null) continue;
+      optionalColors.writeln(
+        '          ${entry.value}: const Color(0xFF${colorToHex(value)}),',
+      );
+    }
     final api = urls['api'] ?? 'https://example.com/api/';
     final websocket = urls['websocket'] ?? 'wss://example.com/ws';
     final chart = urls['chart'] ?? 'https://example.com';
@@ -460,7 +476,7 @@ class ${className}Config extends BaseClientConfig {
           darkPrimaryColor: const Color(0xFF${colorToHex(darkPrimary)}),
           secondaryColor: const Color(0xFF${colorToHex(secondary)}),
           accentColor: const Color(0xFF${colorToHex(accent)}),
-          logoSvgPath: '${_dartString(_assetFilename(logo))}',
+${optionalColors}          logoSvgPath: '${_dartString(_assetFilename(logo))}',
           splashLogoPath: '${_dartString(_assetFilename(splashLogo))}',
           appIconPath: '${_dartString(_assetFilename(appIcon))}',
  apiBaseUrl: '${_dartString(api)}',
@@ -633,9 +649,9 @@ Future<void> generateFlavorConfig(
   final deepLinkHostEntries = brands
       .where((brand) => _deepLinkHosts(brand).isNotEmpty)
       .map((brand) {
-        final hosts = _deepLinkHosts(brand)
-            .map((h) => "'${_dartString(h)}'")
-            .join(', ');
+        final hosts = _deepLinkHosts(
+          brand,
+        ).map((h) => "'${_dartString(h)}'").join(', ');
         return "    '${brand['name']}': <String>[$hosts],";
       })
       .join('\n');
@@ -680,6 +696,10 @@ class FlavorConfig {
   final Color darkPrimaryColor;
   final Color secondaryColor;
   final Color accentColor;
+  final Color? lightBackgroundColor;
+  final Color? darkBackgroundColor;
+  final Color? lightTextColor;
+  final Color? darkTextColor;
   final String apiBaseUrl;
   final String chartBaseUrl;
   final String websocketUrl;
@@ -702,6 +722,10 @@ class FlavorConfig {
  required Color darkPrimaryColor,
  required Color secondaryColor,
  required Color accentColor,
+ Color? lightBackgroundColor,
+ Color? darkBackgroundColor,
+ Color? lightTextColor,
+ Color? darkTextColor,
  required String apiBaseUrl,
  required String websocketUrl,
  required String chartBaseUrl,
@@ -722,6 +746,10 @@ class FlavorConfig {
  darkPrimaryColor: darkPrimaryColor,
  secondaryColor: secondaryColor,
  accentColor: accentColor,
+ lightBackgroundColor: lightBackgroundColor,
+ darkBackgroundColor: darkBackgroundColor,
+ lightTextColor: lightTextColor,
+ darkTextColor: darkTextColor,
  apiBaseUrl: apiBaseUrl,
  websocketUrl: websocketUrl,
  chartBaseUrl: chartBaseUrl,
@@ -746,6 +774,10 @@ class FlavorConfig {
  required this.darkPrimaryColor,
  required this.secondaryColor,
  required this.accentColor,
+ this.lightBackgroundColor,
+ this.darkBackgroundColor,
+ this.lightTextColor,
+ this.darkTextColor,
  required this.apiBaseUrl,
  required this.websocketUrl,
  required this.chartBaseUrl,
@@ -855,6 +887,10 @@ $deepLinkHostEntries
  darkPrimaryColor: _parseColor(config['darkPrimaryColor']) ?? current.darkPrimaryColor,
  secondaryColor: _parseColor(config['secondaryColor']) ?? current.secondaryColor,
  accentColor: _parseColor(config['accentColor']) ?? current.accentColor,
+ lightBackgroundColor: _parseColor(config['lightBackgroundColor']) ?? current.lightBackgroundColor,
+ darkBackgroundColor: _parseColor(config['darkBackgroundColor']) ?? current.darkBackgroundColor,
+ lightTextColor: _parseColor(config['lightTextColor']) ?? current.lightTextColor,
+ darkTextColor: _parseColor(config['darkTextColor']) ?? current.darkTextColor,
  apiBaseUrl: config['apiBaseUrl']?.toString() ?? current.apiBaseUrl,
  websocketUrl: config['websocketUrl']?.toString() ?? current.websocketUrl,
  chartBaseUrl: config['chartBaseUrl']?.toString() ?? current.chartBaseUrl,
@@ -939,6 +975,10 @@ $deepLinkHostEntries
     Color? darkPrimaryColor,
     Color? secondaryColor,
     Color? accentColor,
+    Color? lightBackgroundColor,
+    Color? darkBackgroundColor,
+    Color? lightTextColor,
+    Color? darkTextColor,
     String? appName,
     String? appTitle,
     String? apiBaseUrl,
@@ -960,6 +1000,10 @@ $deepLinkHostEntries
       darkPrimaryColor: darkPrimaryColor ?? this.darkPrimaryColor,
       secondaryColor: secondaryColor ?? this.secondaryColor,
       accentColor: accentColor ?? this.accentColor,
+      lightBackgroundColor: lightBackgroundColor ?? this.lightBackgroundColor,
+      darkBackgroundColor: darkBackgroundColor ?? this.darkBackgroundColor,
+      lightTextColor: lightTextColor ?? this.lightTextColor,
+      darkTextColor: darkTextColor ?? this.darkTextColor,
       apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
       websocketUrl: websocketUrl ?? this.websocketUrl,
       chartBaseUrl: chartBaseUrl ?? this.chartBaseUrl,
@@ -985,6 +1029,10 @@ $deepLinkHostEntries
  darkPrimaryColor: darkPrimaryColor,
  secondaryColor: secondaryColor,
  accentColor: accentColor,
+ lightBackgroundColor: lightBackgroundColor,
+ darkBackgroundColor: darkBackgroundColor,
+ lightTextColor: lightTextColor,
+ darkTextColor: darkTextColor,
  websocketUrl: websocketUrl,
  chartBaseUrl: chartBaseUrl,
  apiBaseUrl: apiBaseUrl,
@@ -1207,7 +1255,6 @@ String _androidManifestTemplate() =>
 </manifest>
 ''';
 
-
 /// Returns every parent this child can run as, in preference order.
 ///
 /// If the child's `brand.yaml` declares `parents:` (a list of parent names),
@@ -1234,17 +1281,21 @@ Future<void> updateLaunchJson(List<Map<String, dynamic>> brands) async {
   }
 
   for (final brand in brands) {
-    final name = brand['name']as String;
+    final name = brand['name'] as String;
     final label = brand['label'] as String;
-    final isParent = (brand['inheritsFrom'] == null || (brand['inheritsFrom'] as String).isEmpty) &&
-        (brand['parents'] == null || !(brand['parents'] as List).any((e) => e.toString().isNotEmpty));
+    final isParent =
+        (brand['inheritsFrom'] == null ||
+            (brand['inheritsFrom'] as String).isEmpty) &&
+        (brand['parents'] == null ||
+            !(brand['parents'] as List).any((e) => e.toString().isNotEmpty));
     final parentBrands = _parentBrandsFor(brand);
 
     for (final parent in parentBrands) {
       final parentBrand = byName[parent];
-      final parentLabel = parentBrand != null
-          ? (parentBrand['label']?.toString() ?? parent)
-          : parent;
+      final parentLabel =
+          parentBrand != null
+              ? (parentBrand['label']?.toString() ?? parent)
+              : parent;
       for (final mode in ['debug', 'profile', 'release']) {
         final args = [
           '--flavor',
@@ -1254,9 +1305,10 @@ Future<void> updateLaunchJson(List<Map<String, dynamic>> brands) async {
           '--dart-define=PARENT=$parent',
         ];
         if (mode == 'debug') args.add('--no-enable-impeller');
-        final displayName = isParent
-            ? '$label (parent) ($mode)'
-            : '$label (parent: $parentLabel) ($mode)';
+        final displayName =
+            isParent
+                ? '$label (parent) ($mode)'
+                : '$label (parent: $parentLabel) ($mode)';
         configs.add({
           'name': displayName,
           'request': 'launch',

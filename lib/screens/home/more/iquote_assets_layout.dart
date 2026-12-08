@@ -1656,7 +1656,7 @@ class _VerifyAccountCard extends StatelessWidget {
               onTap: () async {
                 final model = controller.dashboardModel.value;
                 final stage = model?.data?.stageCompletion;
-                await Get.toNamed(AppPages.KYC_INTRO, arguments: stage);
+                await Get.toNamed(AppPages.COMPLIANCE_WIZARD, arguments: stage);
                 controller.loadMoreScreenData();
               },
               borderRadius: BorderRadius.circular(16.r),

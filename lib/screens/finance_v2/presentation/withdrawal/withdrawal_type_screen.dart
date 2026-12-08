@@ -44,7 +44,7 @@ class _WithdrawalTypeScreenState extends State<WithdrawalTypeScreen> {
   }
 
   void _openKyc() {
-    Get.toNamed(AppPages.KYC_INTRO);
+    Get.toNamed(AppPages.COMPLIANCE_WIZARD);
   }
 
   void _openAmount(PaymentTypeGroup group) {

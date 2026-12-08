@@ -1,22 +1,15 @@
 {
-  "default": "skyriss",
+  "default": "giivaa",
   "brands": [
-    "skyriss",
-    "iquote",
+    "giivaa",
     "vantage"
   ],
   "brandDetails": [
     {
-      "name": "skyriss",
+      "name": "giivaa",
       "type": "child",
-      "inheritsFrom": "iquote",
-      "label": "Skyriss",
-      "themeMode": "both"
-    },
-    {
-      "name": "iquote",
-      "type": "parent",
-      "label": "iQuote",
+      "inheritsFrom": "vantage",
+      "label": "Giivaa",
       "themeMode": "both"
     },
     {

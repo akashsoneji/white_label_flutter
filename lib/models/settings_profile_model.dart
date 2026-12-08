@@ -78,6 +78,9 @@ class User {
   /// Review state of the latest compliance form: '', pending, approved, rejected.
   final String regulationReviewStatus;
   final String regulationReviewNotes;
+
+  /// `profile_complete`: the KYC profile step (personal details + address) is saved.
+  final bool profileComplete;
   final UserDetails userDetails;
 
   String get fullName => '$firstName $lastName'.trim();
@@ -113,6 +116,7 @@ class User {
     required this.regulatedBrokerEnabled,
     this.regulationReviewStatus = '',
     this.regulationReviewNotes = '',
+    this.profileComplete = false,
     required this.userDetails,
   });
 
@@ -156,6 +160,10 @@ class User {
       regulationReviewStatus:
           (json['regulation_review_status'] ?? '').toString(),
       regulationReviewNotes: (json['regulation_review_notes'] ?? '').toString(),
+      profileComplete: const {
+        'true',
+        '1',
+      }.contains(json['profile_complete']?.toString().toLowerCase()),
       userDetails:
           json['user_details'] is Map<String, dynamic>
               ? UserDetails.fromJson(
@@ -211,6 +219,7 @@ class User {
       'regulation_submitted': regulationSubmitted,
       'regulation_required': regulationRequired,
       'regulated_broker_enabled': regulatedBrokerEnabled,
+      'profile_complete': profileComplete,
       'user_details': userDetails.toJson(),
     };
   }
@@ -274,7 +283,9 @@ class User {
     forceRegulatedForm: forceRegulatedForm ?? this.forceRegulatedForm,
     regulationSubmitted: regulationSubmitted ?? this.regulationSubmitted,
     regulationRequired: regulationRequired ?? this.regulationRequired,
-    regulatedBrokerEnabled: regulatedBrokerEnabled ?? this.regulatedBrokerEnabled,
+    regulatedBrokerEnabled:
+        regulatedBrokerEnabled ?? this.regulatedBrokerEnabled,
+    profileComplete: profileComplete,
     userDetails: userDetails ?? this.userDetails,
   );
 }

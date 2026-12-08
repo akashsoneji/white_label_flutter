@@ -12,6 +12,9 @@ flutter_*.png
 **/android/.idea/
 **/android/local.properties
 **/android/keystore.properties
+# Keystore passwords: kept locally and in ~/keystore-backups, never in git
+keystores/**/*.properties
+keystores/**/*_keystore_info.txt
 **/android/.settings/
 **/android/.project
 **/android/.classpath

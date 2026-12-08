@@ -14,7 +14,10 @@ import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:crm_app/models/dropdown_models.dart';
 import 'package:crm_app/screens/kyc/data/models/kyc_document_config.dart';
 import 'package:crm_app/screens/kyc/view_models/compliance_controller.dart';
+import 'package:crm_app/screens/kyc/presentation/widgets/kyc_colors.dart';
+import 'package:crm_app/screens/kyc/presentation/widgets/shufti_verification_panel.dart';
 import 'package:crm_app/screens/auth/view_models/auth_controller.dart';
+import 'package:crm_app/services/app_settings_service.dart';
 
 class UnifiedComplianceWizard extends StatefulWidget {
   const UnifiedComplianceWizard({Key? key}) : super(key: key);
@@ -37,7 +40,6 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
     super.initState();
     controller = Get.put(ComplianceController());
     languageService = Get.find<LanguageService>();
-    controller.fetchRegulationSchema();
   }
 
   bool get _isComplianceForced {
@@ -49,6 +51,14 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
     }
   }
 
+  bool get _isShufti => controller.documentConfig.value?.isShufti ?? false;
+
+  KycColors get _c => KycColors.of(context);
+
+  bool get _isKycMandatory =>
+      Get.isRegistered<AppSettingsService>() &&
+      Get.find<AppSettingsService>().current.forceKycBeforeAccess;
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -56,17 +66,18 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
       child: Obx(() {
         final step = controller.currentStep.value;
         return Scaffold(
-          backgroundColor: AppColors.scaffold,
+          backgroundColor: _c.scaffold,
           appBar: AppBar(
-            backgroundColor: AppColors.card,
-            elevation: 0.5,
+            backgroundColor: _c.card,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
             scrolledUnderElevation: 0,
             automaticallyImplyLeading: false,
             centerTitle: true,
             title: Text(
               TranslationUtils.tr('kyc_verification'),
               style: AppTextStyles.bodyText.copyWith(
-                color: AppColors.textPrimary,
+                color: _c.textPrimary,
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.3,
@@ -79,15 +90,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   height: 24.h,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.textPrimary.withOpacity(0.6),
-                    ),
+                    border: Border.all(color: _c.textPrimary.withOpacity(0.6)),
                   ),
-                  child: Icon(
-                    Icons.close,
-                    size: 14.w,
-                    color: AppColors.textPrimary,
-                  ),
+                  child: Icon(Icons.close, size: 14.w, color: _c.textPrimary),
                 ),
                 onPressed: _showExitConfirmation,
               ),
@@ -101,14 +106,23 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 _buildStepper(),
                 Expanded(
                   child:
-                      controller.isSchemaLoading.value
+                      controller.isSchemaLoading.value ||
+                              controller.isResolvingStep.value
                           ? Center(
                             child: CommonLoadingWidget(
                               message: TranslationUtils.tr(
                                 'unified_compliance_wizard_loading_details',
                               ),
                               size: 40.0,
-                              color: AppColors.primary,
+                              color: _c.primary,
+                            ),
+                          )
+                          : step == 1 && _isShufti
+                          // The web page scrolls itself, so no scroll view.
+                          ? Padding(
+                            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+                            child: ShuftiVerificationPanel(
+                              controller: controller,
                             ),
                           )
                           : SingleChildScrollView(
@@ -122,13 +136,27 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               ],
             ),
           ),
-          bottomNavigationBar: _buildBottomActionBar(step),
+          bottomNavigationBar:
+              controller.isResolvingStep.value
+                  ? null
+                  : _buildBottomActionBar(step),
         );
       }),
     );
   }
 
   // --- Exit Confirmation Dialog ---
+  /// Back to the screen that opened the wizard (Settings, deposit, withdraw
+  /// ...); after login it is the only route, so go to the dashboard.
+  void _leaveWizard() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      Get.offAllNamed('/trading');
+    }
+  }
+
   void _showExitConfirmation() {
     Get.dialog(
       ConstrainedBox(
@@ -137,7 +165,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           maxHeight: MediaQuery.of(context).size.height * 0.6,
         ),
         child: AlertDialog(
-          backgroundColor: AppColors.whiteColor,
+          backgroundColor: _c.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -154,13 +182,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     height: 24.h,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.icongrey),
+                      border: Border.all(color: _c.icongrey),
                     ),
-                    child: Icon(
-                      Icons.close,
-                      size: 14.w,
-                      color: AppColors.icongrey,
-                    ),
+                    child: Icon(Icons.close, size: 14.w, color: _c.icongrey),
                   ),
                 ),
               ),
@@ -168,12 +192,16 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 'assets/svg/kyc/personalcard.svg',
                 height: 60.h,
                 width: 60.w,
-                color: AppColors.primary,
+                color: _c.primary,
               ),
               SizedBox(height: 16.h),
               Text(
                 TranslationUtils.tr('unified_compliance_wizard_verify_later'),
-                style: AppTextStyles.black16600,
+                style: AppTextStyles.bodyText.copyWith(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                  color: _c.textPrimary,
+                ),
               ),
             ],
           ),
@@ -181,22 +209,34 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             TranslationUtils.tr(
               'unified_compliance_wizard_you_can_continue_later_but_you',
             ),
-            style: AppTextStyles.grey14400h57,
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 14.sp,
+              height: 1.57,
+              color: _c.textGrey,
+            ),
             textAlign: TextAlign.center,
           ),
           actions: [
             Row(
               children: [
-                if (controller.currentStep.value > 0 || !(Get.find<BrandResolver>().activeBrand.value.value == 'riyadex' && _isComplianceForced)) ...[
+                if (controller.currentStep.value > 0 ||
+                    !(Get.find<BrandResolver>().activeBrand.value.value ==
+                            'riyadex' &&
+                        _isComplianceForced)) ...[
                   Expanded(
                     child: TextButton(
                       onPressed: () {
-                        Get.back(closeOverlays: true);
-                        Get.offAllNamed('/trading');
+                        Navigator.of(context).pop(); // the dialog
+                        // Mandatory KYC: the dashboard is locked, so reopen the pending step.
+                        if (_isKycMandatory) {
+                          controller.resolvePendingStep();
+                          return;
+                        }
+                        _leaveWizard();
                       },
                       style: TextButton.styleFrom(
-                        backgroundColor: AppColors.primary.withAlpha(20),
-                        foregroundColor: AppColors.primary,
+                        backgroundColor: _c.primary.withAlpha(20),
+                        foregroundColor: _c.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -222,8 +262,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       Navigator.of(context).pop();
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.whiteColor,
+                      backgroundColor: _c.primary,
+                      foregroundColor: _c.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -235,7 +275,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.whiteColor,
+                        color: _c.onPrimary,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -267,9 +307,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         padding: EdgeInsets.all(16.w),
         margin: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          color: Colors.red.withOpacity(0.1),
+          color: AppColors.error.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.red),
+          border: Border.all(color: AppColors.error),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,7 +317,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             Text(
               'Rendering Error (Step $step):',
               style: AppTextStyles.bodyText.copyWith(
-                color: Colors.red,
+                color: AppColors.error,
                 fontWeight: FontWeight.bold,
                 fontSize: 14.sp,
               ),
@@ -286,7 +326,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             Text(
               e.toString(),
               style: AppTextStyles.bodyText.copyWith(
-                color: Colors.red,
+                color: AppColors.error,
                 fontWeight: FontWeight.w600,
                 fontSize: 12.sp,
               ),
@@ -295,7 +335,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             Text(
               stack.toString(),
               style: AppTextStyles.bodyText.copyWith(
-                color: Colors.red.withOpacity(0.7),
+                color: AppColors.error.withValues(alpha: 0.7),
                 fontSize: 10.sp,
               ),
             ),
@@ -308,14 +348,15 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
   // --- UI Stepper Header ---
   Widget _buildStepper() {
     final step = controller.currentStep.value;
+    final statuses = controller.stepStatuses;
     return Container(
       padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 16.w),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5)),
+        color: _c.card,
+        border: Border(bottom: BorderSide(color: _c.border, width: 0.5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.015),
+            color: _c.shadow,
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -331,6 +372,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 '1',
                 TranslationUtils.tr('global_drawer_profile'),
                 step >= 0,
+                statuses[0],
               ),
               _buildStepLine(step >= 1),
               _buildStepNode(
@@ -338,6 +380,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 '2',
                 TranslationUtils.tr('unified_compliance_wizard_documents'),
                 step >= 1,
+                statuses[1],
               ),
               _buildStepLine(step >= 2),
               _buildStepNode(
@@ -345,6 +388,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 '3',
                 TranslationUtils.tr('unified_compliance_wizard_review'),
                 step >= 2,
+                statuses[2],
               ),
               _buildStepLine(step >= 3),
               _buildStepNode(
@@ -352,6 +396,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 '4',
                 TranslationUtils.tr('unified_compliance_wizard_complete'),
                 step >= 3,
+                statuses[3],
               ),
             ],
           ),
@@ -362,7 +407,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   'unified_compliance_wizard_complete_your_profile',
                 )
                 : step == 1
-                ? TranslationUtils.tr('kyc_upload_documents')
+                ? TranslationUtils.tr(
+                  _isShufti ? 'kyc_shufti_title' : 'kyc_upload_documents',
+                )
                 : step == 2
                 ? TranslationUtils.tr(
                   'unified_compliance_wizard_review_and_submit',
@@ -373,7 +420,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 15.sp,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: _c.textPrimary,
             ),
           ),
           SizedBox(height: 2.h),
@@ -384,7 +431,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 )
                 : step == 1
                 ? TranslationUtils.tr(
-                  'unified_compliance_wizard_please_upload_front_and_back_pictures',
+                  _isShufti
+                      ? 'kyc_shufti_subtitle'
+                      : 'unified_compliance_wizard_please_upload_front_and_back_pictures',
                 )
                 : step == 2
                 ? TranslationUtils.tr(
@@ -395,7 +444,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 ),
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 11.sp,
-              color: AppColors.textGrey,
+              color: _c.textGrey,
               fontWeight: FontWeight.w500,
             ),
             textAlign: TextAlign.center,
@@ -405,7 +454,13 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
     );
   }
 
-  Widget _buildStepNode(int index, String num, String label, bool isActive) {
+  Widget _buildStepNode(
+    int index,
+    String num,
+    String label,
+    bool isActive,
+    KycStepStatus status,
+  ) {
     final isCurrent = controller.currentStep.value == index;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -417,16 +472,16 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           decoration: BoxDecoration(
             color:
                 isCurrent
-                    ? AppColors.primary
+                    ? _c.primary
                     : isActive
-                    ? AppColors.primary.withOpacity(0.12)
-                    : AppColors.surface,
+                    ? _c.primary.withOpacity(0.12)
+                    : _c.surface,
             shape: BoxShape.circle,
             boxShadow:
                 isCurrent
                     ? [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.3),
+                        color: _c.primary.withOpacity(0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -435,10 +490,10 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             border: Border.all(
               color:
                   isCurrent
-                      ? AppColors.primary
+                      ? _c.primary
                       : isActive
-                      ? AppColors.primary.withOpacity(0.4)
-                      : AppColors.border,
+                      ? _c.primary.withOpacity(0.4)
+                      : _c.border,
               width: 1.5,
             ),
           ),
@@ -450,10 +505,10 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 fontWeight: FontWeight.w800,
                 color:
                     isCurrent
-                        ? Colors.white
+                        ? _c.onPrimary
                         : isActive
-                        ? AppColors.primary
-                        : AppColors.textGrey,
+                        ? _c.primary
+                        : _c.textGrey,
               ),
             ),
           ),
@@ -464,9 +519,10 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 10.sp,
             fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-            color: isCurrent ? AppColors.primary : AppColors.textGrey,
+            color: isCurrent ? _c.primary : _c.textGrey,
           ),
         ),
+        _StepStatusLabel(status: status),
       ],
     );
   }
@@ -474,12 +530,12 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
   Widget _buildStepLine(bool isDone) {
     return Expanded(
       child: Padding(
-        padding: EdgeInsetsDirectional.only(start: 4.w, end: 4.w, bottom: 16.h),
+        padding: EdgeInsetsDirectional.only(start: 4.w, end: 4.w, bottom: 28.h),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           height: 2.h,
           decoration: BoxDecoration(
-            color: isDone ? AppColors.primary : AppColors.border,
+            color: isDone ? _c.primary : _c.border,
             borderRadius: BorderRadius.circular(1.r),
           ),
         ),
@@ -498,23 +554,15 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
             decoration: BoxDecoration(
-              color:
-                  AppColors.isDarkMode
-                      ? Colors.green.withOpacity(0.08)
-                      : const Color(0xFFF0FDF4),
+              color: _c.primary.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(
-                color:
-                    AppColors.isDarkMode
-                        ? Colors.green.withOpacity(0.3)
-                        : const Color(0xFFDCFCE7),
-              ),
+              border: Border.all(color: _c.primary.withValues(alpha: 0.2)),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.verified_user_rounded,
-                  color: const Color(0xFF16A34A),
+                  color: _c.primary,
                   size: 18.w,
                 ),
                 SizedBox(width: 8.w),
@@ -525,7 +573,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     ),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 11.5.sp,
-                      color: const Color(0xFF15803D),
+                      color: _c.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -554,6 +602,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 'mobile',
                 TranslationUtils.tr('edit_profile_mobile_number'),
                 isRequired: true,
+                readOnly: true,
                 isPhone: true,
                 prefixIcon: Icons.phone_android_outlined,
               ),
@@ -587,12 +636,6 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   },
                   {'value': 'Ms', 'label': 'Ms'},
                   {'value': 'Dr', 'label': 'Dr'},
-                  {
-                    'value': 'Other',
-                    'label': TranslationUtils.tr(
-                      'unified_compliance_wizard_other',
-                    ),
-                  },
                 ],
               ),
               SizedBox(height: 14.h),
@@ -646,7 +689,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 type: 'country',
                 prefixIcon: Icons.public_rounded,
                 isRequired: true,
-                readOnly: true,
+                readOnly: controller.isCountryLocked,
               ),
               SizedBox(height: 14.h),
               _buildLocationDropdown(
@@ -696,16 +739,17 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             ],
           ),
 
-          SizedBox(height: 20.h),
-
-          // Card 3: Compliance & Questionnaire
-          _buildPremiumSectionCard(
-            title: TranslationUtils.tr(
-              'unified_compliance_wizard_compliance_information',
+          // Card 3: Compliance & Questionnaire, only while the form is due.
+          if (controller.mustSubmitRegulation) ...[
+            SizedBox(height: 20.h),
+            _buildPremiumSectionCard(
+              title: TranslationUtils.tr(
+                'unified_compliance_wizard_compliance_information',
+              ),
+              icon: Icons.gavel_rounded,
+              children: [_buildComplianceSchemaFields()],
             ),
-            icon: Icons.gavel_rounded,
-            children: [_buildComplianceSchemaFields()],
-          ),
+          ],
         ],
       ),
     );
@@ -721,12 +765,12 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: _c.card,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.border, width: 0.8),
+        border: Border.all(color: _c.border, width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: _c.shadow,
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -737,19 +781,19 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 20.w),
+              Icon(icon, color: _c.primary, size: 20.w),
               SizedBox(width: 8.w),
               Text(
                 title,
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 14.5.sp,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                 ),
               ),
             ],
           ),
-          Divider(color: AppColors.border, thickness: 0.8, height: 24.h),
+          Divider(color: _c.border, thickness: 0.8, height: 24.h),
           ...children,
         ],
       ),
@@ -762,7 +806,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
       // Register dependency on formAnswers so visibility recalculates when answers change
       // ignore: unused_local_variable
       final _deps = controller.formAnswers.values.toList();
-      final isRejected = controller.reviewStatus.value.toLowerCase() == 'rejected';
+      final isRejected =
+          controller.reviewStatus.value.toLowerCase() == 'rejected';
       final offset = isRejected ? 1 : 0;
 
       return ListView.builder(
@@ -771,59 +816,136 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         itemCount: controller.schemaFields.length + offset,
         itemBuilder: (context, index) {
           if (isRejected && index == 0) {
-            return _RegulationRejectedBanner(notes: controller.reviewNotes.value);
+            return _RegulationRejectedBanner(
+              notes: controller.reviewNotes.value,
+            );
           }
           final field = controller.schemaFields[index - offset];
           if (field is! Map<String, dynamic>) return const SizedBox.shrink();
 
-        if (!controller.isFieldVisible(field)) {
-          return const SizedBox.shrink();
-        }
+          if (!controller.isFieldVisible(field)) {
+            return const SizedBox.shrink();
+          }
 
-        final type = field['field_type']?.toString() ?? '';
-        final key = field['field_key']?.toString() ?? '';
-        final label = field['label']?.toString() ?? '';
-        final isRequired = field['is_required'] == true;
+          final type = field['field_type']?.toString() ?? '';
+          final key = field['field_key']?.toString() ?? '';
+          final label = field['label']?.toString() ?? '';
+          final isRequired = field['is_required'] == true;
 
-        if (type == 'info') {
-          return Container(
-            width: double.infinity,
-            margin: EdgeInsets.symmetric(vertical: 14.h),
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-            decoration: BoxDecoration(
-              color:
-                  AppColors.isDarkMode
-                      ? AppColors.surface
-                      : const Color(0xFFFBF8F6),
-              borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(
-                color:
-                    AppColors.isDarkMode
-                        ? AppColors.border
-                        : const Color(0xFFEEE5E0),
+          if (type == 'info') {
+            return Container(
+              width: double.infinity,
+              margin: EdgeInsets.symmetric(vertical: 14.h),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: _c.primary.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(color: _c.primary.withValues(alpha: 0.2)),
               ),
-            ),
-            child: Text(
-              label,
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w800,
-                color:
-                    AppColors.isDarkMode
-                        ? AppColors.textPrimary
-                        : const Color(0xFF85533A),
+              child: Text(
+                label,
+                style: AppTextStyles.bodyText.copyWith(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w800,
+                  color: _c.primary,
+                ),
               ),
-            ),
-          );
-        }
+            );
+          }
 
-        if (type == 'radio') {
-          // The title selector (Mr/Mrs/...) is rendered as a normal
-          // dropdown field with a bottom-sheet picker instead of the
-          // segment-card style used for other radio fields.
-          final List options =
-              field['options'] is List ? field['options'] as List : [];
-          if (key == 'title') {
+          if (type == 'radio') {
+            // The title selector (Mr/Mrs/...) is rendered as a normal
+            // dropdown field with a bottom-sheet picker instead of the
+            // segment-card style used for other radio fields.
+            final List options =
+                field['options'] is List ? field['options'] as List : [];
+            if (key == 'title') {
+              final currentVal = controller.formAnswers[key] ?? '';
+              final selectedLabel =
+                  options
+                      .firstWhereOrNull(
+                        (opt) => opt['value']?.toString() == currentVal,
+                      )?['label']
+                      ?.toString() ??
+                  TranslationUtils.tr('unified_compliance_wizard_select');
+              return Padding(
+                padding: EdgeInsets.only(bottom: 16.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildInputLabel(label, isRequired),
+                    SizedBox(height: 6.h),
+                    GestureDetector(
+                      onTap:
+                          () => _showOptionsSelectorBottomSheet(
+                            key,
+                            label,
+                            options,
+                          ),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 12.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _c.textFieldBg,
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(color: _c.border),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.person_outline_rounded,
+                              color: _c.primary,
+                              size: 16.w,
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: Text(
+                                selectedLabel,
+                                style: AppTextStyles.bodyText.copyWith(
+                                  fontSize: 12.5.sp,
+                                  color:
+                                      currentVal.isEmpty
+                                          ? _c.textSecondary
+                                          : _c.textPrimary,
+                                  fontWeight:
+                                      currentVal.isEmpty
+                                          ? FontWeight.w400
+                                          : FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.unfold_more_rounded,
+                              color: _c.textGrey,
+                              size: 18.w,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            // Sleek horizontal visual selector cards for other radio fields
+            return Padding(
+              padding: EdgeInsets.only(bottom: 16.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildInputLabel(label, isRequired),
+                  SizedBox(height: 6.h),
+                  _buildVisualSelectableCards(key, options),
+                ],
+              ),
+            );
+          }
+
+          if (type == 'select') {
+            final List options =
+                field['options'] is List ? field['options'] as List : [];
             final currentVal = controller.formAnswers[key] ?? '';
             final selectedLabel =
                 options
@@ -831,7 +953,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       (opt) => opt['value']?.toString() == currentVal,
                     )?['label']
                     ?.toString() ??
-                TranslationUtils.tr('unified_compliance_wizard_select');
+                TranslationUtils.tr('unified_compliance_wizard_select_option');
+
             return Padding(
               padding: EdgeInsets.only(bottom: 16.h),
               child: Column(
@@ -852,15 +975,15 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         vertical: 12.h,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.textFieldBg,
+                        color: _c.textFieldBg,
                         borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: _c.border),
                       ),
                       child: Row(
                         children: [
                           Icon(
-                            Icons.person_outline_rounded,
-                            color: AppColors.primary,
+                            Icons.layers_outlined,
+                            color: _c.primary,
                             size: 16.w,
                           ),
                           SizedBox(width: 8.w),
@@ -871,8 +994,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                                 fontSize: 12.5.sp,
                                 color:
                                     currentVal.isEmpty
-                                        ? AppColors.textSecondary
-                                        : AppColors.textPrimary,
+                                        ? _c.textSecondary
+                                        : _c.textPrimary,
                                 fontWeight:
                                     currentVal.isEmpty
                                         ? FontWeight.w400
@@ -882,7 +1005,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                           ),
                           Icon(
                             Icons.unfold_more_rounded,
-                            color: AppColors.textGrey,
+                            color: _c.textGrey,
                             size: 18.w,
                           ),
                         ],
@@ -893,31 +1016,6 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               ),
             );
           }
-          // Sleek horizontal visual selector cards for other radio fields
-          return Padding(
-            padding: EdgeInsets.only(bottom: 16.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildInputLabel(label, isRequired),
-                SizedBox(height: 6.h),
-                _buildVisualSelectableCards(key, options),
-              ],
-            ),
-          );
-        }
-
-        if (type == 'select') {
-          final List options =
-              field['options'] is List ? field['options'] as List : [];
-          final currentVal = controller.formAnswers[key] ?? '';
-          final selectedLabel =
-              options
-                  .firstWhereOrNull(
-                    (opt) => opt['value']?.toString() == currentVal,
-                  )?['label']
-                  ?.toString() ??
-              TranslationUtils.tr('unified_compliance_wizard_select_option');
 
           return Padding(
             padding: EdgeInsets.only(bottom: 16.h),
@@ -926,131 +1024,71 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               children: [
                 _buildInputLabel(label, isRequired),
                 SizedBox(height: 6.h),
-                GestureDetector(
-                  onTap:
-                      () =>
-                          _showOptionsSelectorBottomSheet(key, label, options),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
+                TextFormField(
+                  initialValue: controller.formAnswers[key]?.toString() ?? '',
+                  onChanged: (val) {
+                    controller.formAnswers[key] = val;
+                  },
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'[a-zA-Z0-9\s\.,\-\/#@_]'),
+                    ),
+                  ],
+                  style: AppTextStyles.bodyText.copyWith(
+                    color: _c.textPrimary,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: TranslationUtils.tr(
+                      'unified_compliance_wizard_enter_details',
+                    ),
+                    hintStyle: AppTextStyles.bodyText.copyWith(
+                      color: _c.textSecondary,
+                      fontSize: 12.sp,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.edit_note_rounded,
+                      color: _c.primary,
+                      size: 18.w,
+                    ),
+                    filled: true,
+                    fillColor: _c.textFieldBg,
+                    contentPadding: EdgeInsets.symmetric(
                       horizontal: 12.w,
                       vertical: 12.h,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.textFieldBg,
+                    border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10.r),
-                      border: Border.all(color: AppColors.border),
+                      borderSide: BorderSide(color: _c.border),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.layers_outlined,
-                          color: AppColors.primary,
-                          size: 16.w,
-                        ),
-                        SizedBox(width: 8.w),
-                        Expanded(
-                          child: Text(
-                            selectedLabel,
-                            style: AppTextStyles.bodyText.copyWith(
-                              fontSize: 12.5.sp,
-                              color:
-                                  currentVal.isEmpty
-                                      ? AppColors.textSecondary
-                                      : AppColors.textPrimary,
-                              fontWeight:
-                                  currentVal.isEmpty
-                                      ? FontWeight.w400
-                                      : FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          Icons.unfold_more_rounded,
-                          color: AppColors.textGrey,
-                          size: 18.w,
-                        ),
-                      ],
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                      borderSide: BorderSide(color: _c.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                      borderSide: BorderSide(color: _c.primary, width: 1.5),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                      borderSide: BorderSide(color: AppColors.error),
                     ),
                   ),
+                  validator: (value) {
+                    if (isRequired && (value == null || value.trim().isEmpty)) {
+                      return TranslationUtils.tr(
+                        'unified_compliance_wizard_field_is_required',
+                      );
+                    }
+                    return null;
+                  },
                 ),
               ],
             ),
           );
-        }
-
-        return Padding(
-          padding: EdgeInsets.only(bottom: 16.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildInputLabel(label, isRequired),
-              SizedBox(height: 6.h),
-              TextFormField(
-                initialValue: controller.formAnswers[key]?.toString() ?? '',
-                onChanged: (val) {
-                  controller.formAnswers[key] = val;
-                },
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9\s\.,\-\/#@_]')),
-                ],
-                style: AppTextStyles.bodyText.copyWith(
-                  color: AppColors.textPrimary,
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-                decoration: InputDecoration(
-                  hintText: TranslationUtils.tr(
-                    'unified_compliance_wizard_enter_details',
-                  ),
-                  hintStyle: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textSecondary,
-                    fontSize: 12.sp,
-                  ),
-                  prefixIcon: Icon(
-                    Icons.edit_note_rounded,
-                    color: AppColors.primary,
-                    size: 18.w,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.textFieldBg,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 12.h,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    borderSide: BorderSide(color: AppColors.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    borderSide: BorderSide(color: AppColors.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    borderSide: BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
-                  ),
-                  errorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                    borderSide: const BorderSide(color: Colors.red),
-                  ),
-                ),
-                validator: (value) {
-                  if (isRequired && (value == null || value.trim().isEmpty)) {
-                    return TranslationUtils.tr(
-                      'unified_compliance_wizard_field_is_required',
-                    );
-                  }
-                  return null;
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
+        },
+      );
     });
   }
 
@@ -1078,11 +1116,11 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   decoration: BoxDecoration(
                     color:
                         isSelected
-                            ? AppColors.primary.withOpacity(0.06)
-                            : AppColors.textFieldBg,
+                            ? _c.primary.withOpacity(0.06)
+                            : _c.textFieldBg,
                     borderRadius: BorderRadius.circular(10.r),
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : AppColors.border,
+                      color: isSelected ? _c.primary : _c.border,
                       width: isSelected ? 1.5 : 1.0,
                     ),
                   ),
@@ -1093,8 +1131,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         isSelected
                             ? Icons.check_circle_rounded
                             : Icons.radio_button_off_rounded,
-                        color:
-                            isSelected ? AppColors.primary : AppColors.textGrey,
+                        color: isSelected ? _c.primary : _c.textGrey,
                         size: 16.w,
                       ),
                       SizedBox(width: 6.w),
@@ -1104,10 +1141,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                           fontSize: 12.5.sp,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w600,
-                          color:
-                              isSelected
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
+                          color: isSelected ? _c.primary : _c.textPrimary,
                         ),
                       ),
                     ],
@@ -1128,23 +1162,19 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         Container(
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
-            color:
-                AppColors.isDarkMode
-                    ? Colors.green.withOpacity(0.08)
-                    : const Color(0xFFF0FDF4),
+            color: AppColors.statusGreen.withValues(
+              alpha: AppColors.isDarkMode ? 0.12 : 0.08,
+            ),
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color:
-                  AppColors.isDarkMode
-                      ? Colors.green.withOpacity(0.3)
-                      : const Color(0xFFDCFCE7),
+              color: AppColors.statusGreen.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
             children: [
               Icon(
                 Icons.check_circle,
-                color: const Color(0xFF16A34A),
+                color: AppColors.statusGreenDark,
                 size: 18.w,
               ),
               SizedBox(width: 10.w),
@@ -1155,7 +1185,10 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   ),
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 12.sp,
-                    color: const Color(0xFF15803D),
+                    color:
+                        AppColors.isDarkMode
+                            ? AppColors.statusGreen
+                            : AppColors.successText,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1172,7 +1205,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 15.sp,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: _c.textPrimary,
           ),
         ),
         SizedBox(height: 2.h),
@@ -1182,7 +1215,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           ),
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 11.sp,
-            color: AppColors.textGrey,
+            color: _c.textGrey,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -1196,7 +1229,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               child: const Center(child: CircularProgressIndicator()),
             );
           }
-          if (config == null && controller.documentConfigError.value.isNotEmpty) {
+          if (config == null &&
+              controller.documentConfigError.value.isNotEmpty) {
             return _buildDocumentNotice(
               message: controller.documentConfigError.value,
               onRetry: controller.fetchDocumentConfig,
@@ -1244,25 +1278,28 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
     );
   }
 
-  Widget _buildDocumentNotice({required String message, VoidCallback? onRetry}) {
+  Widget _buildDocumentNotice({
+    required String message,
+    VoidCallback? onRetry,
+  }) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.06),
+        color: _c.primary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+        border: Border.all(color: _c.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, color: AppColors.primary, size: 18.w),
+          Icon(Icons.info_outline, color: _c.primary, size: 18.w),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
               message,
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 12.sp,
-                color: AppColors.textPrimary,
+                color: _c.textPrimary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -1286,30 +1323,35 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
     required String subtitle,
   }) {
     final config = controller.effectiveDocumentConfig;
-    final options = config.isReupload
-        ? const <KycDocumentOption>[]
-        : config.optionsFor(category);
+    final options = config.optionsFor(category);
     final picked = controller.pickedOptionFor(category);
     final error = controller.documentErrors[category];
+    final optionChanged = controller.optionChangedOnReupload(category);
 
     final submittedName = [kycSideFront, kycSideBack]
-        .map((side) => config.documentFor(category, side)?.documentOptionName ?? '')
+        .map(
+          (side) =>
+              config.documentFor(category, side)?.documentOptionName ?? '',
+        )
         .firstWhere((name) => name.isNotEmpty, orElse: () => '');
 
-    final visibleSides = [kycSideFront, kycSideBack].where((side) {
-      if (config.isReupload) return config.documentFor(category, side) != null;
-      return controller.sideAcceptsUpload(category, side);
-    }).toList();
+    final visibleSides =
+        [kycSideFront, kycSideBack].where((side) {
+          if (config.isReupload && !optionChanged) {
+            return config.documentFor(category, side) != null;
+          }
+          return controller.sideAcceptsUpload(category, side);
+        }).toList();
 
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: _c.card,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.border, width: 0.8),
+        border: Border.all(color: _c.border, width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.015),
+            color: _c.shadow,
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -1320,11 +1362,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.description_outlined,
-                color: AppColors.primary,
-                size: 18.w,
-              ),
+              Icon(Icons.description_outlined, color: _c.primary, size: 18.w),
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
@@ -1332,7 +1370,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: _c.textPrimary,
                   ),
                 ),
               ),
@@ -1340,16 +1378,23 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           ),
           SizedBox(height: 2.h),
           Text(
-            config.isReupload && submittedName.isNotEmpty ? submittedName : subtitle,
+            config.isReupload && options.isEmpty && submittedName.isNotEmpty
+                ? submittedName
+                : subtitle,
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 11.sp,
-              color: AppColors.textGrey,
+              color: _c.textGrey,
               fontWeight: FontWeight.w500,
             ),
           ),
           if (options.isNotEmpty) ...[
             SizedBox(height: 12.h),
-            _buildDocumentOptionDropdown(category, options, picked),
+            _buildDocumentOptionDropdown(
+              category,
+              options,
+              picked,
+              enabled: controller.canChooseOption(category),
+            ),
           ],
           SizedBox(height: 16.h),
           if (options.isNotEmpty && picked == null)
@@ -1357,7 +1402,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               TranslationUtils.tr('kyc_doc_pick_document_first'),
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 11.sp,
-                color: AppColors.textGrey,
+                color: _c.textGrey,
               ),
             )
           else
@@ -1366,7 +1411,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               children: [
                 for (var i = 0; i < visibleSides.length; i++) ...[
                   if (i > 0) SizedBox(width: 12.w),
-                  Expanded(child: _buildDocumentSide(category, visibleSides[i])),
+                  Expanded(
+                    child: _buildDocumentSide(category, visibleSides[i]),
+                  ),
                 ],
                 if (visibleSides.length == 1) ...[
                   SizedBox(width: 12.w),
@@ -1393,23 +1440,35 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
   Widget _buildDocumentOptionDropdown(
     String category,
     List<KycDocumentOption> options,
-    KycDocumentOption? picked,
-  ) {
+    KycDocumentOption? picked, {
+    required bool enabled,
+  }) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w),
       decoration: BoxDecoration(
+        color: enabled ? null : _c.surface,
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: _c.border),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           isExpanded: true,
           value: picked?.id,
+          dropdownColor: _c.card,
           hint: Text(
             TranslationUtils.tr('kyc_doc_select_document_type'),
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 13.sp,
-              color: AppColors.textGrey,
+              color: _c.textGrey,
+            ),
+          ),
+          // A disabled DropdownButton shows the hint, not the value.
+          disabledHint: Text(
+            picked?.name ?? TranslationUtils.tr('kyc_doc_select_document_type'),
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 13.sp,
+              color: _c.textGrey,
             ),
           ),
           items: [
@@ -1421,15 +1480,18 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 13.sp,
-                    color: AppColors.textPrimary,
+                    color: _c.textPrimary,
                   ),
                 ),
               ),
           ],
-          onChanged: (id) => controller.selectDocumentOption(
-            category,
-            options.firstWhereOrNull((option) => option.id == id),
-          ),
+          onChanged:
+              enabled
+                  ? (id) => controller.selectDocumentOption(
+                    category,
+                    options.firstWhereOrNull((option) => option.id == id),
+                  )
+                  : null,
         ),
       ),
     );
@@ -1440,7 +1502,10 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
     final label = TranslationUtils.tr(
       side == kycSideFront ? 'id_upload_front_side' : 'id_upload_back_side',
     );
-    final submitted = config.documentFor(category, side);
+    final submitted =
+        controller.optionChangedOnReupload(category)
+            ? null
+            : config.documentFor(category, side);
 
     if (config.isReupload && submitted != null && !submitted.isRejected) {
       return _buildSideStatusTile(label, submitted.status);
@@ -1452,7 +1517,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
       file: controller.fileFor(category, side).value,
       isRequired: controller.isSideRequired(category, side),
     );
-    if (submitted == null || !submitted.isRejected || submitted.remark.isEmpty) {
+    if (submitted == null ||
+        !submitted.isRejected ||
+        submitted.remark.isEmpty) {
       return upload;
     }
     return Column(
@@ -1474,7 +1541,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
 
   Widget _buildSideStatusTile(String label, String status) {
     final isApproved = status == 'approved';
-    final color = isApproved ? Colors.green.shade700 : Colors.orange.shade700;
+    final color =
+        isApproved ? AppColors.statusGreenDark : AppColors.statusYellow;
     return Container(
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
@@ -1491,7 +1559,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 11.sp,
-              color: AppColors.textGrey,
+              color: _c.textGrey,
             ),
           ),
           SizedBox(height: 4.h),
@@ -1506,7 +1574,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               Flexible(
                 child: Text(
                   TranslationUtils.tr(
-                    isApproved ? 'kyc_doc_status_approved' : 'kyc_doc_status_pending',
+                    isApproved
+                        ? 'kyc_doc_status_approved'
+                        : 'kyc_doc_status_pending',
                   ),
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodyText.copyWith(
@@ -1542,13 +1612,10 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         onTap: () => controller.pickDocument(key),
         child: Container(
           decoration: BoxDecoration(
-            color:
-                hasFile
-                    ? AppColors.primary.withOpacity(0.01)
-                    : AppColors.textFieldBg,
+            color: hasFile ? _c.primary.withOpacity(0.01) : _c.textFieldBg,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: hasFile ? AppColors.primary : AppColors.border,
+              color: hasFile ? _c.primary : _c.border,
               width: hasFile ? 1.5 : 1.0,
             ),
           ),
@@ -1566,7 +1633,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       children: [
                         Icon(
                           Icons.picture_as_pdf_rounded,
-                          color: Colors.red,
+                          color: AppColors.error,
                           size: 36.w,
                         ),
                         SizedBox(height: 4.h),
@@ -1576,7 +1643,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                             file.path.split('/').last,
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 10.sp,
-                              color: AppColors.textPrimary,
+                              color: _c.textPrimary,
                               fontWeight: FontWeight.w700,
                             ),
                             maxLines: 1,
@@ -1597,13 +1664,13 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     },
                     child: Container(
                       padding: EdgeInsets.all(4.w),
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
+                      decoration: BoxDecoration(
+                        color: AppColors.error,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.delete_rounded,
-                        color: Colors.white,
+                        color: AppColors.pureWhite,
                         size: 14.w,
                       ),
                     ),
@@ -1616,12 +1683,12 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   right: 0,
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: 4.h),
-                    color: Colors.black.withOpacity(0.65),
+                    color: AppColors.pureBlack.withValues(alpha: 0.65),
                     child: Text(
                       label,
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 10.sp,
-                        color: Colors.white,
+                        color: AppColors.pureWhite,
                         fontWeight: FontWeight.w700,
                       ),
                       textAlign: TextAlign.center,
@@ -1635,12 +1702,12 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     Container(
                       padding: EdgeInsets.all(8.w),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.08),
+                        color: _c.primary.withOpacity(0.08),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.add_a_photo_outlined,
-                        color: AppColors.primary,
+                        color: _c.primary,
                         size: 20.w,
                       ),
                     ),
@@ -1650,7 +1717,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: _c.textPrimary,
                       ),
                     ),
                     SizedBox(height: 4.h),
@@ -1662,8 +1729,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       decoration: BoxDecoration(
                         color:
                             isRequired
-                                ? Colors.red.withOpacity(0.08)
-                                : AppColors.textGrey.withOpacity(0.12),
+                                ? AppColors.error.withValues(alpha: 0.08)
+                                : _c.textGrey.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(4.r),
                       ),
                       child: Text(
@@ -1675,7 +1742,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 9.sp,
                           fontWeight: FontWeight.w800,
-                          color: isRequired ? Colors.red : AppColors.textGrey,
+                          color: isRequired ? AppColors.error : _c.textGrey,
                         ),
                       ),
                     ),
@@ -1694,9 +1761,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: _c.surface,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: _c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1708,7 +1775,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: _c.textPrimary,
             ),
           ),
           SizedBox(height: 8.h),
@@ -1721,14 +1788,14 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 ),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 12.sp,
-                  color: AppColors.textSecondary,
+                  color: _c.textSecondary,
                 ),
               ),
               Text(
                 '${controller.getRequiredCount()}/2',
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 12.sp,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1744,14 +1811,14 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 ),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 12.sp,
-                  color: AppColors.textSecondary,
+                  color: _c.textSecondary,
                 ),
               ),
               Text(
                 '${controller.getOptionalCount()}/2',
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 12.sp,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1767,14 +1834,14 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 ),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 12.sp,
-                  color: AppColors.textSecondary,
+                  color: _c.textSecondary,
                 ),
               ),
               Text(
                 controller.getUploadedSizeSummary(),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 12.sp,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1794,17 +1861,13 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         Container(
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.05),
+            color: _c.primary.withOpacity(0.05),
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+            border: Border.all(color: _c.primary.withOpacity(0.3)),
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.security_rounded,
-                color: AppColors.primary,
-                size: 20.w,
-              ),
+              Icon(Icons.security_rounded, color: _c.primary, size: 20.w),
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
@@ -1813,7 +1876,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   ),
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 11.5.sp,
-                    color: AppColors.primary,
+                    color: _c.primary,
                     fontWeight: FontWeight.w700,
                     height: 1.3,
                   ),
@@ -1830,25 +1893,29 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             'unified_compliance_wizard_profile_address_details',
           ),
           {
-          TranslationUtils.tr('unified_compliance_wizard_name'):
-              '${controller.formAnswers['first_name'] ?? ''} ${controller.formAnswers['last_name'] ?? ''}'
-                  .trim(),
-          TranslationUtils.tr('create_account_screen_email'):
-              controller.formAnswers['email']?.toString() ?? '',
-          TranslationUtils.tr('unified_compliance_wizard_mobile'):
-              controller.formAnswers['mobile']?.toString() ?? '',
-          TranslationUtils.tr(
-                'unified_compliance_wizard_gender_date_of_birth',
-              ):
-              '${controller.formAnswers['gender']?.toString().toUpperCase() ?? ''} (${controller.formAnswers['dob'] ?? ''})',
-          TranslationUtils.tr('edit_profile_address'):
-              '${controller.formAnswers['address_1'] ?? ''}, ${controller.formAnswers['address_2'] ?? ''}'
-                  .trim(),
-          TranslationUtils.tr('unified_compliance_wizard_city_state'):
-              '${controller.formAnswers['city_name'] ?? ''}, ${controller.formAnswers['state_name'] ?? ''}',
-          TranslationUtils.tr('unified_compliance_wizard_country_pincode'):
-              '${controller.formAnswers['country_name'] ?? ''} - ${controller.formAnswers['postcode'] ?? ''}',
-        }),
+            TranslationUtils.tr(
+              'unified_compliance_wizard_name',
+            ): '${controller.formAnswers['first_name'] ?? ''} ${controller.formAnswers['last_name'] ?? ''}'
+                    .trim(),
+            TranslationUtils.tr('create_account_screen_email'):
+                controller.formAnswers['email']?.toString() ?? '',
+            TranslationUtils.tr('unified_compliance_wizard_mobile'):
+                controller.formAnswers['mobile']?.toString() ?? '',
+            TranslationUtils.tr(
+              'unified_compliance_wizard_gender_date_of_birth',
+            ): '${controller.formAnswers['gender']?.toString().toUpperCase() ?? ''} (${controller.formAnswers['dob'] ?? ''})',
+            TranslationUtils.tr(
+              'edit_profile_address',
+            ): '${controller.formAnswers['address_1'] ?? ''}, ${controller.formAnswers['address_2'] ?? ''}'
+                    .trim(),
+            TranslationUtils.tr(
+              'unified_compliance_wizard_city_state',
+            ): '${controller.formAnswers['city_name'] ?? ''}, ${controller.formAnswers['state_name'] ?? ''}',
+            TranslationUtils.tr(
+              'unified_compliance_wizard_country_pincode',
+            ): '${controller.formAnswers['country_name'] ?? ''} - ${controller.formAnswers['postcode'] ?? ''}',
+          },
+        ),
         SizedBox(height: 20.h),
 
         // Visual Documents Card
@@ -1858,6 +1925,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           ),
           icon: Icons.badge_outlined,
           children: [
+            _buildSelectedOptionLine(controller.selectedIdOption.value?.name),
             Row(
               children: [
                 _buildDocumentReviewTile(
@@ -1883,10 +1951,15 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           ),
           icon: Icons.home_work_outlined,
           children: [
+            _buildSelectedOptionLine(
+              controller.selectedAddressOption.value?.name,
+            ),
             Row(
               children: [
                 _buildDocumentReviewTile(
-                  TranslationUtils.tr('unified_compliance_wizard_address_front'),
+                  TranslationUtils.tr(
+                    'unified_compliance_wizard_address_front',
+                  ),
                   controller.addressProofFront.value,
                   true,
                 ),
@@ -1905,20 +1978,42 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
     );
   }
 
+  /// The document type picked on step 2; it is the one that gets uploaded.
+  Widget _buildSelectedOptionLine(String? name) {
+    if (name == null || name.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(bottom: 10.h),
+      child: Row(
+        children: [
+          Icon(Icons.description_outlined, color: _c.primary, size: 16.w),
+          SizedBox(width: 6.w),
+          Expanded(
+            child: Text(
+              name,
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w700,
+                color: _c.textPrimary,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDocumentReviewTile(String title, File? file, bool isRequired) {
     final hasFile = file != null;
     return Expanded(
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color:
-              hasFile
-                  ? AppColors.primary.withOpacity(0.04)
-                  : AppColors.textFieldBg,
+          color: hasFile ? _c.primary.withOpacity(0.04) : _c.textFieldBg,
           borderRadius: BorderRadius.circular(10.r),
           border: Border.all(
-            color:
-                hasFile ? AppColors.primary.withOpacity(0.4) : AppColors.border,
+            color: hasFile ? _c.primary.withOpacity(0.4) : _c.border,
             width: hasFile ? 1.2 : 1.0,
           ),
         ),
@@ -1930,8 +2025,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   : (isRequired ? Icons.cancel_outlined : Icons.info_outline),
               color:
                   hasFile
-                      ? const Color(0xFF16A34A)
-                      : (isRequired ? Colors.red : AppColors.textGrey),
+                      ? AppColors.statusGreenDark
+                      : (isRequired ? AppColors.error : _c.textGrey),
               size: 16.w,
             ),
             SizedBox(width: 8.w),
@@ -1944,7 +2039,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: _c.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1964,7 +2059,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.w800,
-                      color: hasFile ? AppColors.primary : AppColors.textGrey,
+                      color: hasFile ? _c.primary : _c.textGrey,
                     ),
                   ),
                 ],
@@ -1981,12 +2076,12 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: _c.card,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.border, width: 0.8),
+        border: Border.all(color: _c.border, width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.015),
+            color: _c.shadow,
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -1997,23 +2092,19 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.summarize_outlined,
-                color: AppColors.primary,
-                size: 18.w,
-              ),
+              Icon(Icons.summarize_outlined, color: _c.primary, size: 18.w),
               SizedBox(width: 8.w),
               Text(
                 heading,
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
+                  color: _c.primary,
                 ),
               ),
             ],
           ),
-          Divider(color: AppColors.border, thickness: 0.8, height: 24.h),
+          Divider(color: _c.border, thickness: 0.8, height: 24.h),
           ...values.entries.map((e) {
             if (e.value.isEmpty || e.value.startsWith('-'))
               return const SizedBox.shrink();
@@ -2028,7 +2119,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       '${e.key}:',
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 12.sp,
-                        color: AppColors.textSecondary,
+                        color: _c.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -2039,7 +2130,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       e.value,
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 12.sp,
-                        color: AppColors.textPrimary,
+                        color: _c.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -2067,14 +2158,13 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             width: 90.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color:
-                  AppColors.isDarkMode
-                      ? Colors.green.withOpacity(0.08)
-                      : const Color(0xFFF0FDF4),
-              border: Border.all(color: const Color(0xFF22C55E), width: 1.5),
+              color: AppColors.statusGreen.withValues(
+                alpha: AppColors.isDarkMode ? 0.12 : 0.08,
+              ),
+              border: Border.all(color: AppColors.statusGreen, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.green.withOpacity(0.15),
+                  color: AppColors.statusGreen.withValues(alpha: 0.15),
                   blurRadius: 16,
                   offset: const Offset(0, 8),
                 ),
@@ -2082,7 +2172,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             ),
             child: Icon(
               Icons.check_rounded,
-              color: const Color(0xFF22C55E),
+              color: AppColors.statusGreen,
               size: 48.sp,
             ),
           ),
@@ -2094,7 +2184,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 17.sp,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: _c.textPrimary,
               letterSpacing: 0.3,
             ),
             textAlign: TextAlign.center,
@@ -2106,7 +2196,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             ),
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 12.sp,
-              color: AppColors.textGrey,
+              color: _c.textGrey,
               fontWeight: FontWeight.w500,
               height: 1.35,
             ),
@@ -2118,9 +2208,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           Container(
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
-              color: AppColors.card,
+              color: _c.card,
               borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: AppColors.border, width: 0.8),
+              border: Border.all(color: _c.border, width: 0.8),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2132,7 +2222,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: _c.textPrimary,
                   ),
                 ),
                 SizedBox(height: 16.h),
@@ -2187,11 +2277,9 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             width: double.infinity,
             height: 46.h,
             child: ElevatedButton(
-              onPressed: () {
-                Get.offAllNamed('/trading');
-              },
+              onPressed: _leaveWizard,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: _c.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10.r),
                 ),
@@ -2202,7 +2290,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: _c.onPrimary,
                 ),
               ),
             ),
@@ -2232,17 +2320,17 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 shape: BoxShape.circle,
                 color:
                     isCompleted
-                        ? const Color(0xFF16A34A)
+                        ? AppColors.statusGreenDark
                         : isActive
-                        ? AppColors.primary
-                        : AppColors.border,
+                        ? _c.primary
+                        : _c.border,
                 border: Border.all(
                   color:
                       isCompleted
-                          ? const Color(0xFF16A34A)
+                          ? AppColors.statusGreenDark
                           : isActive
-                          ? AppColors.primary
-                          : AppColors.border,
+                          ? _c.primary
+                          : _c.border,
                   width: 1.5,
                 ),
               ),
@@ -2251,15 +2339,15 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     isCompleted
                         ? Icon(
                           Icons.check_rounded,
-                          color: Colors.white,
+                          color: AppColors.pureWhite,
                           size: 12.w,
                         )
                         : isActive
                         ? Container(
                           width: 6.w,
                           height: 6.h,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: _c.onPrimary,
                             shape: BoxShape.circle,
                           ),
                         )
@@ -2270,7 +2358,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               Container(
                 width: 1.5.w,
                 height: 36.h,
-                color: isCompleted ? const Color(0xFF22C55E) : AppColors.border,
+                color: isCompleted ? AppColors.statusGreen : _c.border,
               ),
           ],
         ),
@@ -2284,10 +2372,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 12.5.sp,
                   fontWeight: FontWeight.w700,
-                  color:
-                      isCompleted || isActive
-                          ? AppColors.textPrimary
-                          : AppColors.textGrey,
+                  color: isCompleted || isActive ? _c.textPrimary : _c.textGrey,
                 ),
               ),
               SizedBox(height: 1.h),
@@ -2295,7 +2380,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 desc,
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 10.5.sp,
-                  color: AppColors.textGrey,
+                  color: _c.textGrey,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -2307,6 +2392,35 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
   }
 
   // --- Dynamic Bottom Action Bar ---
+  Widget _buildShuftiFinishedButton() {
+    final isBusy = controller.isLoading.value;
+    return ElevatedButton(
+      onPressed:
+          isBusy || controller.shuftiVerification.value == null
+              ? null
+              : controller.confirmShuftiFinished,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _c.primary,
+        disabledBackgroundColor: _c.border,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        elevation: 0,
+      ),
+      child:
+          isBusy
+              ? ButtonLoadingWidget(size: 20.0, color: _c.onPrimary)
+              : Text(
+                TranslationUtils.tr('kyc_shufti_finished'),
+                style: AppTextStyles.bodyText.copyWith(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w700,
+                  color: _c.onPrimary,
+                ),
+              ),
+    );
+  }
+
   Widget? _buildBottomActionBar(int step) {
     if (step == 3) return null; // Complete page manages its own Done button
 
@@ -2320,11 +2434,11 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           bottom: 12.h,
         ),
         decoration: BoxDecoration(
-          color: AppColors.card,
-          border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
+          color: _c.card,
+          border: Border(top: BorderSide(color: _c.border, width: 0.5)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: _c.shadow,
               blurRadius: 4,
               offset: const Offset(0, -2),
             ),
@@ -2344,12 +2458,12 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                             : () async {
                               if (_formKey.currentState?.validate() ?? false) {
                                 FocusScope.of(context).unfocus();
-                                await controller.submitQuestionnaire();
+                                await controller.submitProfileStep();
                               }
                             },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      disabledBackgroundColor: AppColors.grey,
+                      backgroundColor: _c.primary,
+                      disabledBackgroundColor: _c.border,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10.r),
                       ),
@@ -2359,7 +2473,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         controller.isLoading.value
                             ? ButtonLoadingWidget(
                               size: 20.0,
-                              color: Colors.white,
+                              color: _c.onPrimary,
                             )
                             : Text(
                               TranslationUtils.tr(
@@ -2368,71 +2482,75 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                               style: AppTextStyles.bodyText.copyWith(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w700,
-                                color:
-                                    AppColors.isDarkMode
-                                        ? AppColors.textPrimaryLight
-                                        : Colors.white,
+                                color: _c.onPrimary,
                               ),
                             ),
                   ),
                 ),
               ),
             if (step == 1) ...[
-              OutlinedButton(
-                onPressed: () {
-                  controller.currentStep.value = 0;
-                },
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: AppColors.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
+              // Back to step 1 only while it still has something to save.
+              if (controller.canEditProfile) ...[
+                OutlinedButton(
+                  onPressed: () {
+                    controller.currentStep.value = 0;
+                  },
+                  style: OutlinedButton.styleFrom(
+                    // The app theme's infinite min width breaks inside a Row.
+                    minimumSize: Size(0, 46.h),
+                    side: BorderSide(color: _c.border),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 12.h,
+                    ),
                   ),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 20.w,
-                    vertical: 12.h,
+                  child: Text(
+                    TranslationUtils.tr('legal_docs_back'),
+                    style: AppTextStyles.bodyText.copyWith(
+                      color: _c.textPrimary,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                child: Text(
-                  TranslationUtils.tr('legal_docs_back'),
-                  style: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textPrimary,
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              SizedBox(width: 12.w),
+                SizedBox(width: 12.w),
+              ],
               Expanded(
                 child: SizedBox(
                   height: 46.h,
-                  child: ElevatedButton(
-                    onPressed:
-                        (controller.idProofFront.value == null ||
-                                controller.addressProofFront.value == null)
-                            ? null
-                            : () {
-                              controller.currentStep.value =
-                                  2; // Move to Review
-                            },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      disabledBackgroundColor: AppColors.border,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      TranslationUtils.tr(
-                        'unified_compliance_wizard_continue_to_review',
-                      ),
-                      style: AppTextStyles.bodyText.copyWith(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                  child:
+                      _isShufti
+                          ? _buildShuftiFinishedButton()
+                          : ElevatedButton(
+                            onPressed:
+                                !controller.hasRequiredDocuments
+                                    ? null
+                                    : () {
+                                      controller.currentStep.value =
+                                          2; // Move to Review
+                                    },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _c.primary,
+                              disabledBackgroundColor: _c.border,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.r),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: Text(
+                              TranslationUtils.tr(
+                                'unified_compliance_wizard_continue_to_review',
+                              ),
+                              style: AppTextStyles.bodyText.copyWith(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w700,
+                                color: _c.onPrimary,
+                              ),
+                            ),
+                          ),
                 ),
               ),
             ],
@@ -2442,7 +2560,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   controller.currentStep.value = 1;
                 },
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: AppColors.border),
+                  minimumSize: Size(0, 46.h),
+                  side: BorderSide(color: _c.border),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
@@ -2454,7 +2573,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 child: Text(
                   TranslationUtils.tr('unified_compliance_wizard_edit_info'),
                   style: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textPrimary,
+                    color: _c.textPrimary,
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
                   ),
@@ -2476,8 +2595,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                               }
                             },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      disabledBackgroundColor: AppColors.border,
+                      backgroundColor: _c.primary,
+                      disabledBackgroundColor: _c.border,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10.r),
                       ),
@@ -2487,7 +2606,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         controller.isLoading.value
                             ? ButtonLoadingWidget(
                               size: 20.0,
-                              color: Colors.white,
+                              color: _c.onPrimary,
                             )
                             : Text(
                               TranslationUtils.tr(
@@ -2496,7 +2615,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                               style: AppTextStyles.bodyText.copyWith(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: _c.onPrimary,
                               ),
                             ),
                   ),
@@ -2534,17 +2653,22 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
               controller.checkMobileAvailability(val, _selectedCountryCode);
             }
           },
-          keyboardType: isPhone
-              ? TextInputType.phone
-              : (key == 'postcode' ? TextInputType.number : TextInputType.text),
+          keyboardType:
+              isPhone
+                  ? TextInputType.phone
+                  : (key == 'postcode'
+                      ? TextInputType.number
+                      : TextInputType.text),
           inputFormatters: [
             if (key == 'postcode')
               FilteringTextInputFormatter.digitsOnly
-            else if (!isPhone && !key.contains('email') && !key.contains('address'))
+            else if (!isPhone &&
+                !key.contains('email') &&
+                !key.contains('address'))
               FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
           ],
           style: AppTextStyles.bodyText.copyWith(
-            color: readOnly ? AppColors.textGrey : AppColors.textPrimary,
+            color: readOnly ? _c.textGrey : _c.textPrimary,
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
           ),
@@ -2554,84 +2678,103 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     ? ''
                     : TranslationUtils.tr('unified_compliance_wizard_enter'),
             hintStyle: AppTextStyles.bodyText.copyWith(
-              color: AppColors.textSecondary,
+              color: _c.textSecondary,
               fontSize: 12.sp,
             ),
-            prefixIcon: isMobileField
-                ? InkWell(
-                    onTap: () {
-                      showCountryPicker(
-                        context: context,
-                        showPhoneCode: true,
-                        onSelect: (Country country) {
-                          setState(() {
-                            _selectedCountryCode = "+${country.phoneCode}";
-                            _selectedCountryFlag = country.flagEmoji;
-                          });
-                          final currentVal = controller.formAnswers[key]?.toString() ?? '';
-                          if (currentVal.isNotEmpty) {
-                            controller.checkMobileAvailability(currentVal, _selectedCountryCode);
-                          }
-                        },
-                      );
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(_selectedCountryFlag, style: TextStyle(fontSize: 16.sp)),
-                          SizedBox(width: 4.w),
-                          Text(
-                            _selectedCountryCode,
-                            style: AppTextStyles.bodyText.copyWith(
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w600,
+            prefixIcon:
+                isMobileField && !readOnly
+                    ? InkWell(
+                      onTap: () {
+                        showCountryPicker(
+                          context: context,
+                          showPhoneCode: true,
+                          onSelect: (Country country) {
+                            setState(() {
+                              _selectedCountryCode = "+${country.phoneCode}";
+                              _selectedCountryFlag = country.flagEmoji;
+                            });
+                            final currentVal =
+                                controller.formAnswers[key]?.toString() ?? '';
+                            if (currentVal.isNotEmpty) {
+                              controller.checkMobileAvailability(
+                                currentVal,
+                                _selectedCountryCode,
+                              );
+                            }
+                          },
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _selectedCountryFlag,
+                              style: TextStyle(fontSize: 16.sp),
                             ),
-                          ),
-                          Icon(Icons.arrow_drop_down, color: AppColors.textGrey, size: 20.w),
-                          Container(
-                            height: 20.h,
-                            width: 1.w,
-                            color: AppColors.border,
-                            margin: EdgeInsetsDirectional.only(start: 4.w, end: 4.w),
-                          ),
-                        ],
+                            SizedBox(width: 4.w),
+                            Text(
+                              _selectedCountryCode,
+                              style: AppTextStyles.bodyText.copyWith(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                                color: _c.textPrimary,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_drop_down,
+                              color: _c.textGrey,
+                              size: 20.w,
+                            ),
+                            Container(
+                              height: 20.h,
+                              width: 1.w,
+                              color: _c.border,
+                              margin: EdgeInsetsDirectional.only(
+                                start: 4.w,
+                                end: 4.w,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  )
-                : Icon(prefixIcon, color: AppColors.primary, size: 18.w),
+                    )
+                    : Icon(prefixIcon, color: _c.primary, size: 18.w),
             filled: true,
-            fillColor: readOnly ? AppColors.surface : AppColors.textFieldBg,
+            fillColor: readOnly ? _c.surface : _c.textFieldBg,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 12.w,
               vertical: 12.h,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.r),
-              borderSide: BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: _c.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.r),
-              borderSide: BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: _c.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.r),
-              borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+              borderSide: BorderSide(color: _c.primary, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.r),
-              borderSide: const BorderSide(color: Colors.red),
+              borderSide: BorderSide(color: AppColors.error),
             ),
           ),
           validator: (value) {
-            if (isRequired && (value == null || value.trim().isEmpty)) {
+            // Read-only values come from the account and can't be fixed here.
+            if (isRequired &&
+                !readOnly &&
+                (value == null || value.trim().isEmpty)) {
               return TranslationUtils.tr('unified_compliance_wizard_required');
             }
             return null;
           },
         ),
-        if (isMobileField)
+        if (isMobileField && !readOnly)
           Obx(() {
             if (controller.isCheckingMobile.value) {
               return Padding(
@@ -2643,7 +2786,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       height: 10.h,
                       child: CircularProgressIndicator(
                         strokeWidth: 1.5,
-                        valueColor: AlwaysStoppedAnimation(AppColors.primary),
+                        valueColor: AlwaysStoppedAnimation(_c.primary),
                       ),
                     ),
                     SizedBox(width: 6.w),
@@ -2653,7 +2796,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 11.sp,
-                        color: AppColors.textGrey,
+                        color: _c.textGrey,
                       ),
                     ),
                   ],
@@ -2668,7 +2811,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   controller.mobileError.value,
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 11.sp,
-                    color: Colors.red,
+                    color: AppColors.error,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -2707,13 +2850,13 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
             decoration: BoxDecoration(
-              color: AppColors.textFieldBg,
+              color: _c.textFieldBg,
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: _c.border),
             ),
             child: Row(
               children: [
-                Icon(prefixIcon, color: AppColors.primary, size: 16.w),
+                Icon(prefixIcon, color: _c.primary, size: 16.w),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
@@ -2722,8 +2865,8 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                       fontSize: 13.sp,
                       color:
                           currentVal.isEmpty
-                              ? AppColors.textSecondary
-                              : AppColors.textPrimary,
+                              ? _c.textSecondary
+                              : _c.textPrimary,
                       fontWeight:
                           currentVal.isEmpty
                               ? FontWeight.w400
@@ -2731,11 +2874,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     ),
                   ),
                 ),
-                Icon(
-                  Icons.unfold_more_rounded,
-                  color: AppColors.textGrey,
-                  size: 18.w,
-                ),
+                Icon(Icons.unfold_more_rounded, color: _c.textGrey, size: 18.w),
               ],
             ),
           ),
@@ -2792,13 +2931,13 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
             decoration: BoxDecoration(
-              color: AppColors.textFieldBg,
+              color: _c.textFieldBg,
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: _c.border),
             ),
             child: Row(
               children: [
-                Icon(prefixIcon, color: AppColors.primary, size: 18.w),
+                Icon(prefixIcon, color: _c.primary, size: 18.w),
                 SizedBox(width: 8.w),
                 // Wrap in Obx so the displayed date refreshes when
                 // formAnswers[key] changes. Without this, picking a date
@@ -2814,10 +2953,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                           ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 13.sp,
-                        color:
-                            v.isEmpty
-                                ? AppColors.textSecondary
-                                : AppColors.textPrimary,
+                        color: v.isEmpty ? _c.textSecondary : _c.textPrimary,
                         fontWeight:
                             v.isEmpty ? FontWeight.w400 : FontWeight.w600,
                       ),
@@ -2826,7 +2962,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 ),
                 Icon(
                   Icons.calendar_month_rounded,
-                  color: AppColors.textGrey,
+                  color: _c.textGrey,
                   size: 16.w,
                 ),
               ],
@@ -2843,7 +2979,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
       style: AppTextStyles.bodyText.copyWith(
         fontSize: 12.sp,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
+        color: _c.textPrimary,
       ),
     );
   }
@@ -2855,14 +2991,14 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         style: AppTextStyles.bodyText.copyWith(
           fontSize: 12.sp,
           fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
+          color: _c.textPrimary,
         ),
         children: [
           if (isRequired)
             TextSpan(
               text: ' *',
               style: AppTextStyles.bodyText.copyWith(
-                color: Colors.red,
+                color: AppColors.error,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -2879,7 +3015,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.card,
+            color: _c.card,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
           ),
           padding: EdgeInsets.symmetric(vertical: 16.h),
@@ -2890,7 +3026,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 width: 36.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: _c.border,
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -2900,10 +3036,10 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 15.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                 ),
               ),
-              Divider(color: AppColors.border, height: 20.h),
+              Divider(color: _c.border, height: 20.h),
               Flexible(
                 child: ListView.builder(
                   shrinkWrap: true,
@@ -2924,8 +3060,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         lbl,
                         style: AppTextStyles.bodyText.copyWith(
                           fontSize: 14.sp,
-                          color:
-                              isSel ? AppColors.primary : AppColors.textPrimary,
+                          color: isSel ? _c.primary : _c.textPrimary,
                           fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
                         ),
                       ),
@@ -2933,7 +3068,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                           isSel
                               ? Icon(
                                 Icons.check_circle,
-                                color: AppColors.primary,
+                                color: _c.primary,
                                 size: 20.w,
                               )
                               : null,
@@ -2945,7 +3080,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
           ),
         ),
       ),
-      barrierColor: Colors.black.withOpacity(0.4),
+      barrierColor: AppColors.pureBlack.withValues(alpha: 0.4),
       isScrollControlled: true,
     );
   }
@@ -3009,13 +3144,13 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
               decoration: BoxDecoration(
-                color: readOnly ? AppColors.surface : AppColors.textFieldBg,
+                color: readOnly ? _c.surface : _c.textFieldBg,
                 borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: _c.border),
               ),
               child: Row(
                 children: [
-                  Icon(prefixIcon, color: AppColors.primary, size: 18.w),
+                  Icon(prefixIcon, color: _c.primary, size: 18.w),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Text(
@@ -3026,9 +3161,10 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                           ),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 12.5.sp,
-                        color: (displayValue.isEmpty || readOnly)
-                                ? AppColors.textSecondary
-                                : AppColors.textPrimary,
+                        color:
+                            (displayValue.isEmpty || readOnly)
+                                ? _c.textSecondary
+                                : _c.textPrimary,
                         fontWeight:
                             displayValue.isEmpty
                                 ? FontWeight.w400
@@ -3041,7 +3177,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                   if (!readOnly)
                     Icon(
                       Icons.arrow_drop_down_rounded,
-                      color: AppColors.textGrey,
+                      color: _c.textGrey,
                       size: 20.w,
                     ),
                 ],
@@ -3066,7 +3202,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.card,
+            color: _c.card,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
           ),
           padding: EdgeInsets.all(20.w),
@@ -3077,7 +3213,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: _c.border,
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -3087,36 +3223,38 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                 ),
               ),
               SizedBox(height: 16.h),
               TextField(
                 controller: searchController,
                 style: AppTextStyles.bodyText.copyWith(
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                   fontSize: 13.sp,
                 ),
                 decoration: InputDecoration(
-                  hintText: TranslationUtils.tr('edit_profile_search_countries'),
+                  hintText: TranslationUtils.tr(
+                    'edit_profile_search_countries',
+                  ),
                   hintStyle: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textSecondary,
+                    color: _c.textSecondary,
                     fontSize: 12.sp,
                   ),
                   prefixIcon: Icon(
                     Icons.search,
-                    color: AppColors.textGrey,
+                    color: _c.textGrey,
                     size: 18.w,
                   ),
                   filled: true,
-                  fillColor: AppColors.textFieldBg,
+                  fillColor: _c.textFieldBg,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12.w,
                     vertical: 12.h,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
-                    borderSide: BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: _c.border),
                   ),
                 ),
                 onChanged: (value) {
@@ -3148,7 +3286,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         title: Text(
                           country.name ?? '',
                           style: AppTextStyles.bodyText.copyWith(
-                            color: AppColors.textPrimary,
+                            color: _c.textPrimary,
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w600,
                           ),
@@ -3182,7 +3320,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.card,
+            color: _c.card,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
           ),
           padding: EdgeInsets.all(20.w),
@@ -3193,7 +3331,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: _c.border,
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -3205,14 +3343,14 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                 ),
               ),
               SizedBox(height: 16.h),
               TextField(
                 controller: searchController,
                 style: AppTextStyles.bodyText.copyWith(
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                   fontSize: 13.sp,
                 ),
                 decoration: InputDecoration(
@@ -3220,23 +3358,23 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                     'unified_compliance_wizard_search_nationalities',
                   ),
                   hintStyle: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textSecondary,
+                    color: _c.textSecondary,
                     fontSize: 12.sp,
                   ),
                   prefixIcon: Icon(
                     Icons.search,
-                    color: AppColors.textGrey,
+                    color: _c.textGrey,
                     size: 18.w,
                   ),
                   filled: true,
-                  fillColor: AppColors.textFieldBg,
+                  fillColor: _c.textFieldBg,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12.w,
                     vertical: 12.h,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
-                    borderSide: BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: _c.border),
                   ),
                 ),
                 onChanged: (value) {
@@ -3271,7 +3409,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         title: Text(
                           country.nationality ?? '',
                           style: AppTextStyles.bodyText.copyWith(
-                            color: AppColors.textPrimary,
+                            color: _c.textPrimary,
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w600,
                           ),
@@ -3308,7 +3446,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.card,
+            color: _c.card,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
           ),
           padding: EdgeInsets.all(20.w),
@@ -3319,7 +3457,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: _c.border,
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -3329,36 +3467,36 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                 ),
               ),
               SizedBox(height: 16.h),
               TextField(
                 controller: searchController,
                 style: AppTextStyles.bodyText.copyWith(
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                   fontSize: 13.sp,
                 ),
                 decoration: InputDecoration(
                   hintText: TranslationUtils.tr('edit_profile_search_states'),
                   hintStyle: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textSecondary,
+                    color: _c.textSecondary,
                     fontSize: 12.sp,
                   ),
                   prefixIcon: Icon(
                     Icons.search,
-                    color: AppColors.textGrey,
+                    color: _c.textGrey,
                     size: 18.w,
                   ),
                   filled: true,
-                  fillColor: AppColors.textFieldBg,
+                  fillColor: _c.textFieldBg,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12.w,
                     vertical: 12.h,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
-                    borderSide: BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: _c.border),
                   ),
                 ),
                 onChanged: (value) {
@@ -3384,7 +3522,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         title: Text(
                           state.name,
                           style: AppTextStyles.bodyText.copyWith(
-                            color: AppColors.textPrimary,
+                            color: _c.textPrimary,
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w600,
                           ),
@@ -3420,7 +3558,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.card,
+            color: _c.card,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
           ),
           padding: EdgeInsets.all(20.w),
@@ -3431,7 +3569,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: _c.border,
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
@@ -3441,36 +3579,36 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                 ),
               ),
               SizedBox(height: 16.h),
               TextField(
                 controller: searchController,
                 style: AppTextStyles.bodyText.copyWith(
-                  color: AppColors.textPrimary,
+                  color: _c.textPrimary,
                   fontSize: 13.sp,
                 ),
                 decoration: InputDecoration(
                   hintText: TranslationUtils.tr('edit_profile_search_cities'),
                   hintStyle: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textSecondary,
+                    color: _c.textSecondary,
                     fontSize: 12.sp,
                   ),
                   prefixIcon: Icon(
                     Icons.search,
-                    color: AppColors.textGrey,
+                    color: _c.textGrey,
                     size: 18.w,
                   ),
                   filled: true,
-                  fillColor: AppColors.textFieldBg,
+                  fillColor: _c.textFieldBg,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12.w,
                     vertical: 12.h,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
-                    borderSide: BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: _c.border),
                   ),
                 ),
                 onChanged: (value) {
@@ -3496,7 +3634,7 @@ class _UnifiedComplianceWizardState extends State<UnifiedComplianceWizard> {
                         title: Text(
                           city.name,
                           style: AppTextStyles.bodyText.copyWith(
-                            color: AppColors.textPrimary,
+                            color: _c.textPrimary,
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w600,
                           ),
@@ -3558,7 +3696,7 @@ class _RegulationRejectedBanner extends StatelessWidget {
                   Text(
                     notes.trim(),
                     style: AppTextStyles.bodyText.copyWith(
-                      color: AppColors.textPrimary,
+                      color: KycColors.of(context).textPrimary,
                       fontSize: 12.sp,
                     ),
                   ),
@@ -3568,6 +3706,42 @@ class _RegulationRejectedBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Small coloured status under a stepper circle. Always takes the same height
+/// so the connector lines stay level with the circles.
+class _StepStatusLabel extends StatelessWidget {
+  const _StepStatusLabel({required this.status});
+
+  final KycStepStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KycColors.of(context);
+    final (String key, Color color) = switch (status) {
+      KycStepStatus.notStarted => ('', c.textGrey),
+      KycStepStatus.inProgress => ('kyc_step_in_progress', c.primary),
+      KycStepStatus.inReview => ('kyc_step_in_review', AppColors.statusYellow),
+      KycStepStatus.rejected => ('kyc_step_rejected', AppColors.statusRed),
+      KycStepStatus.done => ('kyc_step_done', AppColors.statusGreen),
+    };
+    return SizedBox(
+      height: 12.h,
+      child:
+          key.isEmpty
+              ? null
+              : Text(
+                TranslationUtils.tr(key),
+                maxLines: 1,
+                style: AppTextStyles.bodyText.copyWith(
+                  fontSize: 8.5.sp,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
     );
   }
 }

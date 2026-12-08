@@ -41,6 +41,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
   final TextEditingController amountController = TextEditingController(
     text: '0.00',
   );
+
   /// Read-only payout amount (e.g. INR), derived from [amountController]
   /// using the API's conversion_rate.
   final TextEditingController payoutAmountController = TextEditingController();
@@ -159,9 +160,10 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
   void _syncPayoutFromSource() {
     if (!mounted || !controller.hasConversion) return;
     final source = double.tryParse(amountController.text.trim()) ?? 0;
-    payoutAmountController.text = source > 0
-        ? controller.convertToPayoutCurrency(source).toStringAsFixed(2)
-        : '0.00';
+    payoutAmountController.text =
+        source > 0
+            ? controller.convertToPayoutCurrency(source).toStringAsFixed(2)
+            : '0.00';
   }
 
   // Method to refresh withdrawal method details when returning from bank list
@@ -314,7 +316,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
 
                 // Confirmation Checkbox
                 _buildConfirmationCheckbox(),
-                 SizedBox(height: 16.h),
+                SizedBox(height: 16.h),
 
                 // Validation message
                 _buildValidationMessage(),
@@ -333,9 +335,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 16.h),
                 decoration: BoxDecoration(
                   color: AppColors.whiteColor,
-                  border: Border(
-                    top: BorderSide(color: Colors.grey.shade200),
-                  ),
+                  border: Border(top: BorderSide(color: Colors.grey.shade200)),
                 ),
                 child: _buildSendOtpButton(),
               ),
@@ -371,8 +371,12 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           labelText: TranslationUtils.tr(
             'withdrawal_screen_withdrawal_method_label',
           ),
-          labelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
-          floatingLabelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.primary),
+          labelStyle: AppTextStyles.bodyText.copyWith(
+            color: AppColors.textGrey,
+          ),
+          floatingLabelStyle: AppTextStyles.bodyText.copyWith(
+            color: AppColors.primary,
+          ),
           contentPadding: EdgeInsets.symmetric(
             horizontal: 16.w,
             vertical: 16.h,
@@ -419,8 +423,12 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
         ),
         decoration: InputDecoration(
           labelText: languageService.tr('withdrawal_withdrawFrom'),
-          labelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
-          floatingLabelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.primary),
+          labelStyle: AppTextStyles.bodyText.copyWith(
+            color: AppColors.textGrey,
+          ),
+          floatingLabelStyle: AppTextStyles.bodyText.copyWith(
+            color: AppColors.primary,
+          ),
           contentPadding: EdgeInsets.symmetric(
             horizontal: 16.w,
             vertical: 16.h,
@@ -502,8 +510,12 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
         ),
         decoration: InputDecoration(
           labelText: languageService.tr('withdrawal_screen_bank_account'),
-          labelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
-          floatingLabelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.primary),
+          labelStyle: AppTextStyles.bodyText.copyWith(
+            color: AppColors.textGrey,
+          ),
+          floatingLabelStyle: AppTextStyles.bodyText.copyWith(
+            color: AppColors.primary,
+          ),
           contentPadding: EdgeInsets.symmetric(
             horizontal: 16.w,
             vertical: 16.h,
@@ -601,14 +613,14 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.add, size: 20.sp,color: AppColors.whiteColor,),
+                  Icon(Icons.add, size: 20.sp, color: AppColors.whiteColor),
                   SizedBox(width: 8.w),
                   Text(
                     languageService.tr('withdrawal_screen_add_method'),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.whiteColor
+                      color: AppColors.whiteColor,
                     ),
                   ),
                 ],
@@ -667,8 +679,12 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
         ),
         decoration: InputDecoration(
           labelText: languageService.tr('withdrawal_screen_crypto_type'),
-          labelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
-          floatingLabelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.primary),
+          labelStyle: AppTextStyles.bodyText.copyWith(
+            color: AppColors.textGrey,
+          ),
+          floatingLabelStyle: AppTextStyles.bodyText.copyWith(
+            color: AppColors.primary,
+          ),
           contentPadding: EdgeInsets.symmetric(
             horizontal: 16.w,
             vertical: 16.h,
@@ -727,12 +743,13 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           );
         }
       }
-      final limitText = (minLimit != null && maxLimit != null)
-          ? TranslationUtils.trArgs('deposit_real_screen_limit_min_max', {
-              'min': _formatLimit(minLimit),
-              'max': _formatLimit(maxLimit),
-            })
-          : null;
+      final limitText =
+          (minLimit != null && maxLimit != null)
+              ? TranslationUtils.trArgs('deposit_real_screen_limit_min_max', {
+                'min': _formatLimit(minLimit),
+                'max': _formatLimit(maxLimit),
+              })
+              : null;
 
       final amountStyle = AppTextStyles.bodyText.copyWith(
         fontSize: 16.sp,
@@ -1429,11 +1446,13 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
         height: 40.h,
         child: ElevatedButton(
           onPressed:
-              (isAmountConfirmed && !controller.isOtpLoading.value && !controller.isLoading)
+              (isAmountConfirmed &&
+                      !controller.isOtpLoading.value &&
+                      !controller.isLoading)
                   ? () {
                     // Dismiss keyboard
                     FocusScope.of(context).unfocus();
-                    
+
                     // Validate form before proceeding
                     if (!_validateForm()) {
                       return;
@@ -1635,9 +1654,8 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           }
 
           // Calculate total items (MT5 accounts + wallet + ibm wallet)
-          final int totalItems = accounts.length +
-              (hasWallet ? 1 : 0) +
-              (hasIbmWallet ? 1 : 0);
+          final int totalItems =
+              accounts.length + (hasWallet ? 1 : 0) + (hasIbmWallet ? 1 : 0);
 
           return ListView.separated(
             shrinkWrap: true,
@@ -1646,13 +1664,13 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 (_, __) => Divider(height: 1, color: Colors.grey.shade300),
             itemBuilder: (context, index) {
               // IBM wallet is the very last item when present.
-              final int ibmWalletIndex =
-                  accounts.length + (hasWallet ? 1 : 0);
+              final int ibmWalletIndex = accounts.length + (hasWallet ? 1 : 0);
               final bool isIbmWalletItem =
                   hasIbmWallet && index == ibmWalletIndex;
 
               if (isIbmWalletItem) {
-                final isSelected = ibmWallet.referenceLinkId ==
+                final isSelected =
+                    ibmWallet.referenceLinkId ==
                     controller.selectedAccount.value;
 
                 return InkWell(
@@ -1667,9 +1685,10 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                       vertical: 12.h,
                     ),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.primary.withOpacity(0.1)
-                          : null,
+                      color:
+                          isSelected
+                              ? AppColors.primary.withOpacity(0.1)
+                              : null,
                     ),
                     child: Row(
                       children: [
@@ -1698,9 +1717,10 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                             style: AppTextStyles.bodyText.copyWith(
                               fontSize: 15.sp,
                               fontWeight: FontWeight.w600,
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
+                              color:
+                                  isSelected
+                                      ? AppColors.primary
+                                      : AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -1709,15 +1729,15 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                           style: AppTextStyles.bodyText.copyWith(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w500,
-                            color: isSelected
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
+                            color:
+                                isSelected
+                                    ? AppColors.primary
+                                    : AppColors.textSecondary,
                           ),
                         ),
                         if (isSelected) ...[
                           SizedBox(width: 8.w),
-                          Icon(Icons.check,
-                              color: AppColors.primary, size: 20),
+                          Icon(Icons.check, color: AppColors.primary, size: 20),
                         ],
                       ],
                     ),
@@ -1998,7 +2018,11 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                           ),
                           minimumSize: Size(double.infinity, 44.h),
                         ),
-                        icon: Icon(Icons.add, size: 20.sp,color: AppColors.whiteColor,),
+                        icon: Icon(
+                          Icons.add,
+                          size: 20.sp,
+                          color: AppColors.whiteColor,
+                        ),
                         label: Text(
                           languageService.tr(
                             'withdrawal_screen_add_bank_account',
@@ -2006,7 +2030,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                           style: AppTextStyles.bodyText.copyWith(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.whiteColor
+                            color: AppColors.whiteColor,
                           ),
                         ),
                       ),
@@ -2058,28 +2082,31 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                                         if (displayLabel.isNotEmpty)
                                           Text(
                                             displayLabel,
-                                            style: AppTextStyles.bodyText.copyWith(
-                                              fontSize: 15.sp,
-                                              fontWeight:
-                                                  isSelected
-                                                      ? FontWeight.w600
-                                                      : FontWeight.w500,
-                                              color:
-                                                  isSelected
-                                                      ? AppColors.primary
-                                                      : AppColors.textPrimary,
-                                            ),
+                                            style: AppTextStyles.bodyText
+                                                .copyWith(
+                                                  fontSize: 15.sp,
+                                                  fontWeight:
+                                                      isSelected
+                                                          ? FontWeight.w600
+                                                          : FontWeight.w500,
+                                                  color:
+                                                      isSelected
+                                                          ? AppColors.primary
+                                                          : AppColors
+                                                              .textPrimary,
+                                                ),
                                           ),
                                         if (accountNumber.isNotEmpty)
                                           Text(
                                             accountNumber,
-                                            style: AppTextStyles.bodyText.copyWith(
-                                              fontSize: 13.sp,
-                                              color:
-                                                  isSelected
-                                                      ? AppColors.primary
-                                                      : AppColors.textGrey,
-                                            ),
+                                            style: AppTextStyles.bodyText
+                                                .copyWith(
+                                                  fontSize: 13.sp,
+                                                  color:
+                                                      isSelected
+                                                          ? AppColors.primary
+                                                          : AppColors.textGrey,
+                                                ),
                                           ),
                                       ],
                                     ),
@@ -2146,7 +2173,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  Get.toNamed(AppPages.KYC_INTRO);
+                  Get.toNamed(AppPages.COMPLIANCE_WIZARD);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,

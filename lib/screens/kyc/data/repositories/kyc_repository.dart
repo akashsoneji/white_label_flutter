@@ -16,6 +16,11 @@ abstract class KycRepository {
 
   Future<ApiResponse> getKycStatus({required String token});
 
+  /// Creates a Shufti verification, or returns the one still in progress.
+  Future<ApiResponse> startShuftiVerification({required String token});
+
+  Future<ApiResponse> getShuftiStatus({required String token});
+
   Future<ApiResponse> uploadKycDocument({
     required String token,
     required File file,
@@ -24,7 +29,7 @@ abstract class KycRepository {
   });
 
   Future<ApiResponse> getRegulationSchema({required String token});
-  
+
   Future<ApiResponse> updateKycProfile({
     required String token,
     required Map<String, dynamic> payload,
@@ -44,4 +49,3 @@ abstract class KycRepository {
     File? addressBack,
   });
 }
-

@@ -41,20 +41,21 @@ class _KycLockGateState extends State<KycLockGate> {
   }
 
   Future<void> _check() async {
-    final mustComplete = await _isKycRequiredAndIncomplete();
+    final kycRoute = await _kycRouteIfIncomplete();
     if (!mounted) return;
-    if (mustComplete) {
-      Get.offAllNamed(AppPages.KYC_INTRO);
+    if (kycRoute != null) {
+      Get.offAllNamed(kycRoute);
       return;
     }
     setState(() => _checking = false);
   }
 
-  Future<bool> _isKycRequiredAndIncomplete() async {
+  /// Null when the user may enter; otherwise the KYC screen to open.
+  Future<String?> _kycRouteIfIncomplete() async {
     try {
       final settings = await Get.find<AppSettingsService>().fetchAppSettings();
-      if (settings == null || !settings.forceKycBeforeAccess) return false;
-      if (!Get.isRegistered<KycRepository>()) return false;
+      if (settings == null || !settings.forceKycBeforeAccess) return null;
+      if (!Get.isRegistered<KycRepository>()) return null;
 
       final token = await SecureStorageService.getAuthToken() ?? '';
       final response = await Get.find<KycRepository>().getKycStatus(
@@ -62,14 +63,20 @@ class _KycLockGateState extends State<KycLockGate> {
       );
       final data = response.data;
       // Unknown status (network / shape) never locks the user out.
-      if (!response.success || data is! Map) return false;
-      final details = data['data'] is Map ? data['data']['user_details'] : null;
-      if (details is! Map) return false;
+      if (!response.success || data is! Map) return null;
+      final body = data['data'] is Map ? data['data'] as Map : null;
+      final details = body?['user_details'];
+      if (details is! Map) return null;
       final status = details['kyc_status']?.toString().toLowerCase() ?? '';
-      return !_completeStatuses.contains(status);
+      if (_completeStatuses.contains(status)) return null;
+      return AppPages.COMPLIANCE_WIZARD;
     } catch (e, stackTrace) {
-      AppLogger.error('KycLockGate: check failed', error: e, stackTrace: stackTrace);
-      return false;
+      AppLogger.error(
+        'KycLockGate: check failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return null;
     }
   }
 

@@ -71,9 +71,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
   void initState() {
     super.initState();
     // Safe put — reuse existing instance if MoreScreen already registered it.
-    _moreController = Get.isRegistered<MoreController>()
-        ? Get.find<MoreController>()
-        : Get.put(MoreController());
+    _moreController =
+        Get.isRegistered<MoreController>()
+            ? Get.find<MoreController>()
+            : Get.put(MoreController());
 
     WidgetsBinding.instance.addObserver(this);
     _moreController.loadMoreScreenData();
@@ -98,9 +99,7 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
     super.didChangeDependencies();
     if (_hasLoadedInitialData &&
         (_lastRefreshTime == null ||
-            DateTime.now()
-                    .difference(_lastRefreshTime!)
-                    .inMilliseconds >
+            DateTime.now().difference(_lastRefreshTime!).inMilliseconds >
                 500)) {
       Future.delayed(const Duration(milliseconds: 200), () {
         if (mounted) _refreshIfNeeded();
@@ -164,7 +163,11 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
 
     final supported = await BiometricService.instance.isDeviceSupported();
     if (!supported) {
-      CustomToastService.showError(message: languageService.tr('celestial_settings_screen_biometric_not_supported_on_this_device'));
+      CustomToastService.showError(
+        message: languageService.tr(
+          'celestial_settings_screen_biometric_not_supported_on_this_device',
+        ),
+      );
       return;
     }
     final enrolled = await BiometricService.instance.isEnrolled();
@@ -172,9 +175,9 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
       await BiometricService.instance.openDeviceSecuritySettings();
       return;
     }
-    final ok = await BiometricService.instance
-        .authenticate(
-            reason: TranslationUtils.tr('biometric_enable_checkbox'));
+    final ok = await BiometricService.instance.authenticate(
+      reason: TranslationUtils.tr('biometric_enable_checkbox'),
+    );
     if (!ok) return;
 
     await SecureStorageService.setBiometricEnabled(true);
@@ -191,7 +194,11 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
       await ibmController.checkSystemAndNavigate();
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back(closeOverlays: true);
-      CustomToastService.showError(message: languageService.tr('common_ib_status_error_with_msg').replaceAll('{error}', '$e'));
+      CustomToastService.showError(
+        message: languageService
+            .tr('common_ib_status_error_with_msg')
+            .replaceAll('{error}', '$e'),
+      );
     }
   }
 
@@ -228,8 +235,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
               // ── Header title ──────────────────────────────────────────────
               Padding(
                 padding: EdgeInsetsDirectional.only(start: 4.w, bottom: 12.h),
-                child: Text(languageService.tr('settings_title'),
-                    style: CelTheme.title(context)),
+                child: Text(
+                  languageService.tr('settings_title'),
+                  style: CelTheme.title(context),
+                ),
               ),
 
               // ── Profile card ──────────────────────────────────────────────
@@ -252,14 +261,20 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
 
               // ── Trading Settings ──────────────────────────────────────────
               _sectionLabel(
-                  context, TranslationUtils.tr('general_tradind_settings')),
+                context,
+                TranslationUtils.tr('general_tradind_settings'),
+              ),
               SizedBox(height: 8.h),
-              Obx(() => _buildMenuList(context, _tradingSettingsItems(context))),
+              Obx(
+                () => _buildMenuList(context, _tradingSettingsItems(context)),
+              ),
               SizedBox(height: 16.h),
 
               // ── Security & Preferences ────────────────────────────────────
-              _sectionLabel(context,
-                  TranslationUtils.tr('meta_settings_security_preferences')),
+              _sectionLabel(
+                context,
+                TranslationUtils.tr('meta_settings_security_preferences'),
+              ),
               SizedBox(height: 8.h),
               _buildMenuList(context, _securityItems(context)),
               SizedBox(height: 16.h),
@@ -308,13 +323,13 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
   Widget _buildProfileCard(BuildContext c, AuthController auth) {
     final name = auth.userFullName ?? TranslationUtils.tr('ib_user');
     final email = auth.userEmail ?? '';
-    final initial =
-        name.isNotEmpty ? name[0].toUpperCase() : 'U';
+    final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
 
     // Determine if profile is fully verified (for edit profile argument)
     final model = _moreController.dashboardModel.value;
     final stage = model?.data?.stageCompletion;
-    final isProfileVerified = (stage?.emailVerified != null) &&
+    final isProfileVerified =
+        (stage?.emailVerified != null) &&
         (stage?.mobileVerified != null) &&
         (stage?.personalDetails == true);
 
@@ -392,13 +407,13 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
                 'assets/svg/edit_profile.svg',
                 height: 18.h,
                 width: 18.w,
-                colorFilter: ColorFilter.mode(
-                  CelTheme.buy(c),
-                  BlendMode.srcIn,
-                ),
+                colorFilter: ColorFilter.mode(CelTheme.buy(c), BlendMode.srcIn),
               ),
-              onPressed: () =>
-                  Get.toNamed(Routes.EDIT_PROFILE, arguments: isProfileVerified),
+              onPressed:
+                  () => Get.toNamed(
+                    Routes.EDIT_PROFILE,
+                    arguments: isProfileVerified,
+                  ),
               padding: EdgeInsets.all(8.w),
               constraints: const BoxConstraints(),
             ),
@@ -459,8 +474,7 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
                           ),
                         ),
                         Text(
-                          languageService.tr(
-                              'settings_complete_verification'),
+                          languageService.tr('settings_complete_verification'),
                           style: AppTextStyles.bodyText.copyWith(
                             fontSize: 11.sp,
                             color: CelTheme.subText(c),
@@ -480,7 +494,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
                     onPressed: () async {
                       final mdl = controller.dashboardModel.value;
                       final stg = mdl?.data?.stageCompletion;
-                      await Get.toNamed(Routes.KYC_INTRO, arguments: stg);
+                      await Get.toNamed(
+                        Routes.COMPLIANCE_WIZARD,
+                        arguments: stg,
+                      );
                       controller.loadMoreScreenData();
                     },
                     padding: EdgeInsets.zero,
@@ -506,8 +523,9 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
                   ),
                   SizedBox(width: 10.w),
                   Text(
-                    languageService
-                        .tr('settings_completion_pct', {'completion': '${completion}'}),
+                    languageService.tr('settings_completion_pct', {
+                      'completion': '${completion}',
+                    }),
                     style: AppTextStyles.bodyText.copyWith(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
@@ -533,12 +551,13 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
         icon: Icons.south_west_rounded,
         label: languageService.tr('settings_deposit'),
         color: const Color(0xFF4CAF50),
-        onTap: () => Get.to(
-          () => FinanceFlowSwitch.deposit(
-            accountNumber: '',
-            legacy: () => PaymentMethodsScreen(accountNumber: ''),
-          ),
-        ),
+        onTap:
+            () => Get.to(
+              () => FinanceFlowSwitch.deposit(
+                accountNumber: '',
+                legacy: () => PaymentMethodsScreen(accountNumber: ''),
+              ),
+            ),
       ),
       _CelGridItem(
         icon: Icons.north_east_rounded,
@@ -574,9 +593,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
   Widget _buildGridCard(BuildContext c, _CelGridItem item) {
     final isDark = Theme.of(c).brightness == Brightness.dark;
     final iconColor = isDark ? Colors.white : item.color;
-    final iconBg = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : item.color.withValues(alpha: 0.12);
+    final iconBg =
+        isDark
+            ? Colors.white.withValues(alpha: 0.12)
+            : item.color.withValues(alpha: 0.12);
 
     return Material(
       color: Colors.transparent,
@@ -629,9 +649,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
   // ─────────────────────────────────────────────────────────────────────────
 
   List<_CelMenuItem> _tradingSettingsItems(BuildContext c) {
-    final modulesService = Get.isRegistered<EnabledModulesService>()
-        ? Get.find<EnabledModulesService>()
-        : null;
+    final modulesService =
+        Get.isRegistered<EnabledModulesService>()
+            ? Get.find<EnabledModulesService>()
+            : null;
     final modules = modulesService?.modules.value;
     final showCopyTrading = modules?.copytrading ?? false;
     final showPmam = modules?.pmam ?? false;
@@ -643,12 +664,13 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
         icon: Icons.manage_accounts_rounded,
         label: languageService.tr('settings_trading_account'),
         color: const Color(0xFF1E88E5),
-        onTap: () => Get.to(
-          () => CelestialTradingAccountScreen(
-            onNavigateToTab: widget.onNavigateToTab,
-          ),
-          transition: Transition.rightToLeft,
-        ),
+        onTap:
+            () => Get.to(
+              () => CelestialTradingAccountScreen(
+                onNavigateToTab: widget.onNavigateToTab,
+              ),
+              transition: Transition.rightToLeft,
+            ),
       ),
       _CelMenuItem(
         icon: Icons.account_balance_rounded,
@@ -662,42 +684,51 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
     ];
 
     if (showPromotional) {
-      items.add(_CelMenuItem(
-        icon: Icons.campaign_rounded,
-        label: languageService.tr('settings_promotional'),
-        color: const Color(0xFFFF9800),
-        onTap: () => Get.to(
-          () => const PromotionalScreen(),
-          transition: Transition.rightToLeft,
+      items.add(
+        _CelMenuItem(
+          icon: Icons.campaign_rounded,
+          label: languageService.tr('settings_promotional'),
+          color: const Color(0xFFFF9800),
+          onTap:
+              () => Get.to(
+                () => const PromotionalScreen(),
+                transition: Transition.rightToLeft,
+              ),
         ),
-      ));
+      );
     }
 
     if (EnabledModulesService.flags.ib) {
-      items.add(_CelMenuItem(
-        icon: Icons.dashboard_rounded,
-        label: languageService.tr('settings_ib_dashboard'),
-        color: CelTheme.buy(c),
-        onTap: () async => await _handleSwitchToIB(),
-      ));
+      items.add(
+        _CelMenuItem(
+          icon: Icons.dashboard_rounded,
+          label: languageService.tr('settings_ib_dashboard'),
+          color: CelTheme.buy(c),
+          onTap: () async => await _handleSwitchToIB(),
+        ),
+      );
     }
 
     if (showCopyTrading) {
-      items.add(_CelMenuItem(
-        icon: Icons.content_copy_rounded,
-        label: languageService.tr('settings_copy_trading'),
-        color: const Color(0xFF2196F3),
-        onTap: () => Get.toNamed(Routes.COPY_TRADING_MAIN),
-      ));
+      items.add(
+        _CelMenuItem(
+          icon: Icons.content_copy_rounded,
+          label: languageService.tr('settings_copy_trading'),
+          color: const Color(0xFF2196F3),
+          onTap: () => Get.toNamed(Routes.COPY_TRADING_MAIN),
+        ),
+      );
     }
 
     if (showPmam) {
-      items.add(_CelMenuItem(
-        icon: Icons.groups_rounded,
-        label: 'PAMM',
-        color: const Color(0xFF03A9F4),
-        onTap: () => Get.toNamed(Routes.PMAM_MAIN),
-      ));
+      items.add(
+        _CelMenuItem(
+          icon: Icons.groups_rounded,
+          label: 'PAMM',
+          color: const Color(0xFF03A9F4),
+          onTap: () => Get.toNamed(Routes.PMAM_MAIN),
+        ),
+      );
     }
 
     return items;
@@ -776,7 +807,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
       if (EnabledModulesService.flags.tradingCentral)
         _CelMenuItem(
           icon: Icons.insights_rounded,
-          label: languageService.trf('trading_central_title', 'Trading Central'),
+          label: languageService.trf(
+            'trading_central_title',
+            'Trading Central',
+          ),
           color: const Color(0xFF2196F3),
           onTap: () => Get.toNamed(AppPages.TRADING_CENTRAL),
         ),
@@ -811,23 +845,21 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
     return Container(
       decoration: _cardDecoration(c),
       child: Column(
-        children: items.asMap().entries.map((entry) {
-          final idx = entry.key;
-          final item = entry.value;
-          return Column(
-            children: [
-              _buildMenuRow(c, item),
-              if (idx < items.length - 1)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(start: 52.w),
-                  child: Divider(
-                    height: 1,
-                    color: CelTheme.divider(c),
-                  ),
-                ),
-            ],
-          );
-        }).toList(),
+        children:
+            items.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final item = entry.value;
+              return Column(
+                children: [
+                  _buildMenuRow(c, item),
+                  if (idx < items.length - 1)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(start: 52.w),
+                      child: Divider(height: 1, color: CelTheme.divider(c)),
+                    ),
+                ],
+              );
+            }).toList(),
       ),
     );
   }
@@ -835,9 +867,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
   Widget _buildMenuRow(BuildContext c, _CelMenuItem item) {
     final isDark = Theme.of(c).brightness == Brightness.dark;
     final iconColor = isDark ? Colors.white : item.color;
-    final iconBg = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : item.color.withValues(alpha: 0.12);
+    final iconBg =
+        isDark
+            ? Colors.white.withValues(alpha: 0.12)
+            : item.color.withValues(alpha: 0.12);
 
     return Material(
       color: Colors.transparent,
@@ -889,8 +922,7 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
   // Animated toggle switch
   // ─────────────────────────────────────────────────────────────────────────
 
-  Widget _buildToggleSwitch(BuildContext c, bool value,
-      {VoidCallback? onTap}) {
+  Widget _buildToggleSwitch(BuildContext c, bool value, {VoidCallback? onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -941,8 +973,9 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
           return Padding(
             padding: EdgeInsets.symmetric(vertical: 8.h),
             child: Text(
-              languageService
-                  .tr('settings_version', {'version': snap.data!.version}),
+              languageService.tr('settings_version', {
+                'version': snap.data!.version,
+              }),
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 11.sp,
                 color: CelTheme.subText(c).withValues(alpha: 0.5),
@@ -963,7 +996,8 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
     Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r)),
+          borderRadius: BorderRadius.circular(16.r),
+        ),
         backgroundColor: CelTheme.card(c),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
@@ -1003,9 +1037,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
                         c,
                         label: languageService.tr('settings_yes'),
                         isPrimary: true,
-                        onTap: auth.isLoading
-                            ? null
-                            : () async => await auth.logout(),
+                        onTap:
+                            auth.isLoading
+                                ? null
+                                : () async => await auth.logout(),
                       ),
                     ),
                   ),
@@ -1034,7 +1069,8 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
     Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r)),
+          borderRadius: BorderRadius.circular(16.r),
+        ),
         backgroundColor: CelTheme.card(c),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
@@ -1048,8 +1084,11 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
                   color: const Color(0xFFE91E63).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.delete_forever_rounded,
-                    size: 28.sp, color: const Color(0xFFE91E63)),
+                child: Icon(
+                  Icons.delete_forever_rounded,
+                  size: 28.sp,
+                  color: const Color(0xFFE91E63),
+                ),
               ),
               SizedBox(height: 16.h),
               Text(
@@ -1062,68 +1101,77 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
                 ),
               ),
               SizedBox(height: 16.h),
-              Obx(() => TextField(
-                    controller: passwordCtrl,
-                    obscureText: true,
-                    style: AppTextStyles.bodyText.copyWith(
-                        fontSize: 14.sp, color: CelTheme.mainText(c)),
-                    decoration: InputDecoration(
-                      hintText: languageService.tr('settings_enter_password'),
-                      hintStyle: AppTextStyles.bodyText.copyWith(color: CelTheme.subText(c)),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.r),
-                        borderSide:
-                            BorderSide(color: CelTheme.divider(c)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.r),
-                        borderSide: BorderSide(
-                          color: isEmpty.value
-                              ? CelTheme.sell(c)
-                              : CelTheme.divider(c),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.r),
-                        borderSide: BorderSide(
-                          color: isEmpty.value
-                              ? CelTheme.sell(c)
-                              : CelTheme.buy(c),
-                          width: 1.5,
-                        ),
-                      ),
-                      fillColor: CelTheme.softBg(c),
-                      filled: true,
-                      contentPadding: EdgeInsets.symmetric(
-                          horizontal: 12.w, vertical: 12.h),
+              Obx(
+                () => TextField(
+                  controller: passwordCtrl,
+                  obscureText: true,
+                  style: AppTextStyles.bodyText.copyWith(
+                    fontSize: 14.sp,
+                    color: CelTheme.mainText(c),
+                  ),
+                  decoration: InputDecoration(
+                    hintText: languageService.tr('settings_enter_password'),
+                    hintStyle: AppTextStyles.bodyText.copyWith(
+                      color: CelTheme.subText(c),
                     ),
-                  )),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                      borderSide: BorderSide(color: CelTheme.divider(c)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                      borderSide: BorderSide(
+                        color:
+                            isEmpty.value
+                                ? CelTheme.sell(c)
+                                : CelTheme.divider(c),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                      borderSide: BorderSide(
+                        color:
+                            isEmpty.value ? CelTheme.sell(c) : CelTheme.buy(c),
+                        width: 1.5,
+                      ),
+                    ),
+                    fillColor: CelTheme.softBg(c),
+                    filled: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 12.h,
+                    ),
+                  ),
+                ),
+              ),
               SizedBox(height: 20.h),
               Row(
                 children: [
                   Expanded(
-                    child: Obx(() => _dialogButton(
-                          c,
-                          label: languageService.tr('settings_yes'),
-                          isPrimary: true,
-                          isDanger: true,
-                          onTap: auth.isLoading
-                              ? null
-                              : () {
+                    child: Obx(
+                      () => _dialogButton(
+                        c,
+                        label: languageService.tr('settings_yes'),
+                        isPrimary: true,
+                        isDanger: true,
+                        onTap:
+                            auth.isLoading
+                                ? null
+                                : () {
                                   if (passwordCtrl.text.isEmpty) {
                                     isEmpty.value = true;
                                   } else {
                                     isEmpty.value = false;
                                     auth.deleteAccount({
                                       'password': passwordCtrl.text,
-                                      'reason':
-                                          'No longer needed',
+                                      'reason': 'No longer needed',
                                       'accept_terms': true,
                                       'confirm_deletion': true,
                                     });
                                   }
                                 },
-                        )),
+                      ),
+                    ),
                   ),
                   SizedBox(width: 10.w),
                   Expanded(
@@ -1158,11 +1206,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
         child: Container(
           height: 44.h,
           decoration: BoxDecoration(
-            color: isPrimary
-                ? (isDanger
-                    ? const Color(0xFFE91E63)
-                    : CelTheme.buy(c))
-                : CelTheme.softBg(c),
+            color:
+                isPrimary
+                    ? (isDanger ? const Color(0xFFE91E63) : CelTheme.buy(c))
+                    : CelTheme.softBg(c),
             borderRadius: BorderRadius.circular(10.r),
           ),
           alignment: Alignment.center,
@@ -1190,9 +1237,10 @@ class _CelestialSettingsScreenState extends State<CelestialSettingsScreen>
       borderRadius: BorderRadius.circular(radius.r),
       boxShadow: [
         BoxShadow(
-          color: isDark
-              ? Colors.black.withValues(alpha: 0.35)
-              : Colors.black.withValues(alpha: 0.06),
+          color:
+              isDark
+                  ? Colors.black.withValues(alpha: 0.35)
+                  : Colors.black.withValues(alpha: 0.06),
           blurRadius: 18,
           offset: const Offset(0, 10),
         ),
@@ -1290,7 +1338,6 @@ class _AccountActionButton extends StatelessWidget {
     );
   }
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Step 11 — Private data model classes

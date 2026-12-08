@@ -6,6 +6,7 @@ import 'package:tenax_chart/tenax_chart.dart';
 import 'package:crm_app/clients/baazex/config.dart';
 import 'package:crm_app/clients/base_config.dart';
 import 'package:crm_app/clients/celestial/config.dart';
+import 'package:crm_app/clients/giivaa/config.dart';
 import 'package:crm_app/clients/gtxprime/config.dart';
 import 'package:crm_app/clients/iquote/config.dart';
 import 'package:crm_app/clients/kantara/config.dart';
@@ -26,6 +27,7 @@ void main() {
     const brands = <String, BaseClientConfig>{
       'baazex': BaazexConfig(),
       'celestial': CelestialConfig(),
+      'giivaa': GiivaaConfig(),
       'gtxprime': GtxprimeConfig(),
       'iquote': IquoteConfig(),
       'kantara': KantaraConfig(),
@@ -41,12 +43,12 @@ void main() {
       'vantage': VantageConfig(),
     };
 
-    test('is on only for tenax and proactive', () {
+    test('is on only for tenax, proactive and giivaa', () {
       final enabled = brands.entries
           .where((entry) => entry.value.useNewChart)
           .map((entry) => entry.key)
           .toSet();
-      expect(enabled, {'tenax', 'proactive'});
+      expect(enabled, {'tenax', 'proactive', 'giivaa'});
     });
 
     // The chart's live bars (`subscribe_bars` → `k` frames) only exist on the

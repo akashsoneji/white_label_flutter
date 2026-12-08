@@ -22,7 +22,10 @@ class KycRepositoryImpl implements KycRepository {
 
   @override
   Future<ApiResponse> sendOtp({required String token}) {
-    return _api.get(endpoint: ApiConstants.withdrawalSendOTPRequest, token: token);
+    return _api.get(
+      endpoint: ApiConstants.withdrawalSendOTPRequest,
+      token: token,
+    );
   }
 
   @override
@@ -30,12 +33,26 @@ class KycRepositoryImpl implements KycRepository {
     required String token,
     required Map<String, dynamic> payload,
   }) {
-    return _api.post(endpoint: ApiConstants.withdrawalRequest, token: token, data: payload);
+    return _api.post(
+      endpoint: ApiConstants.withdrawalRequest,
+      token: token,
+      data: payload,
+    );
   }
 
   @override
   Future<ApiResponse> getKycStatus({required String token}) {
     return _api.get(endpoint: ApiConstants.kycStatus, token: token);
+  }
+
+  @override
+  Future<ApiResponse> startShuftiVerification({required String token}) {
+    return _api.post(endpoint: ApiConstants.shuftiStart, token: token);
+  }
+
+  @override
+  Future<ApiResponse> getShuftiStatus({required String token}) {
+    return _api.get(endpoint: ApiConstants.shuftiStatus, token: token);
   }
 
   @override
@@ -64,7 +81,11 @@ class KycRepositoryImpl implements KycRepository {
     required String token,
     required Map<String, dynamic> payload,
   }) {
-    return _api.post(endpoint: ApiConstants.kycProfileUpdate, token: token, data: payload);
+    return _api.post(
+      endpoint: ApiConstants.kycProfileUpdate,
+      token: token,
+      data: payload,
+    );
   }
 
   @override
@@ -72,7 +93,11 @@ class KycRepositoryImpl implements KycRepository {
     required String token,
     required Map<String, dynamic> payload,
   }) {
-    return _api.post(endpoint: ApiConstants.regulation, token: token, data: payload);
+    return _api.post(
+      endpoint: ApiConstants.regulation,
+      token: token,
+      data: payload,
+    );
   }
 
   @override
@@ -98,4 +123,3 @@ class KycRepositoryImpl implements KycRepository {
     );
   }
 }
-

@@ -16,7 +16,7 @@ import 'package:crm_app/screens/auth/presentation/pages/verify_code_screen.dart'
 
 import 'package:crm_app/screens/finance/presentation/pages/finance_screen.dart';
 import 'package:crm_app/screens/home/more/more_screen.dart';
-import 'package:crm_app/screens/kyc/presentation/pages/kyc_intro_screen.dart';
+import 'package:crm_app/screens/kyc/presentation/pages/unified_compliance_wizard.dart';
 import 'package:crm_app/screens/trading/presentation/pages/trading_main_screen.dart';
 
 import 'package:crm_app/screens/auth/presentation/brands/riyadex/pages/riyadex_create_account_screen.dart'
@@ -120,6 +120,7 @@ const Map<String, String> _uiParentByClient = {
   'riyadex': 'vantage',
   'proactive': 'vantage',
   'moneygenius': 'celestial',
+  'giivaa': 'vantage',
 };
 
 /// Picks the right `screens.dart`-style widget set for the active client
@@ -138,7 +139,10 @@ class UiRegistry implements UiSlots {
       return Get.find<BrandResolver>().activeUiParent;
     }
     final explicit =
-        const String.fromEnvironment('PARENT', defaultValue: '').trim().toLowerCase();
+        const String.fromEnvironment(
+          'PARENT',
+          defaultValue: '',
+        ).trim().toLowerCase();
     if (explicit.isNotEmpty) return explicit;
     return _uiParentByClient[_uiBrand] ?? _uiBrand;
   }
@@ -160,7 +164,8 @@ class UiRegistry implements UiSlots {
   Widget getStarted() {
     final flavorName = FlavorConfig.instance.flavor.name.toLowerCase();
     if (flavorName == 'riyadex') return const riyadex.RiyadexGetStartedScreen();
-    if (_usesVantageUi || _usesIquoteUi) return vantage.VantageGetStartedScreen();
+    if (_usesVantageUi || _usesIquoteUi)
+      return vantage.VantageGetStartedScreen();
     return GetStartedScreen();
   }
 
@@ -187,25 +192,29 @@ class UiRegistry implements UiSlots {
     if (flavorName == 'iquote') {
       return const iquote.IquoteCreateAccountScreen();
     }
-    if (_usesVantageUi || _usesIquoteUi) return vantage.VantageCreateAccountScreen();
+    if (_usesVantageUi || _usesIquoteUi)
+      return vantage.VantageCreateAccountScreen();
     return CreateAccountScreen();
   }
 
   @override
   Widget forgotPassword() {
-    if (_usesVantageUi || _usesIquoteUi) return vantage.VantageForgotPasswordScreen();
+    if (_usesVantageUi || _usesIquoteUi)
+      return vantage.VantageForgotPasswordScreen();
     return ForgotPasswordScreen();
   }
 
   @override
   Widget verifyCode({required String email}) {
-    if (_usesVantageUi || _usesIquoteUi) return vantage.VantageVerifyCodeScreen(email: email);
+    if (_usesVantageUi || _usesIquoteUi)
+      return vantage.VantageVerifyCodeScreen(email: email);
     return VerifyCodeScreen(email: email);
   }
 
   @override
   Widget createNewPassword() {
-    if (_usesVantageUi || _usesIquoteUi) return vantage.VantageCreateNewPasswordScreen();
+    if (_usesVantageUi || _usesIquoteUi)
+      return vantage.VantageCreateNewPasswordScreen();
     return CreateNewPasswordScreen();
   }
 
@@ -225,5 +234,5 @@ class UiRegistry implements UiSlots {
   Widget finance() => const FinanceScreen();
 
   @override
-  Widget kycIntro() => KycIntroScreen(stageCompletion: null);
+  Widget kycIntro() => const UnifiedComplianceWizard();
 }

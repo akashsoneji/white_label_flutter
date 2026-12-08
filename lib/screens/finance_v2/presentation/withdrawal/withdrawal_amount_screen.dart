@@ -106,7 +106,7 @@ class _WithdrawalAmountScreenState extends State<WithdrawalAmountScreen> {
   }
 
   Future<void> _openKyc() async {
-    await Get.toNamed<void>(AppPages.KYC_INTRO);
+    await Get.toNamed<void>(AppPages.COMPLIANCE_WIZARD);
   }
 
   Future<void> _openVerify() async {

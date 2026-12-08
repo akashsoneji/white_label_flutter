@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +9,7 @@ String colorToHex(String color) {
   if (hex.length == 8) return hex.substring(2);
   return hex;
 }
+
 String colorWithHash(String color) => '#${colorToHex(color)}';
 
 /// Prepares brand-specific assets for Flutter build.
@@ -85,7 +85,9 @@ Future<List<String>> loadBrandNames() async {
 
   final yaml = File('assets/config/brands/brands.yaml');
   if (!await yaml.exists()) {
-    throw Exception('Brand registry not found: assets/brands/*/brand.yaml or assets/config/brands/brands.yaml');
+    throw Exception(
+      'Brand registry not found: assets/brands/*/brand.yaml or assets/config/brands/brands.yaml',
+    );
   }
 
   final names = <String>[];
@@ -100,7 +102,12 @@ Future<String> readBrandNameFromYaml(File brandYaml) async {
   for (final line in (await brandYaml.readAsString()).split('\n')) {
     final match = RegExp(r'^\s*name:\s*(\S+)\s*$').firstMatch(line);
     if (match != null) {
-      return match.group(1)!.replaceAll('"', '').replaceAll("'", '').trim().toLowerCase();
+      return match
+          .group(1)!
+          .replaceAll('"', '')
+          .replaceAll("'", '')
+          .trim()
+          .toLowerCase();
     }
   }
   return '';
@@ -118,14 +125,19 @@ Future<Map<String, String>> loadBrandColors(String flavor) async {
         inColors = true;
         continue;
       }
-      if (inColors && RegExp(r'^[A-Za-z_][A-Za-z0-9_]*:\s*$').hasMatch(trimmed)) {
+      if (inColors &&
+          RegExp(r'^[A-Za-z_][A-Za-z0-9_]*:\s*$').hasMatch(trimmed)) {
         break;
       }
       if (!inColors) continue;
       final match = RegExp(r'^([^:#]+):\s*(.*)$').firstMatch(trimmed);
       if (match == null) continue;
       final key = match.group(1)!.trim();
-      final value = match.group(2)!.trim().replaceAll('"', '').replaceAll("'", '');
+      final value = match
+          .group(2)!
+          .trim()
+          .replaceAll('"', '')
+          .replaceAll("'", '');
       if (key.isNotEmpty && value.isNotEmpty) colors[key] = value;
     }
     if (colors.isNotEmpty) return colors;
@@ -245,10 +257,7 @@ Future<void> cleanOtherClientAssets(
 ///
 /// For child flavors, also copies the ancestor chain (parent → grandparent → ...)
 /// so the BrandResolver can load app_config.json + icons at runtime.
-Future<void> copyClientAssets(
-  String flavor,
-  List<String> inheritance,
-) async {
+Future<void> copyClientAssets(String flavor, List<String> inheritance) async {
   print('📂 Copying client assets...');
 
   for (final name in inheritance) {
@@ -270,7 +279,14 @@ Future<void> copyClientAssets(
     await targetDir.create(recursive: true);
 
     await for (final entity in sourceDir.list(recursive: true)) {
-      if (entity is File && !path.basename(entity.path).startsWith('.')) {
+      final baseName = path.basename(entity.path);
+      // Signing keys must never be bundled into the app.
+      final isSecret = const [
+        '.jks',
+        '.keystore',
+        '.properties',
+      ].contains(path.extension(baseName).toLowerCase());
+      if (entity is File && !baseName.startsWith('.') && !isSecret) {
         final relativePath = path.relative(entity.path, from: sourceDir.path);
         final targetPath = path.join(targetDir.path, relativePath);
         final targetFile = File(targetPath);
@@ -287,13 +303,17 @@ Future<void> copyClientAssets(
 Future<void> copyGoogleServicesIfPresent(String flavor) async {
   print('\n🔥 Preparing Firebase config...');
 
-  final targetFile = File(path.join('android', 'app', 'src', flavor, 'google-services.json'));
+  final targetFile = File(
+    path.join('android', 'app', 'src', flavor, 'google-services.json'),
+  );
   File? sourceFile;
-  
+
   final brandDir = Directory(path.join('assets', 'brands', flavor));
   if (await brandDir.exists()) {
     await for (final entity in brandDir.list()) {
-      if (entity is File && path.basename(entity.path).startsWith('google-services') && path.basename(entity.path).endsWith('.json')) {
+      if (entity is File &&
+          path.basename(entity.path).startsWith('google-services') &&
+          path.basename(entity.path).endsWith('.json')) {
         sourceFile = entity;
         break;
       }
@@ -312,7 +332,9 @@ Future<void> copyGoogleServicesIfPresent(String flavor) async {
 
   await targetFile.parent.create(recursive: true);
   await sourceFile.copy(targetFile.path);
-  print('  ✓ Copied ${path.basename(sourceFile.path)} to android/app/src/$flavor/google-services.json');
+  print(
+    '  ✓ Copied ${path.basename(sourceFile.path)} to android/app/src/$flavor/google-services.json',
+  );
 }
 
 Future<void> writeBuildBrandRegistry(
@@ -329,14 +351,11 @@ Future<void> writeBuildBrandRegistry(
   for (final name in inheritance) {
     final d = await loadBrandDetailsFromSource(name);
     final isActive = name == flavor;
-    final inheritsFrom = isActive && inheritance.length > 1
-        ? inheritance[1]
-        : null;
+    final inheritsFrom =
+        isActive && inheritance.length > 1 ? inheritance[1] : null;
     brandDetails.add(<String, dynamic>{
       'name': name,
-      'type': isActive
-          ? (inheritsFrom != null ? 'child' : 'parent')
-          : 'parent',
+      'type': isActive ? (inheritsFrom != null ? 'child' : 'parent') : 'parent',
       if (inheritsFrom != null) 'inheritsFrom': inheritsFrom,
       'label': d['label'] ?? name,
       'themeMode': d['themeMode'] ?? 'both',
@@ -353,7 +372,9 @@ Future<void> writeBuildBrandRegistry(
 
   final registryFile = File('assets/config/brands/brands.json');
   await registryFile.parent.create(recursive: true);
-  await registryFile.writeAsString('${const JsonEncoder.withIndent('  ').convert(safeRegistry)}\n');
+  await registryFile.writeAsString(
+    '${const JsonEncoder.withIndent('  ').convert(safeRegistry)}\n',
+  );
   print('  ✓ brands.json keeps: ${inheritance.join(', ')}');
 }
 
@@ -406,7 +427,8 @@ Future<void> updatePubspec(
       .map((f) => '    - assets/clients/$f/')
       .join('\n');
 
-  final managedBlock = '''    # GENERATED ACTIVE CLIENT ASSETS - DO NOT EDIT BY HAND
+  final managedBlock =
+      '''    # GENERATED ACTIVE CLIENT ASSETS - DO NOT EDIT BY HAND
 $clientAssetLines
     - assets/config/brands/brands.json
     # END GENERATED ACTIVE CLIENT ASSETS''';
@@ -423,20 +445,46 @@ $clientAssetLines
 
   for (final f in allFlavors) {
     content = content.replaceAll(
-      RegExp(r'^\s*-\s*assets/clients/' + RegExp.escape(f) + r'/\s*$', multiLine: true),
+      RegExp(
+        r'^\s*-\s*assets/clients/' + RegExp.escape(f) + r'/\s*$',
+        multiLine: true,
+      ),
       '',
     );
   }
-  content = content.replaceAll(RegExp(r'^\s*-\s*assets/config/\s*$', multiLine: true), '');
-  content = content.replaceAll(RegExp(r'^\s*-\s*assets/config/brands/brands\.json\s*$', multiLine: true), '');
-  content = content.replaceAll(RegExp(r'^\s*-\s*assets/config/[^/]+/app_config\.json\s*$', multiLine: true), '');
-  content = content.replaceAll(RegExp(r'^\s*-\s*assets/clients/[^/]+/app_config\.json\s*$', multiLine: true), '');
+  content = content.replaceAll(
+    RegExp(r'^\s*-\s*assets/config/\s*$', multiLine: true),
+    '',
+  );
+  content = content.replaceAll(
+    RegExp(r'^\s*-\s*assets/config/brands/brands\.json\s*$', multiLine: true),
+    '',
+  );
+  content = content.replaceAll(
+    RegExp(
+      r'^\s*-\s*assets/config/[^/]+/app_config\.json\s*$',
+      multiLine: true,
+    ),
+    '',
+  );
+  content = content.replaceAll(
+    RegExp(
+      r'^\s*-\s*assets/clients/[^/]+/app_config\.json\s*$',
+      multiLine: true,
+    ),
+    '',
+  );
   content = content.replaceAll(RegExp(r'\n{3,}'), '\n\n');
 
   final assetsIndex = content.indexOf('  assets:');
-  if (assetsIndex == -1) throw Exception('Could not find flutter assets section in pubspec.yaml');
+  if (assetsIndex == -1)
+    throw Exception('Could not find flutter assets section in pubspec.yaml');
   final insertIndex = content.indexOf('\n', assetsIndex) + 1;
-  content = content.substring(0, insertIndex) + managedBlock + '\n' + content.substring(insertIndex);
+  content =
+      content.substring(0, insertIndex) +
+      managedBlock +
+      '\n' +
+      content.substring(insertIndex);
   content = content.replaceAll(RegExp(r'\n{3,}'), '\n\n');
 
   await pubspecFile.writeAsString(content);
@@ -469,15 +517,19 @@ Future<void> generateNativeSplash(
     brandColorValue(brandColors, ['splashColor', 'splash'], primaryColorHex),
   );
   final launcherBackgroundHex = colorWithHash(
-    brandColorValue(
-      brandColors,
-      ['launcherBackground', 'icLauncherBackground', 'adaptiveIconBackground'],
-      primaryColorHex,
-    ),
+    brandColorValue(brandColors, [
+      'launcherBackground',
+      'icLauncherBackground',
+      'adaptiveIconBackground',
+    ], primaryColorHex),
   );
 
-  final drawableDir = Directory(path.join('android', 'app', 'src', flavor, 'res', 'drawable'));
-  final drawableV21Dir = Directory(path.join('android', 'app', 'src', flavor, 'res', 'drawable-v21'));
+  final drawableDir = Directory(
+    path.join('android', 'app', 'src', flavor, 'res', 'drawable'),
+  );
+  final drawableV21Dir = Directory(
+    path.join('android', 'app', 'src', flavor, 'res', 'drawable-v21'),
+  );
   await drawableDir.create(recursive: true);
   await drawableV21Dir.create(recursive: true);
 
@@ -487,10 +539,16 @@ Future<void> generateNativeSplash(
 </layer-list>
 ''';
 
-  await File(path.join(drawableDir.path, 'launch_background.xml')).writeAsString(launchBackgroundXml);
-  await File(path.join(drawableV21Dir.path, 'launch_background.xml')).writeAsString(launchBackgroundXml);
+  await File(
+    path.join(drawableDir.path, 'launch_background.xml'),
+  ).writeAsString(launchBackgroundXml);
+  await File(
+    path.join(drawableV21Dir.path, 'launch_background.xml'),
+  ).writeAsString(launchBackgroundXml);
 
-  final valuesDir = Directory(path.join('android', 'app', 'src', flavor, 'res', 'values'));
+  final valuesDir = Directory(
+    path.join('android', 'app', 'src', flavor, 'res', 'values'),
+  );
   await valuesDir.create(recursive: true);
 
   final secondaryColorMatch = RegExp(
@@ -500,8 +558,14 @@ Future<void> generateNativeSplash(
     r'accentColor:\s*const\s*Color\(0x([A-Fa-f0-9]{8})\)',
   ).firstMatch(configContent);
 
-  final secondaryColorHex = secondaryColorMatch != null ? '#${secondaryColorMatch.group(1)!.substring(2)}' : '#FFFFFF';
-  final accentColorHex = accentColorMatch != null ? '#${accentColorMatch.group(1)!.substring(2)}' : primaryColorHex;
+  final secondaryColorHex =
+      secondaryColorMatch != null
+          ? '#${secondaryColorMatch.group(1)!.substring(2)}'
+          : '#FFFFFF';
+  final accentColorHex =
+      accentColorMatch != null
+          ? '#${accentColorMatch.group(1)!.substring(2)}'
+          : primaryColorHex;
 
   final colorsXml = '''<?xml version="1.0" encoding="utf-8"?>
 <resources>
@@ -536,7 +600,10 @@ Future<void> prepareAdaptiveForeground(String flavor) async {
   }
 
   final foregroundPath = path.join(
-    'assets', 'clients', flavor, 'ic_adaptive_foreground.png',
+    'assets',
+    'clients',
+    flavor,
+    'ic_adaptive_foreground.png',
   );
 
   // Output canvas is 1024x1024. Source is scaled to 66% (safe-zone diameter)
@@ -561,7 +628,11 @@ Future<void> prepareAdaptiveForeground(String flavor) async {
     interpolation: img.Interpolation.cubic,
   );
 
-  final canvas = img.Image(width: canvasSize, height: canvasSize, numChannels: 4);
+  final canvas = img.Image(
+    width: canvasSize,
+    height: canvasSize,
+    numChannels: 4,
+  );
   // Fill with fully-transparent pixels (default for Image() with alpha).
   final offsetX = (canvasSize - targetSize) ~/ 2;
   final offsetY = (canvasSize - targetSize) ~/ 2;
@@ -631,14 +702,21 @@ img.Image removeIconBackground(img.Image source) {
     enqueue(x, y - 1);
   }
 
-  print('  ✓ Removed opaque icon background (rgb $bgR,$bgG,$bgB) from foreground');
+  print(
+    '  ✓ Removed opaque icon background (rgb $bgR,$bgG,$bgB) from foreground',
+  );
   return image;
 }
 
 /// Rewrites lib/clients/<flavor>/launcher_icons.yaml so adaptive_icon_foreground
 /// points at the padded foreground PNG (relative to project root).
-Future<void> rewriteLauncherForeground(String flavor, String foregroundPath) async {
-  final yamlFile = File(path.join('lib', 'clients', flavor, 'launcher_icons.yaml'));
+Future<void> rewriteLauncherForeground(
+  String flavor,
+  String foregroundPath,
+) async {
+  final yamlFile = File(
+    path.join('lib', 'clients', flavor, 'launcher_icons.yaml'),
+  );
   if (!await yamlFile.exists()) return;
 
   var content = await yamlFile.readAsString();
@@ -654,9 +732,13 @@ Future<void> rewriteLauncherForeground(String flavor, String foregroundPath) asy
 Future<void> generateLauncherIcons(String flavor) async {
   print('\n🎨 Generating launcher icons...');
 
-  final configFile = File(path.join('lib', 'clients', flavor, 'launcher_icons.yaml'));
+  final configFile = File(
+    path.join('lib', 'clients', flavor, 'launcher_icons.yaml'),
+  );
   if (!await configFile.exists()) {
-    print('  ⚠️  Warning: Launcher icons config not found, skipping icon generation');
+    print(
+      '  ⚠️  Warning: Launcher icons config not found, skipping icon generation',
+    );
     return;
   }
 
@@ -682,7 +764,9 @@ Future<void> generateLauncherIcons(String flavor) async {
 Future<void> cleanMainResMipmapFolders() async {
   print('  🧹 Cleaning temporary files from main/res...');
 
-  final mainResDir = Directory(path.join('android', 'app', 'src', 'main', 'res'));
+  final mainResDir = Directory(
+    path.join('android', 'app', 'src', 'main', 'res'),
+  );
   if (!await mainResDir.exists()) return;
 
   await for (final entity in mainResDir.list()) {
@@ -693,7 +777,8 @@ Future<void> cleanMainResMipmapFolders() async {
   }
 
   await for (final entity in mainResDir.list()) {
-    if (entity is Directory && path.basename(entity.path).contains('drawable-')) {
+    if (entity is Directory &&
+        path.basename(entity.path).contains('drawable-')) {
       var hasLauncherFiles = false;
       await for (final file in entity.list()) {
         if (file is File && path.basename(file.path).contains('ic_launcher')) {
@@ -701,7 +786,10 @@ Future<void> cleanMainResMipmapFolders() async {
           await file.delete();
         }
       }
-      if (hasLauncherFiles) print('    ✓ Removed ic_launcher files from: ${path.basename(entity.path)}');
+      if (hasLauncherFiles)
+        print(
+          '    ✓ Removed ic_launcher files from: ${path.basename(entity.path)}',
+        );
     }
   }
 
@@ -711,8 +799,12 @@ Future<void> cleanMainResMipmapFolders() async {
 Future<void> copyIconsToFlavorFolder(String flavor) async {
   print('  📋 Copying icons to $flavor flavor folder...');
 
-  final mainResDir = Directory(path.join('android', 'app', 'src', 'main', 'res'));
-  final flavorResDir = Directory(path.join('android', 'app', 'src', flavor, 'res'));
+  final mainResDir = Directory(
+    path.join('android', 'app', 'src', 'main', 'res'),
+  );
+  final flavorResDir = Directory(
+    path.join('android', 'app', 'src', flavor, 'res'),
+  );
 
   if (!await mainResDir.exists()) {
     print('  ⚠️  Warning: main/res directory not found');
@@ -724,7 +816,9 @@ Future<void> copyIconsToFlavorFolder(String flavor) async {
   await for (final entity in mainResDir.list()) {
     if (entity is Directory && path.basename(entity.path).contains('mipmap')) {
       final mipmapName = path.basename(entity.path);
-      final flavorMipmapDir = Directory(path.join(flavorResDir.path, mipmapName));
+      final flavorMipmapDir = Directory(
+        path.join(flavorResDir.path, mipmapName),
+      );
       await flavorMipmapDir.create(recursive: true);
 
       await for (final file in entity.list()) {
@@ -737,21 +831,30 @@ Future<void> copyIconsToFlavorFolder(String flavor) async {
     }
   }
 
-  final anydpiDir = Directory(path.join('android', 'app', 'src', 'main', 'res', 'mipmap-anydpi-v26'));
+  final anydpiDir = Directory(
+    path.join('android', 'app', 'src', 'main', 'res', 'mipmap-anydpi-v26'),
+  );
   if (await anydpiDir.exists()) {
-    final flavorAnydpiDir = Directory(path.join(flavorResDir.path, 'mipmap-anydpi-v26'));
+    final flavorAnydpiDir = Directory(
+      path.join(flavorResDir.path, 'mipmap-anydpi-v26'),
+    );
     await flavorAnydpiDir.create(recursive: true);
     final launcherXml = File(path.join(anydpiDir.path, 'ic_launcher.xml'));
     if (await launcherXml.exists()) {
-      await launcherXml.copy(path.join(flavorAnydpiDir.path, 'ic_launcher.xml'));
+      await launcherXml.copy(
+        path.join(flavorAnydpiDir.path, 'ic_launcher.xml'),
+      );
       print('    ✓ Copied: mipmap-anydpi-v26/ic_launcher.xml');
     }
   }
 
   await for (final entity in mainResDir.list()) {
-    if (entity is Directory && path.basename(entity.path).contains('drawable-')) {
+    if (entity is Directory &&
+        path.basename(entity.path).contains('drawable-')) {
       final drawableName = path.basename(entity.path);
-      final flavorDrawableDir = Directory(path.join(flavorResDir.path, drawableName));
+      final flavorDrawableDir = Directory(
+        path.join(flavorResDir.path, drawableName),
+      );
       await flavorDrawableDir.create(recursive: true);
 
       await for (final file in entity.list()) {
@@ -915,9 +1018,10 @@ Future<void> generateBrandXcconfig(
   final displayName = iosMeta['appName'] ?? flavor;
   final deepLinkHost = deepLink['host'] ?? '';
   final deepLinkHostAlt = deepLink['hostAlt'] ?? deepLinkHost;
-  final entitlements = deepLinkHost.isEmpty
-      ? 'Runner/Runner.entitlements'
-      : 'Runner/RunnerDeepLink.entitlements';
+  final entitlements =
+      deepLinkHost.isEmpty
+          ? 'Runner/Runner.entitlements'
+          : 'Runner/RunnerDeepLink.entitlements';
 
   final dartDefines = <String>[
     base64.encode(utf8.encode('CLIENT=$flavor')),
@@ -939,10 +1043,14 @@ BRAND_ENTITLEMENTS=$entitlements
   final file = File(path.join('ios', 'Flutter', 'Brand.xcconfig'));
   await file.parent.create(recursive: true);
   await file.writeAsString(content);
-  print('  ✓ ios/Flutter/Brand.xcconfig (bundle: $bundleId, name: $displayName)');
-  print(deepLinkHost.isEmpty
-      ? '  🔗 Deep link: disabled'
-      : '  🔗 Deep link: $deepLinkHost${deepLinkHostAlt != deepLinkHost ? ', $deepLinkHostAlt' : ''}');
+  print(
+    '  ✓ ios/Flutter/Brand.xcconfig (bundle: $bundleId, name: $displayName)',
+  );
+  print(
+    deepLinkHost.isEmpty
+        ? '  🔗 Deep link: disabled'
+        : '  🔗 Deep link: $deepLinkHost${deepLinkHostAlt != deepLinkHost ? ', $deepLinkHostAlt' : ''}',
+  );
 }
 
 /// Ensures Debug.xcconfig and Release.xcconfig include Brand.xcconfig, with a
@@ -959,12 +1067,16 @@ Future<void> wireXcconfigIncludes() async {
       continue;
     }
     var content = await file.readAsString();
-    if (content.contains(includeLine) && content.contains(entitlementsDefault)) {
+    if (content.contains(includeLine) &&
+        content.contains(entitlementsDefault)) {
       continue;
     }
-    content = content.replaceAll('$includeLine\n', '').replaceAll(includeLine, '');
+    content = content
+        .replaceAll('$includeLine\n', '')
+        .replaceAll(includeLine, '');
     if (!content.endsWith('\n')) content += '\n';
-    if (!content.contains(entitlementsDefault)) content += '$entitlementsDefault\n';
+    if (!content.contains(entitlementsDefault))
+      content += '$entitlementsDefault\n';
     content += '$includeLine\n';
     await file.writeAsString(content);
     print('  ✓ Wired Brand.xcconfig into $name');
@@ -974,9 +1086,13 @@ Future<void> wireXcconfigIncludes() async {
 /// Generates iOS app icons from lib/clients/<flavor>/launcher_icons.yaml
 /// (which already has `ios: true`), overwriting AppIcon.appiconset.
 Future<void> generateIosLauncherIcons(String flavor) async {
-  final configFile = File(path.join('lib', 'clients', flavor, 'launcher_icons.yaml'));
+  final configFile = File(
+    path.join('lib', 'clients', flavor, 'launcher_icons.yaml'),
+  );
   if (!await configFile.exists()) {
-    print('  ⚠️  Launcher icons config not found, skipping iOS icon generation');
+    print(
+      '  ⚠️  Launcher icons config not found, skipping iOS icon generation',
+    );
     return;
   }
 
@@ -1002,29 +1118,42 @@ Future<void> writeIosSplashColor(
   String flavor, {
   Map<String, String> brandColors = const <String, String>{},
 }) async {
-  final colorSet = File(path.join(
-    'ios', 'Runner', 'Assets.xcassets', 'appColor.colorset', 'Contents.json',
-  ));
+  final colorSet = File(
+    path.join(
+      'ios',
+      'Runner',
+      'Assets.xcassets',
+      'appColor.colorset',
+      'Contents.json',
+    ),
+  );
   if (!await colorSet.parent.exists()) {
     print('  ⚠️  appColor.colorset not found, skipping iOS splash color');
     return;
   }
 
   final hex = colorToHex(
-    brandColorValue(
-      brandColors,
-      ['splashColor', 'splash', 'primary'],
-      '#5F259E',
-    ),
+    brandColorValue(brandColors, [
+      'splashColor',
+      'splash',
+      'primary',
+    ], '#5F259E'),
   );
-  final r = (int.parse(hex.substring(0, 2), radix: 16) / 255).toStringAsFixed(3);
-  final g = (int.parse(hex.substring(2, 4), radix: 16) / 255).toStringAsFixed(3);
-  final b = (int.parse(hex.substring(4, 6), radix: 16) / 255).toStringAsFixed(3);
+  final r = (int.parse(hex.substring(0, 2), radix: 16) / 255).toStringAsFixed(
+    3,
+  );
+  final g = (int.parse(hex.substring(2, 4), radix: 16) / 255).toStringAsFixed(
+    3,
+  );
+  final b = (int.parse(hex.substring(4, 6), radix: 16) / 255).toStringAsFixed(
+    3,
+  );
 
   String colorEntry({List<Map<String, String>>? appearances}) {
-    final appearanceJson = appearances == null
-        ? ''
-        : '      "appearances" : [\n        {\n          "appearance" : "luminosity",\n          "value" : "dark"\n        }\n      ],\n';
+    final appearanceJson =
+        appearances == null
+            ? ''
+            : '      "appearances" : [\n        {\n          "appearance" : "luminosity",\n          "value" : "dark"\n        }\n      ],\n';
     return '''    {
 $appearanceJson      "color" : {
         "color-space" : "srgb",
@@ -1058,11 +1187,17 @@ ${colorEntry(appearances: const [{}])}
 /// Copies the iOS Firebase config (GoogleService-Info.plist) from the brand
 /// folder into ios/Runner/ if present; removes a stale one otherwise.
 Future<void> copyIosGoogleServicesIfPresent(String flavor) async {
-  final sourceFile = File(path.join('assets', 'brands', flavor, 'GoogleService-Info.plist'));
-  final targetFile = File(path.join('ios', 'Runner', 'GoogleService-Info.plist'));
+  final sourceFile = File(
+    path.join('assets', 'brands', flavor, 'GoogleService-Info.plist'),
+  );
+  final targetFile = File(
+    path.join('ios', 'Runner', 'GoogleService-Info.plist'),
+  );
 
   if (!await sourceFile.exists()) {
-    print('  ℹ️  No GoogleService-Info.plist for $flavor (iOS Firebase optional)');
+    print(
+      '  ℹ️  No GoogleService-Info.plist for $flavor (iOS Firebase optional)',
+    );
     return;
   }
 

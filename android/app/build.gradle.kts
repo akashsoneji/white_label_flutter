@@ -79,18 +79,18 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
-        // Per-flavor keystores: android/keystore/<flavor>/<flavor>.properties
-        // Add a folder + properties file for any new flavor — no code change needed.
+        // Per-flavor keystores: <repo>/keystores/<flavor>/<flavor>.properties,
+        // storeFile is relative to that folder. No code change for new flavors.
         val brandFlavors = project.extra["brandFlavors"] as List<Map<String, Any?>>
         brandFlavors.forEach { brand ->
             val flavorName = brand["name"] as String
-            val propsFile = rootProject.file("keystore/$flavorName/$flavorName.properties")
+            val propsFile = rootProject.file("../keystores/$flavorName/$flavorName.properties")
             if (propsFile.exists()) {
                 val props = Properties().apply { load(FileInputStream(propsFile)) }
                 create(flavorName) {
                     keyAlias = props["keyAlias"] as String
                     keyPassword = props["keyPassword"] as String
-                    storeFile = rootProject.file(props["storeFile"] as String)
+                    storeFile = File(propsFile.parentFile, props["storeFile"] as String)
                     storePassword = props["storePassword"] as String
                 }
             }

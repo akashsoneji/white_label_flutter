@@ -24,9 +24,15 @@ import 'package:crm_app/screens/wallet/view_models/wallet_controller.dart';
 class SubscribeToPlanScreen extends StatefulWidget {
   final String masterCode;
   final CopyTradingPlan plan;
+
   /// When set, opens on copy settings (step 2) and saves via PUT `.../subscriptions/{id}/update`.
   final CopierSubscriptionItem? editSubscription;
-  const SubscribeToPlanScreen({super.key, required this.masterCode, required this.plan, this.editSubscription});
+  const SubscribeToPlanScreen({
+    super.key,
+    required this.masterCode,
+    required this.plan,
+    this.editSubscription,
+  });
 
   @override
   State<SubscribeToPlanScreen> createState() => _SubscribeToPlanScreenState();
@@ -98,7 +104,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
     if (_isEditMode) {
       _step.value = 1;
       _editLoading.value = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _loadEditSubscription());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _loadEditSubscription(),
+      );
     } else {
       _editLoading.value = false;
     }
@@ -112,10 +120,13 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
     try {
       final res = await ApiService.get(
         endpoint: ApiConstants.copyTradingCopierSubscriptionDetail(item.id),
-        queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch.toString()},
+        queryParameters: {
+          '_t': DateTime.now().millisecondsSinceEpoch.toString(),
+        },
       );
       if (!res.success || res.data == null) {
-        _editLoadError.value = res.message ??
+        _editLoadError.value =
+            res.message ??
             TranslationUtils.tr('copy_trading_failed_to_load_subscription');
         return;
       }
@@ -129,8 +140,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
         }
       }
       if (subJson == null) {
-        _editLoadError.value =
-            TranslationUtils.tr('copy_trading_invalid_subscription_detail');
+        _editLoadError.value = TranslationUtils.tr(
+          'copy_trading_invalid_subscription_detail',
+        );
         return;
       }
 
@@ -141,7 +153,11 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
       await sub.loadSafetySettings();
 
       await sub.loadEligibleAccounts(showLoading: true);
-      final matched = _matchEligibleAccount(sub.eligibleAccounts, item, subJson);
+      final matched = _matchEligibleAccount(
+        sub.eligibleAccounts,
+        item,
+        subJson,
+      );
       if (matched != null) {
         sub.selectedAccount.value = matched;
       }
@@ -199,10 +215,16 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
   }
 
   String _lossLimitFieldName(LossLimitField f) => switch (f) {
-        LossLimitField.maxDrawdown => TranslationUtils.tr('copy_trading_max_drawdown_short'),
-        LossLimitField.dailyLoss => TranslationUtils.tr('copy_trading_daily_loss_short'),
-        LossLimitField.equityFloor => TranslationUtils.tr('copy_trading_equity_floor_short'),
-      };
+    LossLimitField.maxDrawdown => TranslationUtils.tr(
+      'copy_trading_max_drawdown_short',
+    ),
+    LossLimitField.dailyLoss => TranslationUtils.tr(
+      'copy_trading_daily_loss_short',
+    ),
+    LossLimitField.equityFloor => TranslationUtils.tr(
+      'copy_trading_equity_floor_short',
+    ),
+  };
 
   /// Same texts as the web Start Copy drawer.
   String _lossLimitMessage(LossLimitIssue issue) {
@@ -211,7 +233,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
       case LossLimitProblem.outOfRange:
         return issue.field == LossLimitField.equityFloor
             ? TranslationUtils.tr('copy_trading_equity_floor_invalid')
-            : TranslationUtils.trArgs('copy_trading_loss_limit_pct_range', {'field': field});
+            : TranslationUtils.trArgs('copy_trading_loss_limit_pct_range', {
+              'field': field,
+            });
       case LossLimitProblem.aboveMax:
         return TranslationUtils.trArgs('copy_trading_loss_limit_above_cap', {
           'field': field,
@@ -226,7 +250,10 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
 
   /// Reads + checks the loss limit fields; shows the error and returns false
   /// when one is wrong. [investment] null skips the equity floor minimum.
-  bool _validateLossLimits(CopyTradingSubscribeController sub, {num? investment}) {
+  bool _validateLossLimits(
+    CopyTradingSubscribeController sub, {
+    num? investment,
+  }) {
     if (!sub.safety.value.lossLimitsAllowed) return true;
     final fields = {
       LossLimitField.maxDrawdown: (_maxDrawdownCtrl, sub.maxDrawdownPct),
@@ -235,7 +262,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
     };
     for (final entry in fields.entries) {
       if (!_readLimit(entry.value.$1, entry.value.$2)) {
-        sub.errorMessage.value = _lossLimitMessage(LossLimitIssue(entry.key, LossLimitProblem.outOfRange));
+        sub.errorMessage.value = _lossLimitMessage(
+          LossLimitIssue(entry.key, LossLimitProblem.outOfRange),
+        );
         _showTopError(sub.errorMessage.value);
         return false;
       }
@@ -311,9 +340,15 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
     _equityFloorCtrl.dispose();
     final current = controller;
     if (current != null) {
-      Get.delete<CopyTradingSubscribeController>(tag: '${widget.masterCode}:${current.planId}', force: true);
+      Get.delete<CopyTradingSubscribeController>(
+        tag: '${widget.masterCode}:${current.planId}',
+        force: true,
+      );
     }
-    Get.delete<CopyTradingMasterDetailsController>(tag: 'master:${widget.masterCode}', force: true);
+    Get.delete<CopyTradingMasterDetailsController>(
+      tag: 'master:${widget.masterCode}',
+      force: true,
+    );
     super.dispose();
   }
 
@@ -322,10 +357,17 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
     if (existing != null && existing.planId == planId) return;
 
     if (existing != null) {
-      Get.delete<CopyTradingSubscribeController>(tag: '${widget.masterCode}:${existing.planId}', force: true);
+      Get.delete<CopyTradingSubscribeController>(
+        tag: '${widget.masterCode}:${existing.planId}',
+        force: true,
+      );
     }
     controller = Get.put(
-      CopyTradingSubscribeController(masterCode: widget.masterCode, planId: planId, autoSelectFirstAccount: false),
+      CopyTradingSubscribeController(
+        masterCode: widget.masterCode,
+        planId: planId,
+        autoSelectFirstAccount: false,
+      ),
       tag: '${widget.masterCode}:$planId',
     );
   }
@@ -341,7 +383,10 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
         centerTitle: false,
         title: Obx(() {
           final p = masterController.profile.value;
-          final name = (p?.nickname.isNotEmpty ?? false) ? p!.nickname : widget.masterCode;
+          final name =
+              (p?.nickname.isNotEmpty ?? false)
+                  ? p!.nickname
+                  : widget.masterCode;
           return Text(
             _isEditMode
                 ? TranslationUtils.tr('edit_subscription_edit_copy_settings')
@@ -381,10 +426,12 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
         final selectedPlan = _selectedPlan.value;
         final sub = controller;
 
-        if (masterController.isLoading.value && masterController.profile.value == null) {
+        if (masterController.isLoading.value &&
+            masterController.profile.value == null) {
           return Center(child: CircularProgressIndicator());
         }
-        if (masterController.errorMessage.value.isNotEmpty && masterController.profile.value == null) {
+        if (masterController.errorMessage.value.isNotEmpty &&
+            masterController.profile.value == null) {
           return _ErrorState(
             message: masterController.errorMessage.value,
             onRetry: () => masterController.loadProfile(showLoading: true),
@@ -418,7 +465,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
                   ),
                 ),
                 Obx(() {
-                  final loading = (controller?.isLoading.value ?? false) || _editLoading.value;
+                  final loading =
+                      (controller?.isLoading.value ?? false) ||
+                      _editLoading.value;
                   return _BottomBar(
                     isLoading: loading,
                     step: _step,
@@ -448,10 +497,12 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
               }),
             ),
             Obx(() {
-              final loading = (controller?.isLoading.value ?? false) || _editLoading.value;
+              final loading =
+                  (controller?.isLoading.value ?? false) || _editLoading.value;
               final current = controller;
               final safety = current?.safety.value ?? CopierSafetySettings.none;
-              final submitBlocked = current != null &&
+              final submitBlocked =
+                  current != null &&
                   (current.safetyLoading.value ||
                       safety.kycRequired ||
                       (safety.termsRequired && !current.termsAccepted.value));
@@ -471,12 +522,15 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
                   }
                   final acc = sub?.selectedAccount.value;
                   if (sub == null || acc == null) {
-                    final msg = TranslationUtils.tr('copy_trading_select_an_account');
+                    final msg = TranslationUtils.tr(
+                      'copy_trading_select_an_account',
+                    );
                     if (sub != null) sub.errorMessage.value = msg;
                     _showTopError(msg);
                     return;
                   }
-                  if (plan.minimumCapital > 0 && acc.equity < plan.minimumCapital) {
+                  if (plan.minimumCapital > 0 &&
+                      acc.equity < plan.minimumCapital) {
                     sub.errorMessage.value = TranslationUtils.trArgs(
                       'copy_trading_account_equity_below_minimum',
                       {'amount': '${plan.minimumCapital}'},
@@ -515,134 +569,147 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
     return ListView(
       padding: EdgeInsetsDirectional.fromSTEB(16.w, 10.h, 16.w, 22.h),
       children: [
-                    if (effectiveStep == 0) ...[
-                      _PlanPickerCard(
-                        plans: plans.isNotEmpty ? plans : [widget.plan],
-                        selectedPlan: effectivePlan,
-                        onPlanChanged: (p) {
-                          _selectedPlan.value = p;
-                          _step.value = 0;
-                          _investmentCtrl.text = '';
-                          _fixedLotCtrl.text = '';
-                          _tpCtrl.text = '';
-                          _slCtrl.text = '';
-                          _maxDrawdownCtrl.text = '';
-                          _dailyLossCtrl.text = '';
-                          _equityFloorCtrl.text = '';
-                          _multiplierCtrl.text = '';
-                          _customMultiplier.value = false;
-                          _ensureSubscribeController(p.planId);
-                        },
-                      ),
-                      if (effectivePlan != null) ...[
-                        SizedBox(height: 12.h),
-                        _PlanInfoCard(plan: effectivePlan),
-                        SizedBox(height: 12.h),
-                        _AccountPickerCard(
-                          controller: controller,
-                          minCapital: effectivePlan.minimumCapital,
-                        ),
-                      ] else ...[
-                        SizedBox(height: 12.h),
-                        _Card(
-                          child: Text(
-                            TranslationUtils.tr('subscribe_to_plan_screen_select_plan_to_view_eligible_accounts'),
-                            style: AppTextStyles.cardSubtitle,
-                          ),
-                        ),
-                      ],
-                      SizedBox(height: 90.h),
-                    ] else ...[
-                      if (effectivePlan != null && sub != null) ...[
-                        if (isEditMode && widget.editSubscription != null) ...[
-                          _EditSubscriptionSummaryCard(item: widget.editSubscription!, plan: effectivePlan),
-                          SizedBox(height: 12.h),
-                        ] else ...[
-                          _InvestmentCard(
-                            investmentCtrl: _investmentCtrl,
-                            minCapital: effectivePlan.minimumCapital,
-                            onQuickFill: (value) => _investmentCtrl.text = value,
-                          ),
-                          SizedBox(height: 12.h),
-                          _AddonCard(controller: sub),
-                        ],
-                        _CopySettingsCard(
-                          controller: sub,
-                          fixedLotCtrl: _fixedLotCtrl,
-                          multiplierOnlyCtrl: _multiplierOnlyCtrl,
-                          mirrorRatioCtrl: _mirrorRatioCtrl,
-                          riskPercentCtrl: _riskPercentCtrl,
-                          riskSlPipsCtrl: _riskSlPipsCtrl,
-                          dynamicDdCtrl: _dynamicDdCtrl,
-                          dynamicReduceCtrl: _dynamicReduceCtrl,
-                          fixedRatioProfitStepCtrl: _fixedRatioProfitStepCtrl,
-                          fixedRatioLotStepCtrl: _fixedRatioLotStepCtrl,
-                        ),
-                        SizedBox(height: 12.h),
-                        _AdvancedSettingsCard(
-                          controller: sub,
-                          tpCtrl: _tpCtrl,
-                          slCtrl: _slCtrl,
-                          customMultiplier: _customMultiplier,
-                          multiplierCtrl: _multiplierCtrl,
-                          onMultiplierPreset: (v) {
-                            sub.lotMultiplier.value = v;
-                            _multiplierCtrl.text = '';
-                            _customMultiplier.value = false;
-                          },
-                          onMultiplierCustom: () {
-                            _customMultiplier.value = true;
-                            if (sub.lotMultiplier.value > 0) {
-                              _multiplierCtrl.text = sub.lotMultiplier.value.toString();
-                            }
-                          },
-                          onTpPreset: (v) {
-                            _tpCtrl.text = v.toString();
-                            final sub = controller;
-                            if (sub == null) return;
-                            if (sub.slTpMode.value == 'pip') {
-                              sub.takeProfitPips.value = v.toDouble();
-                            } else {
-                              sub.takeProfitDollar.value = v.toDouble();
-                            }
-                          },
-                          onSlPreset: (v) {
-                            _slCtrl.text = v.toString();
-                            final sub = controller;
-                            if (sub == null) return;
-                            if (sub.slTpMode.value == 'pip') {
-                              sub.stopLossPips.value = v.toDouble();
-                            } else {
-                              sub.stopLossDollar.value = v.toDouble();
-                            }
-                          },
-                        ),
-                        SizedBox(height: 12.h),
-                        _LossLimitsCard(
-                          controller: sub,
-                          maxDrawdownCtrl: _maxDrawdownCtrl,
-                          dailyLossCtrl: _dailyLossCtrl,
-                          equityFloorCtrl: _equityFloorCtrl,
-                          investmentCtrl: isEditMode ? null : _investmentCtrl,
-                          fixedInvestment: isEditMode ? widget.editSubscription?.capitalAmount : null,
-                        ),
-                        SizedBox(height: 12.h),
-                        if (!isEditMode) _TermsAndKycCard(controller: sub),
-                        Obx(() {
-                          final err = sub.errorMessage.value;
-                          if (err.isEmpty) return const SizedBox.shrink();
-                          return Padding(
-                            padding: EdgeInsets.only(bottom: 10.h),
-                            child: Text(err, style: AppTextStyles.error),
-                          );
-                        }),
-                        SizedBox(height: 90.h),
-                      ] else ...[
-                        _Card(child: Text(TranslationUtils.tr('subscribe_to_plan_screen_please_go_back_and_select_plan'), style: AppTextStyles.cardSubtitle)),
-                        SizedBox(height: 90.h),
-                      ],
-                    ],
-                  ],
+        if (effectiveStep == 0) ...[
+          _PlanPickerCard(
+            plans: plans.isNotEmpty ? plans : [widget.plan],
+            selectedPlan: effectivePlan,
+            onPlanChanged: (p) {
+              _selectedPlan.value = p;
+              _step.value = 0;
+              _investmentCtrl.text = '';
+              _fixedLotCtrl.text = '';
+              _tpCtrl.text = '';
+              _slCtrl.text = '';
+              _maxDrawdownCtrl.text = '';
+              _dailyLossCtrl.text = '';
+              _equityFloorCtrl.text = '';
+              _multiplierCtrl.text = '';
+              _customMultiplier.value = false;
+              _ensureSubscribeController(p.planId);
+            },
+          ),
+          if (effectivePlan != null) ...[
+            SizedBox(height: 12.h),
+            _PlanInfoCard(plan: effectivePlan),
+            SizedBox(height: 12.h),
+            _AccountPickerCard(
+              controller: controller,
+              minCapital: effectivePlan.minimumCapital,
+            ),
+          ] else ...[
+            SizedBox(height: 12.h),
+            _Card(
+              child: Text(
+                TranslationUtils.tr(
+                  'subscribe_to_plan_screen_select_plan_to_view_eligible_accounts',
+                ),
+                style: AppTextStyles.cardSubtitle,
+              ),
+            ),
+          ],
+          SizedBox(height: 90.h),
+        ] else ...[
+          if (effectivePlan != null && sub != null) ...[
+            if (isEditMode && widget.editSubscription != null) ...[
+              _EditSubscriptionSummaryCard(
+                item: widget.editSubscription!,
+                plan: effectivePlan,
+              ),
+              SizedBox(height: 12.h),
+            ] else ...[
+              _InvestmentCard(
+                investmentCtrl: _investmentCtrl,
+                minCapital: effectivePlan.minimumCapital,
+                onQuickFill: (value) => _investmentCtrl.text = value,
+              ),
+              SizedBox(height: 12.h),
+              _AddonCard(controller: sub),
+            ],
+            _CopySettingsCard(
+              controller: sub,
+              fixedLotCtrl: _fixedLotCtrl,
+              multiplierOnlyCtrl: _multiplierOnlyCtrl,
+              mirrorRatioCtrl: _mirrorRatioCtrl,
+              riskPercentCtrl: _riskPercentCtrl,
+              riskSlPipsCtrl: _riskSlPipsCtrl,
+              dynamicDdCtrl: _dynamicDdCtrl,
+              dynamicReduceCtrl: _dynamicReduceCtrl,
+              fixedRatioProfitStepCtrl: _fixedRatioProfitStepCtrl,
+              fixedRatioLotStepCtrl: _fixedRatioLotStepCtrl,
+            ),
+            SizedBox(height: 12.h),
+            _AdvancedSettingsCard(
+              controller: sub,
+              tpCtrl: _tpCtrl,
+              slCtrl: _slCtrl,
+              customMultiplier: _customMultiplier,
+              multiplierCtrl: _multiplierCtrl,
+              onMultiplierPreset: (v) {
+                sub.lotMultiplier.value = v;
+                _multiplierCtrl.text = '';
+                _customMultiplier.value = false;
+              },
+              onMultiplierCustom: () {
+                _customMultiplier.value = true;
+                if (sub.lotMultiplier.value > 0) {
+                  _multiplierCtrl.text = sub.lotMultiplier.value.toString();
+                }
+              },
+              onTpPreset: (v) {
+                _tpCtrl.text = v.toString();
+                final sub = controller;
+                if (sub == null) return;
+                if (sub.slTpMode.value == 'pip') {
+                  sub.takeProfitPips.value = v.toDouble();
+                } else {
+                  sub.takeProfitDollar.value = v.toDouble();
+                }
+              },
+              onSlPreset: (v) {
+                _slCtrl.text = v.toString();
+                final sub = controller;
+                if (sub == null) return;
+                if (sub.slTpMode.value == 'pip') {
+                  sub.stopLossPips.value = v.toDouble();
+                } else {
+                  sub.stopLossDollar.value = v.toDouble();
+                }
+              },
+            ),
+            SizedBox(height: 12.h),
+            _LossLimitsCard(
+              controller: sub,
+              maxDrawdownCtrl: _maxDrawdownCtrl,
+              dailyLossCtrl: _dailyLossCtrl,
+              equityFloorCtrl: _equityFloorCtrl,
+              investmentCtrl: isEditMode ? null : _investmentCtrl,
+              fixedInvestment:
+                  isEditMode ? widget.editSubscription?.capitalAmount : null,
+            ),
+            SizedBox(height: 12.h),
+            if (!isEditMode) _TermsAndKycCard(controller: sub),
+            Obx(() {
+              final err = sub.errorMessage.value;
+              if (err.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: EdgeInsets.only(bottom: 10.h),
+                child: Text(err, style: AppTextStyles.error),
+              );
+            }),
+            SizedBox(height: 90.h),
+          ] else ...[
+            _Card(
+              child: Text(
+                TranslationUtils.tr(
+                  'subscribe_to_plan_screen_please_go_back_and_select_plan',
+                ),
+                style: AppTextStyles.cardSubtitle,
+              ),
+            ),
+            SizedBox(height: 90.h),
+          ],
+        ],
+      ],
     );
   }
 
@@ -657,8 +724,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
     } else {
       final acc = sub.selectedAccount.value;
       if (acc == null) {
-        sub.errorMessage.value =
-            TranslationUtils.tr('copy_trading_select_an_account');
+        sub.errorMessage.value = TranslationUtils.tr(
+          'copy_trading_select_an_account',
+        );
         _showTopError(sub.errorMessage.value);
         _step.value = 0;
         return;
@@ -675,8 +743,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
 
       final investment = num.tryParse(_investmentCtrl.text.trim()) ?? 0;
       if (investment <= 0) {
-        sub.errorMessage.value =
-            TranslationUtils.tr('copy_trading_enter_valid_investment_amount');
+        sub.errorMessage.value = TranslationUtils.tr(
+          'copy_trading_enter_valid_investment_amount',
+        );
         _showTopError(sub.errorMessage.value);
         return;
       }
@@ -703,8 +772,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
       case 'fixed':
         final fixedLot = double.tryParse(_fixedLotCtrl.text.trim());
         if (fixedLot == null || fixedLot <= 0) {
-          sub.errorMessage.value =
-              TranslationUtils.tr('edit_subscription_enter_valid_fixed_lot');
+          sub.errorMessage.value = TranslationUtils.tr(
+            'edit_subscription_enter_valid_fixed_lot',
+          );
           _showTopError(sub.errorMessage.value);
           return;
         }
@@ -715,8 +785,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
       case 'mirror_ratio':
         final r = double.tryParse(_mirrorRatioCtrl.text.trim());
         if (r == null || r <= 0) {
-          sub.errorMessage.value =
-              TranslationUtils.tr('edit_subscription_enter_valid_ratio');
+          sub.errorMessage.value = TranslationUtils.tr(
+            'edit_subscription_enter_valid_ratio',
+          );
           _showTopError(sub.errorMessage.value);
           return;
         }
@@ -725,8 +796,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
       case 'percentage_risk':
         final rp = double.tryParse(_riskPercentCtrl.text.trim());
         if (rp == null || rp <= 0) {
-          sub.errorMessage.value =
-              TranslationUtils.tr('copy_trading_enter_valid_risk_percent');
+          sub.errorMessage.value = TranslationUtils.tr(
+            'copy_trading_enter_valid_risk_percent',
+          );
           _showTopError(sub.errorMessage.value);
           return;
         }
@@ -752,8 +824,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
       if (_customMultiplier.value) {
         final m = double.tryParse(_multiplierCtrl.text.trim());
         if (m == null || m <= 0) {
-          sub.errorMessage.value =
-              TranslationUtils.tr('copy_trading_enter_valid_lot_multiplier');
+          sub.errorMessage.value = TranslationUtils.tr(
+            'copy_trading_enter_valid_lot_multiplier',
+          );
           _showTopError(sub.errorMessage.value);
           return;
         }
@@ -765,8 +838,9 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
       final tp = double.tryParse(_tpCtrl.text.trim());
       final sl = double.tryParse(_slCtrl.text.trim());
       if (tp == null || tp <= 0 || sl == null || sl <= 0) {
-        sub.errorMessage.value =
-            TranslationUtils.tr('copy_trading_enter_valid_tp_sl_values');
+        sub.errorMessage.value = TranslationUtils.tr(
+          'copy_trading_enter_valid_tp_sl_values',
+        );
         _showTopError(sub.errorMessage.value);
         return;
       }
@@ -785,19 +859,30 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
       final res = await sub.updateSubscription(subscriptionId: item.id);
       if (res.success) {
         if (Get.isRegistered<CopyTradingHubController>()) {
-          await Get.find<CopyTradingHubController>().refreshAll(showLoading: false);
+          await Get.find<CopyTradingHubController>().refreshAll(
+            showLoading: false,
+          );
         }
-        if (Get.isRegistered<CopyTradingCopierSubscriptionsController>(tag: 'copytrading:my_copies')) {
-          await Get.find<CopyTradingCopierSubscriptionsController>(tag: 'copytrading:my_copies').load(showLoading: false);
+        if (Get.isRegistered<CopyTradingCopierSubscriptionsController>(
+          tag: 'copytrading:my_copies',
+        )) {
+          await Get.find<CopyTradingCopierSubscriptionsController>(
+            tag: 'copytrading:my_copies',
+          ).load(showLoading: false);
         }
-        if (Get.isRegistered<CopyTradingCopierSubscriptionsController>(tag: 'copytrading:my_investments')) {
-          await Get.find<CopyTradingCopierSubscriptionsController>(tag: 'copytrading:my_investments').load(showLoading: false);
+        if (Get.isRegistered<CopyTradingCopierSubscriptionsController>(
+          tag: 'copytrading:my_investments',
+        )) {
+          await Get.find<CopyTradingCopierSubscriptionsController>(
+            tag: 'copytrading:my_investments',
+          ).load(showLoading: false);
         }
         if (mounted) {
           Get.back();
           _showTopSuccess(
             title: TranslationUtils.tr('copy_trading_updated'),
-            message: res.message ??
+            message:
+                res.message ??
                 TranslationUtils.tr('copy_trading_copy_settings_saved'),
           );
         }
@@ -814,32 +899,31 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
 
     final shortage = sub.addonShortage;
     if (shortage > 0) {
-      sub.errorMessage.value = TranslationUtils.trArgs(
-        'pmam_wallet_shortage',
-        {'amount': shortage.toStringAsFixed(2)},
-      );
+      sub.errorMessage.value = TranslationUtils.trArgs('pmam_wallet_shortage', {
+        'amount': shortage.toStringAsFixed(2),
+      });
       _showTopError(sub.errorMessage.value);
       return;
     }
 
     final res = await sub.subscribe(investmentAmount: investmentAmount);
     if (res.success) {
-      var message = res.message ??
+      var message =
+          res.message ??
           TranslationUtils.tr('copy_trading_successfully_subscribed');
       final purchase = sub.lastPurchase;
       if (purchase != null) {
         double money(dynamic v) => double.tryParse('${v ?? ''}') ?? 0;
-        message += '\n${TranslationUtils.trArgs('pmam_addon_purchased', {
-              'name': (purchase['option_name'] ?? '').toString(),
-              'amount': money(purchase['amount']).toStringAsFixed(2),
-              'wallet': money(purchase['wallet_balance_after']).toStringAsFixed(2),
-            })}';
+        message +=
+            '\n${TranslationUtils.trArgs('pmam_addon_purchased', {'name': (purchase['option_name'] ?? '').toString(), 'amount': money(purchase['amount']).toStringAsFixed(2), 'wallet': money(purchase['wallet_balance_after']).toStringAsFixed(2)})}';
         if (Get.isRegistered<WalletController>()) {
           Get.find<WalletController>().fetchWalletData();
         }
       }
       if (Get.isRegistered<CopyTradingHubController>()) {
-        await Get.find<CopyTradingHubController>().refreshAll(showLoading: false);
+        await Get.find<CopyTradingHubController>().refreshAll(
+          showLoading: false,
+        );
       }
       if (mounted) {
         Get.back();
@@ -857,7 +941,8 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
 }
 
 /// `20.0` → `20`, `2.5` → `2.5`.
-String _fmtNum(num v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+String _fmtNum(num v) =>
+    v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
 /// Copier loss limits (TSK-0216). Inputs only when the broker allows the
 /// client to set them; otherwise the broker limits as read-only text.
@@ -882,20 +967,35 @@ class _LossLimitsCard extends StatelessWidget {
     this.fixedInvestment,
   });
 
-  String _pct(double v) => v > 0 ? '${_fmtNum(v)}%' : TranslationUtils.tr('copy_trading_none');
+  String _pct(double v) =>
+      v > 0 ? '${_fmtNum(v)}%' : TranslationUtils.tr('copy_trading_none');
 
-  String _usd(double v) => v > 0 ? '\$${v.toStringAsFixed(2)}' : TranslationUtils.tr('copy_trading_none');
+  String _usd(double v) =>
+      v > 0
+          ? '\$${v.toStringAsFixed(2)}'
+          : TranslationUtils.tr('copy_trading_none');
 
   /// "Broker default: 20% · Max 50%" (web: loss_limit_default_value + loss_limit_cap).
   String _hint(String def, String? extra) {
-    final base = TranslationUtils.trArgs('copy_trading_broker_default', {'value': def});
+    final base = TranslationUtils.trArgs('copy_trading_broker_default', {
+      'value': def,
+    });
     return extra == null ? base : '$base · $extra';
   }
 
   String? _capText(double cap) =>
-      cap > 0 ? TranslationUtils.trArgs('copy_trading_loss_limit_cap', {'cap': _fmtNum(cap)}) : null;
+      cap > 0
+          ? TranslationUtils.trArgs('copy_trading_loss_limit_cap', {
+            'cap': _fmtNum(cap),
+          })
+          : null;
 
-  Widget _field(String label, TextEditingController ctrl, String hint, {bool usd = false}) {
+  Widget _field(
+    String label,
+    TextEditingController ctrl,
+    String hint, {
+    bool usd = false,
+  }) {
     return Padding(
       padding: EdgeInsets.only(top: 10.h),
       child: Column(
@@ -910,9 +1010,13 @@ class _LossLimitsCard extends StatelessWidget {
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
               const SingleDecimalTextFormatter(),
             ],
-            prefixIcon: usd
-                ? Padding(padding: EdgeInsets.zero, child: Text(r'$', style: AppTextStyles.input))
-                : null,
+            prefixIcon:
+                usd
+                    ? Padding(
+                      padding: EdgeInsets.zero,
+                      child: Text(r'$', style: AppTextStyles.input),
+                    )
+                    : null,
           ),
           SizedBox(height: 4.h),
           Text(hint, style: AppTextStyles.caption),
@@ -926,7 +1030,11 @@ class _LossLimitsCard extends StatelessWidget {
       final s = controller.safety.value;
       final title = Text(
         TranslationUtils.tr('copy_trading_loss_limits'),
-        style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+        style: AppTextStyles.bodyText.copyWith(
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w800,
+          color: AppColors.textPrimary,
+        ),
       );
       if (controller.safetyLoading.value) {
         return _Card(
@@ -950,16 +1058,21 @@ class _LossLimitsCard extends StatelessWidget {
           ),
         );
       }
-      final floorDefault = investment > 0 && s.defaultEquityFloorPct > 0
-          ? _usd(s.equityFloorDefaultUsd(investment))
-          : _pct(s.defaultEquityFloorPct);
-      final floorMin = s.equityFloorPctMin > 0
-          ? TranslationUtils.trArgs('copy_trading_loss_limit_floor_min', {
-              'min': _usd(s.equityFloorMinUsd(investment)),
-              'pct': _fmtNum(s.equityFloorPctMin),
-            })
-          : null;
-      final note = Text(TranslationUtils.tr('copy_trading_loss_limits_note'), style: AppTextStyles.caption);
+      final floorDefault =
+          investment > 0 && s.defaultEquityFloorPct > 0
+              ? _usd(s.equityFloorDefaultUsd(investment))
+              : _pct(s.defaultEquityFloorPct);
+      final floorMin =
+          s.equityFloorPctMin > 0
+              ? TranslationUtils.trArgs('copy_trading_loss_limit_floor_min', {
+                'min': _usd(s.equityFloorMinUsd(investment)),
+                'pct': _fmtNum(s.equityFloorPctMin),
+              })
+              : null;
+      final note = Text(
+        TranslationUtils.tr('copy_trading_loss_limits_note'),
+        style: AppTextStyles.caption,
+      );
 
       if (!s.lossLimitsAllowed) {
         return _Card(
@@ -968,7 +1081,10 @@ class _LossLimitsCard extends StatelessWidget {
             children: [
               title,
               SizedBox(height: 8.h),
-              Text(TranslationUtils.tr('copy_trading_loss_limits_set_by_broker'), style: AppTextStyles.cardSubtitle),
+              Text(
+                TranslationUtils.tr('copy_trading_loss_limits_set_by_broker'),
+                style: AppTextStyles.cardSubtitle,
+              ),
               SizedBox(height: 6.h),
               Text(
                 TranslationUtils.trArgs('copy_trading_broker_limits', {
@@ -992,7 +1108,10 @@ class _LossLimitsCard extends StatelessWidget {
             _field(
               TranslationUtils.tr('copy_trading_max_drawdown_pct'),
               maxDrawdownCtrl,
-              _hint(_pct(s.defaultMaxDrawdownPct), _capText(s.maxDrawdownPctMax)),
+              _hint(
+                _pct(s.defaultMaxDrawdownPct),
+                _capText(s.maxDrawdownPctMax),
+              ),
             ),
             _field(
               TranslationUtils.tr('copy_trading_daily_loss_pct'),
@@ -1034,7 +1153,8 @@ class _TermsAndKycCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final s = controller.safety.value;
-      if (controller.safetyLoading.value || (!s.termsRequired && !s.kycRequired)) {
+      if (controller.safetyLoading.value ||
+          (!s.termsRequired && !s.kycRequired)) {
         return const SizedBox.shrink();
       }
       return Padding(
@@ -1044,11 +1164,14 @@ class _TermsAndKycCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (s.kycRequired) ...[
-                Text(TranslationUtils.tr('copy_trading_kyc_required'), style: AppTextStyles.error),
+                Text(
+                  TranslationUtils.tr('copy_trading_kyc_required'),
+                  style: AppTextStyles.error,
+                ),
                 TextButton(
                   style: TextButton.styleFrom(padding: EdgeInsets.zero),
                   onPressed: () async {
-                    await Get.toNamed(AppPages.KYC_VERIFICATION);
+                    await Get.toNamed(AppPages.COMPLIANCE_WIZARD);
                     controller.loadSafetySettings();
                   },
                   child: Text(
@@ -1073,8 +1196,11 @@ class _TermsAndKycCard extends StatelessWidget {
                         child: Checkbox(
                           value: controller.termsAccepted.value,
                           activeColor: AppColors.brandPrimary,
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          onChanged: (v) => controller.termsAccepted.value = v ?? false,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          onChanged:
+                              (v) =>
+                                  controller.termsAccepted.value = v ?? false,
                         ),
                       ),
                       SizedBox(width: 8.w),
@@ -1083,7 +1209,10 @@ class _TermsAndKycCard extends StatelessWidget {
                           padding: EdgeInsets.only(top: 3.h),
                           child: Text(
                             TranslationUtils.tr('copy_trading_terms_accept'),
-                            style: AppTextStyles.bodyText.copyWith(fontSize: 12.sp, color: AppColors.textPrimary),
+                            style: AppTextStyles.bodyText.copyWith(
+                              fontSize: 12.sp,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
                       ),
@@ -1119,7 +1248,9 @@ class _AddonCard extends StatelessWidget {
             children: [
               Text(
                 TranslationUtils.tr('pmam_addon_label'),
-                style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w600),
+                style: AppTextStyles.label.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               SizedBox(height: 10.h),
               AppSelectField<int>(
@@ -1199,13 +1330,30 @@ class _EditSubscriptionSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(TranslationUtils.tr('subscribe_to_plan_screen_plan_account'), style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          Text(
+            TranslationUtils.tr('subscribe_to_plan_screen_plan_account'),
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
           SizedBox(height: 10.h),
           Text(plan.planName, style: AppTextStyles.black14600),
           SizedBox(height: 6.h),
-          Text(TranslationUtils.trArgs('copy_trading_account_value', {'value': item.accountNumber}), style: AppTextStyles.caption),
+          Text(
+            TranslationUtils.trArgs('copy_trading_account_value', {
+              'value': item.accountNumber,
+            }),
+            style: AppTextStyles.caption,
+          ),
           SizedBox(height: 4.h),
-          Text(TranslationUtils.trArgs('copy_trading_capital_value', {'value': '\$${item.capitalAmount.toStringAsFixed(2)}'}), style: AppTextStyles.caption),
+          Text(
+            TranslationUtils.trArgs('copy_trading_capital_value', {
+              'value': '\$${item.capitalAmount.toStringAsFixed(2)}',
+            }),
+            style: AppTextStyles.caption,
+          ),
         ],
       ),
     );
@@ -1216,7 +1364,11 @@ class _PlanPickerCard extends StatelessWidget {
   final List<CopyTradingPlan> plans;
   final CopyTradingPlan? selectedPlan;
   final ValueChanged<CopyTradingPlan> onPlanChanged;
-  const _PlanPickerCard({required this.plans, required this.selectedPlan, required this.onPlanChanged});
+  const _PlanPickerCard({
+    required this.plans,
+    required this.selectedPlan,
+    required this.onPlanChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1224,9 +1376,16 @@ class _PlanPickerCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(TranslationUtils.tr('subscribe_to_plan_screen_select_plan'), style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w600)),
+          Text(
+            TranslationUtils.tr('subscribe_to_plan_screen_select_plan'),
+            style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w600),
+          ),
           SizedBox(height: 10.h),
-          _PlanDropdown(plans: plans, selected: selectedPlan, onChanged: onPlanChanged),
+          _PlanDropdown(
+            plans: plans,
+            selected: selectedPlan,
+            onChanged: onPlanChanged,
+          ),
         ],
       ),
     );
@@ -1236,7 +1395,10 @@ class _PlanPickerCard extends StatelessWidget {
 class _AccountPickerCard extends StatelessWidget {
   final CopyTradingSubscribeController? controller;
   final num minCapital;
-  const _AccountPickerCard({required this.controller, required this.minCapital});
+  const _AccountPickerCard({
+    required this.controller,
+    required this.minCapital,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1244,39 +1406,58 @@ class _AccountPickerCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(TranslationUtils.tr('subscribe_to_plan_screen_select_your_trading_account'), style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w600)),
+          Text(
+            TranslationUtils.tr(
+              'subscribe_to_plan_screen_select_your_trading_account',
+            ),
+            style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w600),
+          ),
           SizedBox(height: 10.h),
           if (controller == null)
-            Text(TranslationUtils.tr('subscribe_to_plan_screen_select_plan_first'), style: AppTextStyles.cardSubtitle)
+            Text(
+              TranslationUtils.tr('subscribe_to_plan_screen_select_plan_first'),
+              style: AppTextStyles.cardSubtitle,
+            )
           else
             Obx(() {
               final c = controller!;
               if (c.isLoading.value && c.eligibleAccounts.isEmpty) {
-              return Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()));
-            }
-            if (c.errorMessage.value.isNotEmpty && c.eligibleAccounts.isEmpty) {
-              return _InlineError(
-                message: c.errorMessage.value,
-                onRetry: () => c.loadEligibleAccounts(showLoading: true),
-              );
-            }
-            return Column(
-              children: [
-                _AccountListPicker(
-                  accounts: c.eligibleAccounts,
-                  selected: c.selectedAccount.value,
-                  minCapital: minCapital,
-                  onChanged: (a) => c.selectedAccount.value = a,
-                ),
-                if (c.eligibleAccounts.isEmpty && c.errorMessage.value.isEmpty)
-                  Padding(
-                    padding: EdgeInsets.only(top: 6.h),
-                    child: Text(TranslationUtils.tr('subscribe_to_plan_screen_no_eligible_accounts_found'), style: AppTextStyles.cardSubtitle),
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: CircularProgressIndicator(),
                   ),
-              ],
-            );
-          }),
-         
+                );
+              }
+              if (c.errorMessage.value.isNotEmpty &&
+                  c.eligibleAccounts.isEmpty) {
+                return _InlineError(
+                  message: c.errorMessage.value,
+                  onRetry: () => c.loadEligibleAccounts(showLoading: true),
+                );
+              }
+              return Column(
+                children: [
+                  _AccountListPicker(
+                    accounts: c.eligibleAccounts,
+                    selected: c.selectedAccount.value,
+                    minCapital: minCapital,
+                    onChanged: (a) => c.selectedAccount.value = a,
+                  ),
+                  if (c.eligibleAccounts.isEmpty &&
+                      c.errorMessage.value.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.only(top: 6.h),
+                      child: Text(
+                        TranslationUtils.tr(
+                          'subscribe_to_plan_screen_no_eligible_accounts_found',
+                        ),
+                        style: AppTextStyles.cardSubtitle,
+                      ),
+                    ),
+                ],
+              );
+            }),
         ],
       ),
     );
@@ -1314,7 +1495,14 @@ class _CopySettingsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(TranslationUtils.tr('subscribe_to_plan_screen_copy_settings'), style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          Text(
+            TranslationUtils.tr('subscribe_to_plan_screen_copy_settings'),
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
           SizedBox(height: 10.h),
           Obx(() {
             final method = controller.sizingMethod.value;
@@ -1324,14 +1512,35 @@ class _CopySettingsCard extends StatelessWidget {
                 _SelectTile(
                   value: method,
                   items: [
-                    _SelectItem(value: 'fixed', label: TranslationUtils.tr('copy_trading_sizing_fixed_lot')),
-                    _SelectItem(value: 'proportional_equity', label: TranslationUtils.tr('copy_trading_sizing_equity_based')),
-                    _SelectItem(value: 'proportional_balance', label: TranslationUtils.tr('copy_trading_sizing_balance_based')),
-                    _SelectItem(value: 'multiplier_only', label: TranslationUtils.tr('copy_trading_sizing_multiplier')),
+                    _SelectItem(
+                      value: 'fixed',
+                      label: TranslationUtils.tr(
+                        'copy_trading_sizing_fixed_lot',
+                      ),
+                    ),
+                    _SelectItem(
+                      value: 'proportional_equity',
+                      label: TranslationUtils.tr(
+                        'copy_trading_sizing_equity_based',
+                      ),
+                    ),
+                    _SelectItem(
+                      value: 'proportional_balance',
+                      label: TranslationUtils.tr(
+                        'copy_trading_sizing_balance_based',
+                      ),
+                    ),
+                    _SelectItem(
+                      value: 'multiplier_only',
+                      label: TranslationUtils.tr(
+                        'copy_trading_sizing_multiplier',
+                      ),
+                    ),
                   ],
                   onChanged: (v) {
                     controller.sizingMethod.value = v;
-                    controller.copyingMethod.value = v == 'fixed' ? 'fixed' : 'proportional';
+                    controller.copyingMethod.value =
+                        v == 'fixed' ? 'fixed' : 'proportional';
                   },
                 ),
                 SizedBox(height: 8.h),
@@ -1339,10 +1548,16 @@ class _CopySettingsCard extends StatelessWidget {
                 if (method == 'fixed') ...[
                   SizedBox(height: 12.h),
                   LabeledAppTextField(
-                    label: TranslationUtils.tr('edit_subscription_fixed_lot_size_required'),
+                    label: TranslationUtils.tr(
+                      'edit_subscription_fixed_lot_size_required',
+                    ),
                     controller: fixedLotCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    hintText: TranslationUtils.tr('subscribe_to_plan_screen_10'),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    hintText: TranslationUtils.tr(
+                      'subscribe_to_plan_screen_10',
+                    ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       const SingleDecimalTextFormatter(),
@@ -1367,7 +1582,9 @@ class _CopySettingsCard extends StatelessWidget {
                   LabeledAppTextField(
                     label: TranslationUtils.tr('copy_trading_ratio_required'),
                     controller: mirrorRatioCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     hintText: TranslationUtils.tr('edit_subscription_eg_0_5'),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -1378,9 +1595,13 @@ class _CopySettingsCard extends StatelessWidget {
                 if (method == 'percentage_risk') ...[
                   SizedBox(height: 12.h),
                   LabeledAppTextField(
-                    label: TranslationUtils.tr('edit_subscription_risk_percent_per_trade'),
+                    label: TranslationUtils.tr(
+                      'edit_subscription_risk_percent_per_trade',
+                    ),
                     controller: riskPercentCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     hintText: TranslationUtils.tr('subscribe_to_plan_screen'),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -1399,7 +1620,8 @@ class _CopySettingsCard extends StatelessWidget {
                         child: Obx(() {
                           return Checkbox(
                             value: controller.isReverse.value,
-                            onChanged: (v) => controller.isReverse.value = v ?? true,
+                            onChanged:
+                                (v) => controller.isReverse.value = v ?? true,
                           );
                         }),
                       ),
@@ -1411,14 +1633,17 @@ class _CopySettingsCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  
                 ],
                 if (method == 'dynamic_lot') ...[
                   SizedBox(height: 12.h),
                   LabeledAppTextField(
-                    label: TranslationUtils.tr('edit_subscription_drawdown_threshold'),
+                    label: TranslationUtils.tr(
+                      'edit_subscription_drawdown_threshold',
+                    ),
                     controller: dynamicDdCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     hintText: TranslationUtils.tr('edit_subscription_eg_20'),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -1427,9 +1652,13 @@ class _CopySettingsCard extends StatelessWidget {
                   ),
                   SizedBox(height: 12.h),
                   LabeledAppTextField(
-                    label: TranslationUtils.tr('edit_subscription_reduction_ratio'),
+                    label: TranslationUtils.tr(
+                      'edit_subscription_reduction_ratio',
+                    ),
                     controller: dynamicReduceCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     hintText: TranslationUtils.tr('edit_subscription_eg_0_5'),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -1440,10 +1669,16 @@ class _CopySettingsCard extends StatelessWidget {
                 if (method == 'fixed_ratio') ...[
                   SizedBox(height: 12.h),
                   LabeledAppTextField(
-                    label: TranslationUtils.tr('edit_subscription_profit_milestone'),
+                    label: TranslationUtils.tr(
+                      'edit_subscription_profit_milestone',
+                    ),
                     controller: fixedRatioProfitStepCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    hintText: TranslationUtils.tr('edit_subscription_eg_1000_00'),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    hintText: TranslationUtils.tr(
+                      'edit_subscription_eg_1000_00',
+                    ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       const SingleDecimalTextFormatter(),
@@ -1451,9 +1686,13 @@ class _CopySettingsCard extends StatelessWidget {
                   ),
                   SizedBox(height: 12.h),
                   LabeledAppTextField(
-                    label: TranslationUtils.tr('edit_subscription_lot_increase_per_milestone'),
+                    label: TranslationUtils.tr(
+                      'edit_subscription_lot_increase_per_milestone',
+                    ),
                     controller: fixedRatioLotStepCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     hintText: TranslationUtils.tr('edit_subscription_eg_0_01'),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -1566,7 +1805,10 @@ class _AdvancedSettingsCard extends StatelessWidget {
           initiallyExpanded: false,
           tilePadding: EdgeInsets.zero,
           childrenPadding: EdgeInsets.only(top: 4.h),
-          title: Text(TranslationUtils.tr('subscribe_to_plan_screen_advanced_settings'), style: AppTextStyles.black14600),
+          title: Text(
+            TranslationUtils.tr('subscribe_to_plan_screen_advanced_settings'),
+            style: AppTextStyles.black14600,
+          ),
           children: [
             Container(
               width: double.infinity,
@@ -1574,7 +1816,9 @@ class _AdvancedSettingsCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.tradeBackgroundCenterColor.withOpacity(0.22),
                 borderRadius: BorderRadius.circular(14.r),
-                border: Border.all(color: AppColors.border.withValues(alpha: 0.12)),
+                border: Border.all(
+                  color: AppColors.border.withValues(alpha: 0.12),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.border.withValues(alpha: 0.05),
@@ -1587,17 +1831,28 @@ class _AdvancedSettingsCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Obx(() {
-                    final proportional = controller.copyingMethod.value == 'proportional';
+                    final proportional =
+                        controller.copyingMethod.value == 'proportional';
                     if (!proportional) return const SizedBox.shrink();
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          TranslationUtils.tr('edit_subscription_lot_multiplier'),
-                          style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textGrey),
+                          TranslationUtils.tr(
+                            'edit_subscription_lot_multiplier',
+                          ),
+                          style: AppTextStyles.caption.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textGrey,
+                          ),
                         ),
                         SizedBox(height: 8.h),
-                        Text(TranslationUtils.tr('subscribe_to_plan_screen_multiply_master_lot_size'), style: AppTextStyles.black14500),
+                        Text(
+                          TranslationUtils.tr(
+                            'subscribe_to_plan_screen_multiply_master_lot_size',
+                          ),
+                          style: AppTextStyles.black14500,
+                        ),
                         SizedBox(height: 10.h),
                         Wrap(
                           spacing: 8.w,
@@ -1605,31 +1860,43 @@ class _AdvancedSettingsCard extends StatelessWidget {
                           children: [
                             _SmallChoiceChip(
                               label: '1x',
-                              selected: !customMultiplier.value && controller.lotMultiplier.value == 1,
+                              selected:
+                                  !customMultiplier.value &&
+                                  controller.lotMultiplier.value == 1,
                               onTap: () => onMultiplierPreset(1),
                             ),
                             _SmallChoiceChip(
                               label: '2x',
-                              selected: !customMultiplier.value && controller.lotMultiplier.value == 2,
+                              selected:
+                                  !customMultiplier.value &&
+                                  controller.lotMultiplier.value == 2,
                               onTap: () => onMultiplierPreset(2),
                             ),
                             _SmallChoiceChip(
                               label: '3x',
-                              selected: !customMultiplier.value && controller.lotMultiplier.value == 3,
+                              selected:
+                                  !customMultiplier.value &&
+                                  controller.lotMultiplier.value == 3,
                               onTap: () => onMultiplierPreset(3),
                             ),
                             _SmallChoiceChip(
                               label: '4x',
-                              selected: !customMultiplier.value && controller.lotMultiplier.value == 4,
+                              selected:
+                                  !customMultiplier.value &&
+                                  controller.lotMultiplier.value == 4,
                               onTap: () => onMultiplierPreset(4),
                             ),
                             _SmallChoiceChip(
                               label: '5x',
-                              selected: !customMultiplier.value && controller.lotMultiplier.value == 5,
+                              selected:
+                                  !customMultiplier.value &&
+                                  controller.lotMultiplier.value == 5,
                               onTap: () => onMultiplierPreset(5),
                             ),
                             _SmallChoiceChip(
-                              label: TranslationUtils.tr('transaction_history_period_custom'),
+                              label: TranslationUtils.tr(
+                                'transaction_history_period_custom',
+                              ),
                               selected: customMultiplier.value,
                               onTap: onMultiplierCustom,
                             ),
@@ -1640,32 +1907,55 @@ class _AdvancedSettingsCard extends StatelessWidget {
                           LabeledAppTextField(
                             label: '',
                             controller: multiplierCtrl,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            hintText: TranslationUtils.tr('subscribe_to_plan_screen'),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            hintText: TranslationUtils.tr(
+                              'subscribe_to_plan_screen',
+                            ),
                             inputFormatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.]'),
+                              ),
                               const SingleDecimalTextFormatter(),
                             ],
                           ),
                         ],
                         SizedBox(height: 6.h),
                         Text(
-                          TranslationUtils.trArgs('copy_trading_master_trades_1_lot', {
-                            'multiplier': customMultiplier.value
-                                ? (multiplierCtrl.text.isEmpty ? 'x' : multiplierCtrl.text)
-                                : '${controller.lotMultiplier.value}x',
-                          }),
+                          TranslationUtils.trArgs(
+                            'copy_trading_master_trades_1_lot',
+                            {
+                              'multiplier':
+                                  customMultiplier.value
+                                      ? (multiplierCtrl.text.isEmpty
+                                          ? 'x'
+                                          : multiplierCtrl.text)
+                                      : '${controller.lotMultiplier.value}x',
+                            },
+                          ),
                           style: AppTextStyles.caption,
                         ),
                         SizedBox(height: 14.h),
-                        Divider(color: AppColors.border.withValues(alpha: 0.16), height: 1),
+                        Divider(
+                          color: AppColors.border.withValues(alpha: 0.16),
+                          height: 1,
+                        ),
                         SizedBox(height: 14.h),
                       ],
                     );
                   }),
                   Row(
                     children: [
-                      Text(TranslationUtils.tr('subscribe_to_plan_screen_per_trade_tp_sl'), style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                      Text(
+                        TranslationUtils.tr(
+                          'subscribe_to_plan_screen_per_trade_tp_sl',
+                        ),
+                        style: AppTextStyles.caption.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                       const Spacer(),
                       Obx(() {
                         return Row(
@@ -1675,10 +1965,18 @@ class _AdvancedSettingsCard extends StatelessWidget {
                               height: 35.h,
                               child: Checkbox(
                                 value: controller.overridesSlTp.value,
-                                onChanged: (v) => controller.overridesSlTp.value = v ?? false,
+                                onChanged:
+                                    (v) =>
+                                        controller.overridesSlTp.value =
+                                            v ?? false,
                               ),
                             ),
-                            Text(TranslationUtils.tr('subscribe_to_plan_screen_override_master'), style: AppTextStyles.textButton),
+                            Text(
+                              TranslationUtils.tr(
+                                'subscribe_to_plan_screen_override_master',
+                              ),
+                              style: AppTextStyles.textButton,
+                            ),
                           ],
                         );
                       }),
@@ -1689,59 +1987,81 @@ class _AdvancedSettingsCard extends StatelessWidget {
                     TranslationUtils.tr('copy_trading_set_your_own_tp_sl_help'),
                     style: AppTextStyles.caption,
                   ),
-                  
+
                   SizedBox(height: 10.h),
                   Obx(() {
                     final enabled = controller.overridesSlTp.value;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if(!enabled)...[
+                        if (!enabled) ...[
                           SizedBox(height: 10.h),
-                  Text(
-                    TranslationUtils.tr('subscribe_to_plan_screen_no_tp_sl_configured_by_master'),
-                    style: AppTextStyles.caption,
-                  ),
-                  SizedBox(height: 10.h),
-                  Text(
-                    TranslationUtils.tr('subscribe_to_plan_screen_using_master_tp_sl_enable_override'),
-                    style: AppTextStyles.caption,
-                  ),
+                          Text(
+                            TranslationUtils.tr(
+                              'subscribe_to_plan_screen_no_tp_sl_configured_by_master',
+                            ),
+                            style: AppTextStyles.caption,
+                          ),
+                          SizedBox(height: 10.h),
+                          Text(
+                            TranslationUtils.tr(
+                              'subscribe_to_plan_screen_using_master_tp_sl_enable_override',
+                            ),
+                            style: AppTextStyles.caption,
+                          ),
                         ],
-                       
+
                         if (enabled) ...[
-                           Row(
-                          children: [
-                            _ModeChip(
-                              label: TranslationUtils.tr('copy_trading_pip'),
-                              selected: controller.slTpMode.value == 'pip',
-                              onTap: enabled
-                                  ? () {
-                                      controller.slTpMode.value = 'pip';
-                                      final tp = num.tryParse(tpCtrl.text.trim());
-                                      final sl = num.tryParse(slCtrl.text.trim());
-                                      if (tp != null) controller.takeProfitPips.value = tp.toDouble();
-                                      if (sl != null) controller.stopLossPips.value = sl.toDouble();
-                                    }
-                                  : null,
-                            ),
-                            SizedBox(width: 8.w),
-                            _ModeChip(
-                              label: r'$ Dollar',
-                              selected: controller.slTpMode.value == 'dollar',
-                              onTap: enabled
-                                  ? () {
-                                      controller.slTpMode.value = 'dollar';
-                                      final tp = num.tryParse(tpCtrl.text.trim());
-                                      final sl = num.tryParse(slCtrl.text.trim());
-                                      if (tp != null) controller.takeProfitDollar.value = tp.toDouble();
-                                      if (sl != null) controller.stopLossDollar.value = sl.toDouble();
-                                    }
-                                  : null,
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 12.h),
+                          Row(
+                            children: [
+                              _ModeChip(
+                                label: TranslationUtils.tr('copy_trading_pip'),
+                                selected: controller.slTpMode.value == 'pip',
+                                onTap:
+                                    enabled
+                                        ? () {
+                                          controller.slTpMode.value = 'pip';
+                                          final tp = num.tryParse(
+                                            tpCtrl.text.trim(),
+                                          );
+                                          final sl = num.tryParse(
+                                            slCtrl.text.trim(),
+                                          );
+                                          if (tp != null)
+                                            controller.takeProfitPips.value =
+                                                tp.toDouble();
+                                          if (sl != null)
+                                            controller.stopLossPips.value =
+                                                sl.toDouble();
+                                        }
+                                        : null,
+                              ),
+                              SizedBox(width: 8.w),
+                              _ModeChip(
+                                label: r'$ Dollar',
+                                selected: controller.slTpMode.value == 'dollar',
+                                onTap:
+                                    enabled
+                                        ? () {
+                                          controller.slTpMode.value = 'dollar';
+                                          final tp = num.tryParse(
+                                            tpCtrl.text.trim(),
+                                          );
+                                          final sl = num.tryParse(
+                                            slCtrl.text.trim(),
+                                          );
+                                          if (tp != null)
+                                            controller.takeProfitDollar.value =
+                                                tp.toDouble();
+                                          if (sl != null)
+                                            controller.stopLossDollar.value =
+                                                sl.toDouble();
+                                        }
+                                        : null,
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 12.h),
 
                           Row(
                             children: [
@@ -1749,15 +2069,33 @@ class _AdvancedSettingsCard extends StatelessWidget {
                                 child: Wrap(
                                   spacing: 6.w,
                                   runSpacing: 6.h,
-                                  children: (controller.slTpMode.value == 'pip'
-                                          ? [5, 10, 15]
-                                          : [5, 10, 20])
-                                      .map((v) => _MiniPresetChip(
-                                            selected: controller.slTpMode.value == 'pip' ? v == controller.takeProfitPips.value : v == controller.takeProfitDollar.value,
-                                            label: controller.slTpMode.value == 'pip' ? '$v' : r'$' '$v',
-                                            onTap: () => onTpPreset(v),
-                                          ))
-                                      .toList(),
+                                  children:
+                                      (controller.slTpMode.value == 'pip'
+                                              ? [5, 10, 15]
+                                              : [5, 10, 20])
+                                          .map(
+                                            (v) => _MiniPresetChip(
+                                              selected:
+                                                  controller.slTpMode.value ==
+                                                          'pip'
+                                                      ? v ==
+                                                          controller
+                                                              .takeProfitPips
+                                                              .value
+                                                      : v ==
+                                                          controller
+                                                              .takeProfitDollar
+                                                              .value,
+                                              label:
+                                                  controller.slTpMode.value ==
+                                                          'pip'
+                                                      ? '$v'
+                                                      : r'$'
+                                                          '$v',
+                                              onTap: () => onTpPreset(v),
+                                            ),
+                                          )
+                                          .toList(),
                                 ),
                               ),
                               SizedBox(width: 10.w),
@@ -1765,111 +2103,181 @@ class _AdvancedSettingsCard extends StatelessWidget {
                                 child: Wrap(
                                   spacing: 6.w,
                                   runSpacing: 6.h,
-                                  children: (controller.slTpMode.value == 'pip'
-                                          ? [5, 10, 15]
-                                          : [5, 10, 20])
-                                      .map((v) => _MiniPresetChip(
-                                            label: controller.slTpMode.value == 'pip' ? '$v' : r'$' '$v',
-                                            onTap: () => onSlPreset(v),
-                                            selected: controller.slTpMode.value == 'pip' ? v == controller.stopLossPips.value : v == controller.stopLossDollar.value,
-                                          ))
-                                      .toList(),
+                                  children:
+                                      (controller.slTpMode.value == 'pip'
+                                              ? [5, 10, 15]
+                                              : [5, 10, 20])
+                                          .map(
+                                            (v) => _MiniPresetChip(
+                                              label:
+                                                  controller.slTpMode.value ==
+                                                          'pip'
+                                                      ? '$v'
+                                                      : r'$'
+                                                          '$v',
+                                              onTap: () => onSlPreset(v),
+                                              selected:
+                                                  controller.slTpMode.value ==
+                                                          'pip'
+                                                      ? v ==
+                                                          controller
+                                                              .stopLossPips
+                                                              .value
+                                                      : v ==
+                                                          controller
+                                                              .stopLossDollar
+                                                              .value,
+                                            ),
+                                          )
+                                          .toList(),
                                 ),
                               ),
                             ],
                           ),
                           SizedBox(height: 10.h),
-                           Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    controller.slTpMode.value == 'pip'
-                                        ? TranslationUtils.tr('copy_trading_take_profit_pips')
-                                        : TranslationUtils.tr('copy_trading_take_profit_dollar'),
-                                    style: AppTextStyles.caption,
-                                  ),
-                                  SizedBox(height: 6.h),
-                                  LabeledAppTextField(
-                                    label: '',
-                                    controller: tpCtrl,
-                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                    hintText: enabled
-                                        ? (controller.slTpMode.value == 'pip'
-                                            ? TranslationUtils.tr('copy_trading_eg_15_50')
-                                            : TranslationUtils.tr('copy_trading_eg_25_00'))
-                                        : TranslationUtils.tr('copy_trading_disabled'),
-                                    onChanged: enabled
-                                        ? (s) {
-                                            final n = num.tryParse(s.trim());
-                                            if (n == null) return;
-                                            if (controller.slTpMode.value == 'pip') {
-                                              controller.takeProfitPips.value = n.toDouble();
-                                            } else {
-                                              controller.takeProfitDollar.value = n.toDouble();
-                                            }
-                                          }
-                                        : null,
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                                      // const SingleDecimalTextFormatter(),
-                                    ],
-                                  ),
-                                ],
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      controller.slTpMode.value == 'pip'
+                                          ? TranslationUtils.tr(
+                                            'copy_trading_take_profit_pips',
+                                          )
+                                          : TranslationUtils.tr(
+                                            'copy_trading_take_profit_dollar',
+                                          ),
+                                      style: AppTextStyles.caption,
+                                    ),
+                                    SizedBox(height: 6.h),
+                                    LabeledAppTextField(
+                                      label: '',
+                                      controller: tpCtrl,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      hintText:
+                                          enabled
+                                              ? (controller.slTpMode.value ==
+                                                      'pip'
+                                                  ? TranslationUtils.tr(
+                                                    'copy_trading_eg_15_50',
+                                                  )
+                                                  : TranslationUtils.tr(
+                                                    'copy_trading_eg_25_00',
+                                                  ))
+                                              : TranslationUtils.tr(
+                                                'copy_trading_disabled',
+                                              ),
+                                      onChanged:
+                                          enabled
+                                              ? (s) {
+                                                final n = num.tryParse(
+                                                  s.trim(),
+                                                );
+                                                if (n == null) return;
+                                                if (controller.slTpMode.value ==
+                                                    'pip') {
+                                                  controller
+                                                      .takeProfitPips
+                                                      .value = n.toDouble();
+                                                } else {
+                                                  controller
+                                                      .takeProfitDollar
+                                                      .value = n.toDouble();
+                                                }
+                                              }
+                                              : null,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.allow(
+                                          RegExp(r'[0-9.]'),
+                                        ),
+                                        // const SingleDecimalTextFormatter(),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            SizedBox(width: 10.w),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    controller.slTpMode.value == 'pip'
-                                        ? TranslationUtils.tr('copy_trading_stop_loss_pips')
-                                        : TranslationUtils.tr('copy_trading_stop_loss_dollar'),
-                                    style: AppTextStyles.caption,
-                                  ),
-                                  SizedBox(height: 6.h),
-                                  LabeledAppTextField(
-                                    label: '',
-                                    controller: slCtrl,
-                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                    hintText: enabled
-                                        ? (controller.slTpMode.value == 'pip'
-                                            ? TranslationUtils.tr('copy_trading_eg_5_50')
-                                            : TranslationUtils.tr('copy_trading_eg_20_00'))
-                                        : TranslationUtils.tr('copy_trading_disabled'),
-                                    onChanged: enabled
-                                        ? (s) {
-                                            final n = num.tryParse(s.trim());
-                                            if (n == null) return;
-                                            if (controller.slTpMode.value == 'pip') {
-                                              controller.stopLossPips.value = n.toDouble();
-                                            } else {
-                                              controller.stopLossDollar.value = n.toDouble();
-                                            }
-                                          }
-                                        : null,
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                                      const SingleDecimalTextFormatter(),
-                                    ],
-                                  ),
-                                ],
+                              SizedBox(width: 10.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      controller.slTpMode.value == 'pip'
+                                          ? TranslationUtils.tr(
+                                            'copy_trading_stop_loss_pips',
+                                          )
+                                          : TranslationUtils.tr(
+                                            'copy_trading_stop_loss_dollar',
+                                          ),
+                                      style: AppTextStyles.caption,
+                                    ),
+                                    SizedBox(height: 6.h),
+                                    LabeledAppTextField(
+                                      label: '',
+                                      controller: slCtrl,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      hintText:
+                                          enabled
+                                              ? (controller.slTpMode.value ==
+                                                      'pip'
+                                                  ? TranslationUtils.tr(
+                                                    'copy_trading_eg_5_50',
+                                                  )
+                                                  : TranslationUtils.tr(
+                                                    'copy_trading_eg_20_00',
+                                                  ))
+                                              : TranslationUtils.tr(
+                                                'copy_trading_disabled',
+                                              ),
+                                      onChanged:
+                                          enabled
+                                              ? (s) {
+                                                final n = num.tryParse(
+                                                  s.trim(),
+                                                );
+                                                if (n == null) return;
+                                                if (controller.slTpMode.value ==
+                                                    'pip') {
+                                                  controller
+                                                      .stopLossPips
+                                                      .value = n.toDouble();
+                                                } else {
+                                                  controller
+                                                      .stopLossDollar
+                                                      .value = n.toDouble();
+                                                }
+                                              }
+                                              : null,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.allow(
+                                          RegExp(r'[0-9.]'),
+                                        ),
+                                        const SingleDecimalTextFormatter(),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
+                            ],
+                          ),
+
+                          SizedBox(height: 10.h),
+                          Text(
+                            TranslationUtils.tr(
+                              'subscribe_to_plan_screen_your_own_tp_sl_will_be',
                             ),
-                          ],
-                        ),
-                      
-                        SizedBox(height: 10.h),
-                  Text(
-                    TranslationUtils.tr('subscribe_to_plan_screen_your_own_tp_sl_will_be'),
-                    style: AppTextStyles.caption,
-                  ),
-                  ],
-                       ],
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ],
                     );
                   }),
                 ],
@@ -1886,7 +2294,11 @@ class _SmallChoiceChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _SmallChoiceChip({required this.label, required this.selected, required this.onTap});
+  const _SmallChoiceChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1898,14 +2310,22 @@ class _SmallChoiceChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.card,
           borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border.withValues(alpha: 0.18)),
+          border: Border.all(
+            color:
+                selected
+                    ? AppColors.primary
+                    : AppColors.border.withValues(alpha: 0.18),
+          ),
         ),
         child: Text(
           label,
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 12.sp,
             fontWeight: FontWeight.w600,
-            color: selected ? AppColors.onColoredBackground : AppColors.textPrimary,
+            color:
+                selected
+                    ? AppColors.onColoredBackground
+                    : AppColors.textPrimary,
           ),
         ),
       ),
@@ -1917,7 +2337,11 @@ class _MiniPresetChip extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final bool selected;
-  const _MiniPresetChip({required this.label, required this.onTap, required this.selected});
+  const _MiniPresetChip({
+    required this.label,
+    required this.onTap,
+    required this.selected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1929,14 +2353,20 @@ class _MiniPresetChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.chipSurface,
           borderRadius: BorderRadius.circular(8.r),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border.withValues(alpha: 0.18)),
+          border: Border.all(
+            color:
+                selected
+                    ? AppColors.primary
+                    : AppColors.border.withValues(alpha: 0.18),
+          ),
         ),
         child: Text(
           label,
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 11.sp,
             fontWeight: FontWeight.w700,
-            color: selected ? AppColors.onColoredBackground : AppColors.textGrey,
+            color:
+                selected ? AppColors.onColoredBackground : AppColors.textGrey,
           ),
         ),
       ),
@@ -1948,7 +2378,11 @@ class _ModeChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback? onTap;
-  const _ModeChip({required this.label, required this.selected, required this.onTap});
+  const _ModeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1960,14 +2394,22 @@ class _ModeChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.chipSurface,
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border.withValues(alpha: 0.18)),
+          border: Border.all(
+            color:
+                selected
+                    ? AppColors.primary
+                    : AppColors.border.withValues(alpha: 0.18),
+          ),
         ),
         child: Text(
           label,
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 12.sp,
             fontWeight: FontWeight.w800,
-            color: selected ? AppColors.onColoredBackground : AppColors.textPrimary,
+            color:
+                selected
+                    ? AppColors.onColoredBackground
+                    : AppColors.textPrimary,
           ),
         ),
       ),
@@ -1985,7 +2427,11 @@ class _SelectTile extends StatelessWidget {
   final String value;
   final List<_SelectItem> items;
   final ValueChanged<String> onChanged;
-  const _SelectTile({required this.value, required this.items, required this.onChanged});
+  const _SelectTile({
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -2000,17 +2446,22 @@ class _SelectTile extends StatelessWidget {
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          items: items
-              .map(
-                (e) => DropdownMenuItem<String>(
-                  value: e.value,
-                  child: Text(
-                    e.label,
-                    style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                  ),
-                ),
-              )
-              .toList(),
+          items:
+              items
+                  .map(
+                    (e) => DropdownMenuItem<String>(
+                      value: e.value,
+                      child: Text(
+                        e.label,
+                        style: AppTextStyles.bodyText.copyWith(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
           onChanged: (v) {
             if (v != null) onChanged(v);
           },
@@ -2019,11 +2470,16 @@ class _SelectTile extends StatelessWidget {
     );
   }
 }
+
 class _InvestmentCard extends StatelessWidget {
   final TextEditingController investmentCtrl;
   final num minCapital;
   final ValueChanged<String> onQuickFill;
-  const _InvestmentCard({required this.investmentCtrl, required this.minCapital, required this.onQuickFill});
+  const _InvestmentCard({
+    required this.investmentCtrl,
+    required this.minCapital,
+    required this.onQuickFill,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -2035,11 +2491,12 @@ class _InvestmentCard extends StatelessWidget {
             label: TranslationUtils.tr('copy_trading_investment_amount_usd'),
             controller: investmentCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            hintText: minCapital > 0
-                ? TranslationUtils.trArgs('copy_trading_eg_100_05_min', {
-                  'min': '$minCapital',
-                })
-                : TranslationUtils.tr('copy_trading_eg_100_05'),
+            hintText:
+                minCapital > 0
+                    ? TranslationUtils.trArgs('copy_trading_eg_100_05_min', {
+                      'min': '$minCapital',
+                    })
+                    : TranslationUtils.tr('copy_trading_eg_100_05'),
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
               const SingleDecimalTextFormatter(),
@@ -2104,14 +2561,26 @@ class _ErrorState extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 40.r, color: AppColors.error),
             SizedBox(height: 10.h),
-            Text(message, textAlign: TextAlign.center, style: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
+            ),
             SizedBox(height: 12.h),
             ElevatedButton(
               onPressed: onRetry,
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.brandPrimary, padding: EdgeInsets.zero),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.brandPrimary,
+                padding: EdgeInsets.zero,
+              ),
               child: SizedBox(
                 height: 44.h,
-                child: Center(child: Text(TranslationUtils.tr('common_retry'), style: AppTextStyles.button)),
+                child: Center(
+                  child: Text(
+                    TranslationUtils.tr('common_retry'),
+                    style: AppTextStyles.button,
+                  ),
+                ),
               ),
             ),
           ],
@@ -2140,7 +2609,12 @@ class _PlanInfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(plan.planName, style: AppTextStyles.cardTitle.copyWith(fontWeight: FontWeight.w600)),
+              Text(
+                plan.planName,
+                style: AppTextStyles.cardTitle.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const Spacer(),
               if (plan.commissionType.isNotEmpty)
                 _Pill(
@@ -2154,13 +2628,40 @@ class _PlanInfoCard extends StatelessWidget {
             spacing: 12.w,
             runSpacing: 4.h,
             children: [
-              Text(TranslationUtils.trArgs('copy_trading_min_value', {'value': '\$${plan.minimumCapital}'}), style: AppTextStyles.caption),
-              Text(TranslationUtils.trArgs('copy_trading_fee_value', {'value': plan.commissionLabel.isNotEmpty ? plan.commissionLabel : plan.commissionType}), style: AppTextStyles.caption),
-              Text(TranslationUtils.trArgs('copy_trading_amount_per_days', {'amount': plan.subscriptionFee > 0 ? '\$${plan.subscriptionFee}' : '\$0', 'days': '${plan.subscriptionPeriodDays}'}), style: AppTextStyles.caption),
+              Text(
+                TranslationUtils.trArgs('copy_trading_min_value', {
+                  'value': '\$${plan.minimumCapital}',
+                }),
+                style: AppTextStyles.caption,
+              ),
+              Text(
+                TranslationUtils.trArgs('copy_trading_fee_value', {
+                  'value':
+                      plan.commissionLabel.isNotEmpty
+                          ? plan.commissionLabel
+                          : plan.commissionType,
+                }),
+                style: AppTextStyles.caption,
+              ),
+              Text(
+                TranslationUtils.trArgs('copy_trading_amount_per_days', {
+                  'amount':
+                      plan.subscriptionFee > 0
+                          ? '\$${plan.subscriptionFee}'
+                          : '\$0',
+                  'days': '${plan.subscriptionPeriodDays}',
+                }),
+                style: AppTextStyles.caption,
+              ),
             ],
           ),
           SizedBox(height: 6.h),
-          Text(TranslationUtils.trArgs('copy_trading_grace_days', {'days': '${plan.noFeeDays}'}), style: AppTextStyles.caption),
+          Text(
+            TranslationUtils.trArgs('copy_trading_grace_days', {
+              'days': '${plan.noFeeDays}',
+            }),
+            style: AppTextStyles.caption,
+          ),
         ],
       ),
     );
@@ -2171,7 +2672,11 @@ class _PlanDropdown extends StatelessWidget {
   final List<CopyTradingPlan> plans;
   final CopyTradingPlan? selected;
   final ValueChanged<CopyTradingPlan> onChanged;
-  const _PlanDropdown({required this.plans, required this.selected, required this.onChanged});
+  const _PlanDropdown({
+    required this.plans,
+    required this.selected,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -2186,27 +2691,36 @@ class _PlanDropdown extends StatelessWidget {
         child: DropdownButton<int?>(
           value: selected?.planId,
           isExpanded: true,
-          items: plans
-              .map((p) => DropdownMenuItem<int>(
-                    value: p.planId,
-                    child: Text(
-                      TranslationUtils.trArgs('copy_trading_plan_option_summary', {
-                        'plan': p.planName.isNotEmpty
-                            ? p.planName
-                            : TranslationUtils.trArgs('copy_trading_plan_numbered', {
-                              'id': '${p.planId}',
-                            }),
-                        'fee': p.subscriptionFee > 0
-                            ? '\$${p.subscriptionFee}'
-                            : p.commissionLabel,
-                        'days': '${p.subscriptionPeriodDays}',
-                      }),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.black14500,
+          items:
+              plans
+                  .map(
+                    (p) => DropdownMenuItem<int>(
+                      value: p.planId,
+                      child: Text(
+                        TranslationUtils.trArgs(
+                          'copy_trading_plan_option_summary',
+                          {
+                            'plan':
+                                p.planName.isNotEmpty
+                                    ? p.planName
+                                    : TranslationUtils.trArgs(
+                                      'copy_trading_plan_numbered',
+                                      {'id': '${p.planId}'},
+                                    ),
+                            'fee':
+                                p.subscriptionFee > 0
+                                    ? '\$${p.subscriptionFee}'
+                                    : p.commissionLabel,
+                            'days': '${p.subscriptionPeriodDays}',
+                          },
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.black14500,
+                      ),
                     ),
-                  ))
-              .toList(),
+                  )
+                  .toList(),
           onChanged: (v) {
             if (v == null) return;
             for (final p in plans) {
@@ -2234,7 +2748,8 @@ class _AccountListPicker extends StatelessWidget {
     required this.onChanged,
   });
 
-  bool _isBelowMin(EligibleCopyAccount a) => minCapital > 0 && a.equity < minCapital;
+  bool _isBelowMin(EligibleCopyAccount a) =>
+      minCapital > 0 && a.equity < minCapital;
 
   @override
   Widget build(BuildContext context) {
@@ -2255,7 +2770,11 @@ class _AccountListPicker extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
             itemCount: accounts.length,
-            separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border.withValues(alpha: 0.12)),
+            separatorBuilder:
+                (_, __) => Divider(
+                  height: 1,
+                  color: AppColors.border.withValues(alpha: 0.12),
+                ),
             itemBuilder: (context, index) {
               final a = accounts[index];
               final belowMin = _isBelowMin(a);
@@ -2265,14 +2784,26 @@ class _AccountListPicker extends StatelessWidget {
               return InkWell(
                 onTap: belowMin ? null : () => onChanged(a),
                 child: Container(
-                  padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 12.w, 12.h),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    12.w,
+                    12.h,
+                    12.w,
+                    12.h,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primary.withOpacity(0.06) : Colors.transparent,
+                    color:
+                        isSelected
+                            ? AppColors.primary.withOpacity(0.06)
+                            : Colors.transparent,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(index == 0 ? 12.r : 0),
                       topRight: Radius.circular(index == 0 ? 12.r : 0),
-                      bottomLeft: Radius.circular(index == accounts.length - 1 ? 12.r : 0),
-                      bottomRight: Radius.circular(index == accounts.length - 1 ? 12.r : 0),
+                      bottomLeft: Radius.circular(
+                        index == accounts.length - 1 ? 12.r : 0,
+                      ),
+                      bottomRight: Radius.circular(
+                        index == accounts.length - 1 ? 12.r : 0,
+                      ),
                     ),
                   ),
                   child: Row(
@@ -2286,46 +2817,81 @@ class _AccountListPicker extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.black14600.copyWith(
-                                color: belowMin ? AppColors.textGrey : AppColors.textPrimary,
+                                color:
+                                    belowMin
+                                        ? AppColors.textGrey
+                                        : AppColors.textPrimary,
                               ),
                             ),
                             SizedBox(height: 3.h),
-                            Builder(builder: (_) {
-                              MT5Account? resolved;
-                              if (Get.isRegistered<AccountController>()) {
-                                final list = Get.find<AccountController>().mt5Accounts;
-                                for (final acc in list) {
-                                  if (acc.metaAccountNumber == a.metaAccountNumber) {
-                                    resolved = acc;
-                                    break;
+                            Builder(
+                              builder: (_) {
+                                MT5Account? resolved;
+                                if (Get.isRegistered<AccountController>()) {
+                                  final list =
+                                      Get.find<AccountController>().mt5Accounts;
+                                  for (final acc in list) {
+                                    if (acc.metaAccountNumber ==
+                                        a.metaAccountNumber) {
+                                      resolved = acc;
+                                      break;
+                                    }
                                   }
                                 }
-                              }
-                              return Text(
-                                TranslationUtils.trArgs('copy_trading_account_row_summary', {
-                                  'balance': CurrencyFormat.amount(a.balance, resolved),
-                                  'type': a.accountType.isNotEmpty
-                                      ? a.accountType.toUpperCase()
-                                      : TranslationUtils.tr('transaction_history_account_label'),
-                                  'equity': CurrencyFormat.amount(a.equity, resolved),
-                                }),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.caption.copyWith(
-                                  color: belowMin ? AppColors.textGrey : AppTextStyles.caption.color,
-                                ),
-                              );
-                            }),
+                                return Text(
+                                  TranslationUtils.trArgs(
+                                    'copy_trading_account_row_summary',
+                                    {
+                                      'balance': CurrencyFormat.amount(
+                                        a.balance,
+                                        resolved,
+                                      ),
+                                      'type':
+                                          a.accountType.isNotEmpty
+                                              ? a.accountType.toUpperCase()
+                                              : TranslationUtils.tr(
+                                                'transaction_history_account_label',
+                                              ),
+                                      'equity': CurrencyFormat.amount(
+                                        a.equity,
+                                        resolved,
+                                      ),
+                                    },
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.caption.copyWith(
+                                    color:
+                                        belowMin
+                                            ? AppColors.textGrey
+                                            : AppTextStyles.caption.color,
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ),
                       SizedBox(width: 10.w),
                       if (belowMin)
-                        _Pill(text: TranslationUtils.tr('copy_trading_below_min'), tone: _PillTone.warning)
+                        _Pill(
+                          text: TranslationUtils.tr('copy_trading_below_min'),
+                          tone: _PillTone.warning,
+                        )
                       else if (alreadyCopying)
-                        _Pill(text: TranslationUtils.tr('copy_trading_already_copying'), tone: _PillTone.success, icon: Icons.check_circle)
+                        _Pill(
+                          text: TranslationUtils.tr(
+                            'copy_trading_already_copying',
+                          ),
+                          tone: _PillTone.success,
+                          icon: Icons.check_circle,
+                        )
                       else if (isSelected)
-                        _Pill(text: TranslationUtils.tr('copy_trading_selected'), tone: _PillTone.primary, icon: Icons.check),
+                        _Pill(
+                          text: TranslationUtils.tr('copy_trading_selected'),
+                          tone: _PillTone.primary,
+                          icon: Icons.check,
+                        ),
                     ],
                   ),
                 ),
@@ -2336,7 +2902,12 @@ class _AccountListPicker extends StatelessWidget {
         if (accounts.isNotEmpty && eligibleCount == 0)
           Padding(
             padding: EdgeInsets.only(top: 8.h),
-            child: Text(TranslationUtils.tr('subscribe_to_plan_screen_no_eligible_accounts_found_2'), style: AppTextStyles.cardSubtitle),
+            child: Text(
+              TranslationUtils.tr(
+                'subscribe_to_plan_screen_no_eligible_accounts_found_2',
+              ),
+              style: AppTextStyles.cardSubtitle,
+            ),
           ),
       ],
     );
@@ -2368,7 +2939,9 @@ class _BottomBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
       decoration: BoxDecoration(
         color: AppColors.tradeBackgroundCenterColor,
-        border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: 0.15))),
+        border: Border(
+          top: BorderSide(color: AppColors.border.withValues(alpha: 0.15)),
+        ),
       ),
       child: Obx(() {
         final s = step.value;
@@ -2380,25 +2953,33 @@ class _BottomBar extends StatelessWidget {
                 child: SizedBox(
                   height: 44.h,
                   child: OutlinedButton(
-                    onPressed: loading
-                        ? null
-                        : () {
-                            if (isEditMode) {
-                              Get.back();
-                              return;
-                            }
-                            if (s == 0) {
-                              Get.back();
-                            } else {
-                              step.value = 0;
-                            }
-                          },
+                    onPressed:
+                        loading
+                            ? null
+                            : () {
+                              if (isEditMode) {
+                                Get.back();
+                                return;
+                              }
+                              if (s == 0) {
+                                Get.back();
+                              } else {
+                                step.value = 0;
+                              }
+                            },
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.zero,
-                      side: BorderSide(color: AppColors.primary.withOpacity(0.55)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+                      side: BorderSide(
+                        color: AppColors.primary.withOpacity(0.55),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
                     ),
-                    child: Text(TranslationUtils.tr('navigation_back'), style: AppTextStyles.outlinedButton),
+                    child: Text(
+                      TranslationUtils.tr('navigation_back'),
+                      style: AppTextStyles.outlinedButton,
+                    ),
                   ),
                 ),
               ),
@@ -2407,30 +2988,43 @@ class _BottomBar extends StatelessWidget {
                 child: SizedBox(
                   height: 44.h,
                   child: ElevatedButton(
-                    onPressed: loading || (s == 1 && submitBlocked)
-                        ? null
-                        : () async {
-                            if (s == 0) {
-                              onNext();
-                            } else {
-                              await onSubscribe();
-                            }
-                          },
+                    onPressed:
+                        loading || (s == 1 && submitBlocked)
+                            ? null
+                            : () async {
+                              if (s == 0) {
+                                onNext();
+                              } else {
+                                await onSubscribe();
+                              }
+                            },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.brandPrimary,
                       padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
                     ),
-                    child: loading
-                        ? SizedBox(width: 18.r, height: 18.r, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onColoredBackground))
-                        : Text(
-                            isEditMode
-                                ? TranslationUtils.tr('general_save')
-                                : (s == 0
-                                    ? TranslationUtils.tr('navigation_next')
-                                    : TranslationUtils.tr('copy_trading_subscribe')),
-                            style: AppTextStyles.button,
-                          ),
+                    child:
+                        loading
+                            ? SizedBox(
+                              width: 18.r,
+                              height: 18.r,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.onColoredBackground,
+                              ),
+                            )
+                            : Text(
+                              isEditMode
+                                  ? TranslationUtils.tr('general_save')
+                                  : (s == 0
+                                      ? TranslationUtils.tr('navigation_next')
+                                      : TranslationUtils.tr(
+                                        'copy_trading_subscribe',
+                                      )),
+                              style: AppTextStyles.button,
+                            ),
                   ),
                 ),
               ),
@@ -2470,7 +3064,11 @@ class _Pill extends StatelessWidget {
     }
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999), border: Border.all(color: border)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2478,7 +3076,14 @@ class _Pill extends StatelessWidget {
             Icon(icon, size: 14.r, color: fg),
             SizedBox(width: 5.w),
           ],
-          Text(text, style: AppTextStyles.bodyText.copyWith(fontSize: 11.sp, fontWeight: FontWeight.w600, color: fg)),
+          Text(
+            text,
+            style: AppTextStyles.bodyText.copyWith(
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w600,
+              color: fg,
+            ),
+          ),
         ],
       ),
     );
@@ -2504,12 +3109,23 @@ class _InlineError extends StatelessWidget {
         children: [
           Icon(Icons.error_outline, size: 18.r, color: AppColors.error),
           SizedBox(width: 8.w),
-          Expanded(child: Text(message, style: AppTextStyles.caption.copyWith(color: AppColors.error))),
+          Expanded(
+            child: Text(
+              message,
+              style: AppTextStyles.caption.copyWith(color: AppColors.error),
+            ),
+          ),
           SizedBox(width: 8.w),
-          TextButton(onPressed: onRetry, style: TextButton.styleFrom(padding: EdgeInsets.zero), child: Text(TranslationUtils.tr('common_retry'), style: AppTextStyles.textButton)),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            child: Text(
+              TranslationUtils.tr('common_retry'),
+              style: AppTextStyles.textButton,
+            ),
+          ),
         ],
       ),
     );
   }
 }
-
