@@ -200,7 +200,7 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
 
   void _bumpVolume(double delta) {
     setState(() {
-      _volume = (_volume + delta).clamp(0.01, 100.0);
+      _volume = (_volume + delta).clamp(0.01, 999.99);
       _volume = double.parse(_volume.toStringAsFixed(2));
       final formatted = _volume.toStringAsFixed(2);
       _volumeController.value = TextEditingValue(
@@ -235,7 +235,7 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
       return;
     }
     setState(() {
-      _volume = parsed.clamp(0.01, 100.0).toDouble();
+      _volume = parsed.clamp(0.01, 999.99).toDouble();
       // Don't rewrite the field on every keystroke — that would lose
       // the cursor position. We only sync from `+` / `-` buttons.
     });
@@ -488,7 +488,7 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
             symbolStream: _symService.lastSymbolRx.stream,
             volumeController: _volumeController,
             minLot: () => 0.01,
-            maxLot: () => 100.0,
+            maxLot: () => 999.99,
             onVolumeChanged: (value) {
               if (mounted) setState(() => _volume = value);
             },
@@ -1416,7 +1416,9 @@ class _QuantityBar extends StatelessWidget {
                       inputFormatters: [
                         TextInputFormatter.withFunction(
                           (oldValue, newValue) =>
-                              RegExp(r'^\d*\.?\d{0,2}$').hasMatch(newValue.text)
+                              RegExp(
+                                    r'^\d{0,3}(\.\d{0,2})?$',
+                                  ).hasMatch(newValue.text)
                                   ? newValue
                                   : oldValue,
                         ),
