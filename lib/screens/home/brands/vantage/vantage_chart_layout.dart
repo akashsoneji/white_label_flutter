@@ -30,6 +30,7 @@ import 'package:flutter/foundation.dart';
 import 'package:crm_app/constants/text_styles.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -87,8 +88,6 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
   /// raw user-typed string so the user can clear & retype a value
   /// without the field forcing a fixed-decimal format mid-edit.
   late final TextEditingController _volumeController;
-  // ignore: prefer_final_fields
-  bool _userTypingVolume = false;
 
   // Bumped on every price tick AND when the active symbol changes so
   // the bottom-dock Obx rebuilds bid/ask/spread for the new symbol.
@@ -203,16 +202,11 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
     setState(() {
       _volume = (_volume + delta).clamp(0.01, 100.0);
       _volume = double.parse(_volume.toStringAsFixed(2));
-      // Sync the editable field ONLY when the user isn't actively
-      // typing — otherwise typing becomes a fight with the +/- keys.
-      if (!_userTypingVolume) {
-        _volumeController.value = TextEditingValue(
-          text: _volume.toStringAsFixed(2),
-          selection: TextSelection.collapsed(
-            offset: _volume.toStringAsFixed(2).length,
-          ),
-        );
-      }
+      final formatted = _volume.toStringAsFixed(2);
+      _volumeController.value = TextEditingValue(
+        text: formatted,
+        selection: TextSelection.collapsed(offset: formatted.length),
+      );
     });
   }
 
@@ -226,14 +220,12 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
     // change `_volume` so the place-order code stays guarded.
     final trimmed = raw.trim();
     if (trimmed.isEmpty || trimmed == '.' || trimmed == '-') {
-      _userTypingVolume = true;
       return;
     }
     final parsed = double.tryParse(trimmed);
     if (parsed == null) {
       // Invalid input — revert the field back to the last known good
       // value so the user can keep editing.
-      _userTypingVolume = true;
       _volumeController.value = TextEditingValue(
         text: _volume.toStringAsFixed(2),
         selection: TextSelection.collapsed(
@@ -242,7 +234,6 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
       );
       return;
     }
-    _userTypingVolume = true;
     setState(() {
       _volume = parsed.clamp(0.01, 100.0).toDouble();
       // Don't rewrite the field on every keystroke — that would lose
@@ -253,7 +244,6 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
   /// Called when the TextField loses focus — final normalization:
   /// snap the displayed text back to 2-decimal format.
   void _onVolumeEditingComplete() {
-    _userTypingVolume = false;
     final formatted = _volume.toStringAsFixed(2);
     _volumeController.value = TextEditingValue(
       text: formatted,
@@ -1423,6 +1413,14 @@ class _QuantityBar extends StatelessWidget {
                       ),
                       textAlign: TextAlign.center,
                       textAlignVertical: TextAlignVertical.center,
+                      inputFormatters: [
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) =>
+                              RegExp(r'^\d*\.?\d{0,2}$').hasMatch(newValue.text)
+                                  ? newValue
+                                  : oldValue,
+                        ),
+                      ],
                       // Don't fight the +/- buttons while user is mid-typing.
                       // The parent normalizes the displayed value once on
                       // focus-loss / submit via `onVolumeSubmitted`.

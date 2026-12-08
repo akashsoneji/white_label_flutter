@@ -2831,9 +2831,10 @@ class TradingController extends GetxController {
         return false;
       }
 
-      final payload = {
+      // Backend miscalculates margin when volume is a string (shows ~$180k needed).
+      final payload = <String, dynamic>{
         'symbol': symbol,
-        'volume': volume,
+        'volume': double.tryParse(volume) ?? volume,
         'type': orderType.apiString,
         'mt5_account': accountToUse,
       };
