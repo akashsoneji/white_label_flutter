@@ -167,10 +167,14 @@ build_flavor() {
         PARENT_FLAG=" --dart-define=PARENT=$PARENT"
     fi
     if [ "$MODE" == "release" ]; then
+        # Release: encrypted assets (scripts/build_sealed.dart) + obfuscated code.
+        # Keep build/symbols/<flavor>-<version> to read crash stack traces.
+        local SYMBOLS_VERSION=$(grep "^version:" pubspec.yaml | sed 's/version: //' | tr -d ' ' | cut -d'+' -f1)
+        local SECURE_FLAGS=" --obfuscate --split-debug-info=build/symbols/$FLAVOR-$SYMBOLS_VERSION"
         if [ "$BUILD_TYPE" == "apk" ]; then
-            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --release$SPLIT_FLAG"
+            BUILD_CMD="dart run scripts/build_sealed.dart $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --release$SPLIT_FLAG$SECURE_FLAGS"
         else
-            BUILD_CMD="flutter build $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --release"
+            BUILD_CMD="dart run scripts/build_sealed.dart $BUILD_TYPE --flavor $FLAVOR --dart-define=CLIENT=$FLAVOR --dart-define=FLAVOR=$FLAVOR$PARENT_FLAG --release$SECURE_FLAGS"
         fi
     elif [ "$MODE" == "debug" ]; then
         if [ "$BUILD_TYPE" == "apk" ]; then

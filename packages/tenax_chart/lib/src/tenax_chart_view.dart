@@ -13,6 +13,7 @@ import 'models/tenax_order.dart';
 import 'tenax_chart_config.dart';
 import 'tenax_chart_controller.dart';
 import 'tenax_chart_data_source.dart';
+import 'tenax_chart_page.dart';
 
 /// The bundled Tenax Chart in a WebView, fed entirely by [dataSource].
 ///
@@ -62,6 +63,8 @@ class _TenaxChartViewState extends State<TenaxChartView>
   StreamSubscription<TenaxChartEvent>? _eventsSub;
 
   int? _offsetMinutes;
+  // Set only when the page is handed to the WebView as inline data.
+  InAppWebViewInitialData? _inlinePage;
   TenaxBarsPage? _prefetched;
   String? _prefetchedKey;
 
@@ -85,11 +88,22 @@ class _TenaxChartViewState extends State<TenaxChartView>
     _eventsSub = _chart.events.listen(_onChartEvent);
 
     tenaxChartDebugLog('mount symbol=$_symbol tf=$_interval');
+    if (TenaxChartPage.loadThroughAssetBundle) unawaited(_loadInlinePage());
     final knownOffset = widget.config.displayOffsetMinutes;
     if (knownOffset != null) {
       _offsetMinutes = knownOffset;
     } else {
       unawaited(_prefetchFirstPage());
+    }
+  }
+
+  Future<void> _loadInlinePage() async {
+    try {
+      final page = await TenaxChartPage.inline(_assetPath);
+      if (!mounted) return;
+      setState(() => _inlinePage = page);
+    } catch (e) {
+      tenaxChartDebugLog('chart page could not be loaded: $e');
     }
   }
 
@@ -165,13 +179,19 @@ class _TenaxChartViewState extends State<TenaxChartView>
   @override
   Widget build(BuildContext context) {
     final offset = _offsetMinutes;
-    if (offset == null) return widget.placeholder ?? const SizedBox.expand();
+    final inlinePage = _inlinePage;
+    final waitingForPage =
+        TenaxChartPage.loadThroughAssetBundle && inlinePage == null;
+    if (offset == null || waitingForPage) {
+      return widget.placeholder ?? const SizedBox.expand();
+    }
 
     final boot = jsonEncode(
       widget.config.toBootJson(displayOffsetMinutes: offset),
     );
     return InAppWebView(
-      initialFile: _assetPath,
+      initialFile: inlinePage == null ? _assetPath : null,
+      initialData: inlinePage,
       initialUserScripts: UnmodifiableListView<UserScript>([
         UserScript(
           source: 'window.TENAX_CHART_BOOT = $boot;',

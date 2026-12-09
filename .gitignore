@@ -91,3 +91,7 @@ android/app/src/main/res/drawable-*/ic_launcher*
 android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
 # Widget Preview related
 .widget_preview/
+
+# scripts/build_sealed.dart (temporary, removed after each build)
+assets/sealed/
+*.sealed-backup

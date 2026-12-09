@@ -286,7 +286,13 @@ Future<void> copyClientAssets(String flavor, List<String> inheritance) async {
         '.keystore',
         '.properties',
       ].contains(path.extension(baseName).toLowerCase());
-      if (entity is File && !baseName.startsWith('.') && !isSecret) {
+      // Build-time config: read from assets/brands/, never by the running app.
+      final isBuildOnly =
+          baseName == 'brand.yaml' || baseName.startsWith('google-services');
+      if (entity is File &&
+          !baseName.startsWith('.') &&
+          !isSecret &&
+          !isBuildOnly) {
         final relativePath = path.relative(entity.path, from: sourceDir.path);
         final targetPath = path.join(targetDir.path, relativePath);
         final targetFile = File(targetPath);

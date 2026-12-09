@@ -10,4 +10,5 @@ export 'src/models/tenax_orders_options.dart';
 export 'src/tenax_chart_config.dart';
 export 'src/tenax_chart_controller.dart';
 export 'src/tenax_chart_data_source.dart';
+export 'src/tenax_chart_page.dart';
 export 'src/tenax_chart_view.dart';

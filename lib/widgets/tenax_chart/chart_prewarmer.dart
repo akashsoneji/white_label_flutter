@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:tenax_chart/tenax_chart.dart' show TenaxChartPage;
 
 ///
 /// The chart is a local HTML bundle whose JavaScript (~736 KB) has to be parsed
@@ -28,8 +29,13 @@ class TenaxChartPrewarmer {
     if (_started) return;
     _started = true;
     try {
+      final inlinePage =
+          TenaxChartPage.loadThroughAssetBundle
+              ? await TenaxChartPage.inline(_assetFile)
+              : null;
       final headless = HeadlessInAppWebView(
-        initialFile: _assetFile,
+        initialFile: inlinePage == null ? _assetFile : null,
+        initialData: inlinePage,
         initialSettings: InAppWebViewSettings(
           transparentBackground: true,
           javaScriptEnabled: true,

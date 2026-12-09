@@ -34,6 +34,8 @@ import 'brands/brand_id.dart';
 import 'services/language_service.dart';
 import 'services/theme_service.dart';
 import 'core/config/app_config_service.dart';
+import 'core/sealed_assets/sealed_assets.dart';
+import 'package:tenax_chart/tenax_chart.dart' show TenaxChartPage;
 import 'core/network/api_client.dart';
 import 'core/network/network_startup_phase.dart';
 import 'services/api_service_client.dart';
@@ -119,7 +121,9 @@ void main() async {
   // Reset any previous flavor configuration
   FlavorConfig.reset();
 
-  WidgetsFlutterBinding.ensureInitialized();
+  SealedAssets.ensureInitialized();
+  // Sealed builds ship encrypted chart files the WebView cannot open itself.
+  TenaxChartPage.loadThroughAssetBundle = SealedAssets.enabled;
 
   // Configure audio players to respect system silent/mute settings
   try {
@@ -201,7 +205,7 @@ void main() async {
   // Initialize GetX services
   await initServices();
 
-  runApp(const MyGetXApp());
+  runApp(SealedAssets.wrap(const MyGetXApp()));
 }
 
 Future<void> initServices() async {

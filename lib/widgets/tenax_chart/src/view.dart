@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:tenax_chart/tenax_chart.dart' show TenaxChartPage;
 
 import 'api.dart';
 import 'controller.dart';
@@ -81,8 +82,20 @@ class _TenaxChartViewState extends State<TenaxChartView> {
 
   @override
   Widget build(BuildContext context) {
+    if (!TenaxChartPage.loadThroughAssetBundle) return _webView(null);
+    return FutureBuilder<InAppWebViewInitialData>(
+      future: TenaxChartPage.inline(_assetFile),
+      builder: (context, snapshot) {
+        final page = snapshot.data;
+        return page == null ? const SizedBox.expand() : _webView(page);
+      },
+    );
+  }
+
+  Widget _webView(InAppWebViewInitialData? inlinePage) {
     return InAppWebView(
-      initialFile: _assetFile,
+      initialFile: inlinePage == null ? _assetFile : null,
+      initialData: inlinePage,
       initialSettings: InAppWebViewSettings(
         transparentBackground: true,
         supportZoom: false,
