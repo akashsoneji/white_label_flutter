@@ -29,11 +29,16 @@ class PendingReferral {
   final String? clickId;
   final DateTime savedAt;
 
+  /// New partner programme (IB Manager) code, sent as `ibm_link_code`;
+  /// otherwise an old partner / employee / branch code (`ib_affiliate_refcode`).
+  final bool isIbm;
+
   const PendingReferral({
     required this.code,
     required this.source,
     required this.savedAt,
     this.clickId,
+    this.isIbm = false,
   });
 
   Map<String, dynamic> toJson() => {
@@ -41,6 +46,7 @@ class PendingReferral {
         'source': source,
         'click_id': clickId,
         'saved_at': savedAt.toIso8601String(),
+        'is_ibm': isIbm,
       };
 
   static PendingReferral? fromJson(Map<String, dynamic> json) {
@@ -52,6 +58,7 @@ class PendingReferral {
       source: json['source'] as String? ?? 'link',
       clickId: json['click_id'] as String?,
       savedAt: savedAt,
+      isIbm: json['is_ibm'] == true,
     );
   }
 }
@@ -63,17 +70,29 @@ class ReferralService extends GetxService {
   static const MethodChannel _channel = MethodChannel('app/deeplink');
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
   static const String _storageKey = 'deeplink_pending_referral';
+  static const String _linkMetaKey = 'deeplink_pending_link_meta';
   static const String _claimAttemptedKey = 'deeplink_deferred_claim_attempted';
   static const Duration _expiry = Duration(days: 30);
-  static final RegExp _validCode = RegExp(r'^[A-Za-z0-9_-]{1,30}$');
+  static final RegExp _validCode = RegExp(r'^[A-Za-z0-9._-]{1,64}$');
+  static const List<String> utmKeys = [
+    'utm_source',
+    'utm_medium',
+    'utm_campaign',
+    'utm_content',
+    'utm_term',
+  ];
 
   /// The pending referral, or null. Screens listen to it so a link opened
   /// while the register screen is visible still fills the field.
   final Rxn<PendingReferral> pending = Rxn<PendingReferral>();
 
+  Map<String, String> _utm = const {};
+  String? _landingUrl;
+
   Future<ReferralService> init() async {
     if (!FlavorConfig.instance.isDeepLinkEnabled) return this;
     pending.value = await _load();
+    await _loadLinkMeta();
     return this;
   }
 
@@ -84,6 +103,7 @@ class ReferralService extends GetxService {
     String code, {
     required ReferralSource source,
     String? clickId,
+    bool isIbm = false,
   }) async {
     if (!isValidCode(code)) return;
     final referral = PendingReferral(
@@ -91,6 +111,7 @@ class ReferralService extends GetxService {
       source: source.apiValue,
       clickId: (clickId != null && clickId.length <= 64) ? clickId : null,
       savedAt: DateTime.now(),
+      isIbm: isIbm,
     );
     pending.value = referral;
     try {
@@ -100,25 +121,81 @@ class ReferralService extends GetxService {
     }
   }
 
-  /// Call after registration succeeds so the code is not reused.
+  /// Saves what a sign-up link carries. The last code wins; a link without a
+  /// code keeps the saved one, and a link without UTM keeps the saved UTM.
+  Future<void> saveFromLink(Uri link, {String? code, bool isIbm = false}) async {
+    if (code != null) {
+      await save(
+        code,
+        source: ReferralSource.link,
+        clickId: link.queryParameters['click_id'],
+        isIbm: isIbm,
+      );
+    }
+    final utm = <String, String>{
+      for (final key in utmKeys)
+        if ((link.queryParameters[key]?.trim() ?? '').isNotEmpty)
+          key: link.queryParameters[key]!.trim(),
+    };
+    if (utm.isNotEmpty) _utm = utm;
+    if (_landingUrl == null || code != null) _landingUrl = link.toString();
+    try {
+      await _storage.write(
+        key: _linkMetaKey,
+        value: jsonEncode({
+          'utm': _utm,
+          'landing_url': _landingUrl,
+          'saved_at': DateTime.now().toIso8601String(),
+        }),
+      );
+    } catch (e) {
+      debugPrint('ReferralService: could not persist link meta: $e');
+    }
+  }
+
+  /// Call after registration succeeds so nothing is reused for the next sign-up.
   Future<void> clear() async {
     pending.value = null;
+    _utm = const {};
+    _landingUrl = null;
     try {
       await _storage.delete(key: _storageKey);
+      await _storage.delete(key: _linkMetaKey);
     } catch (e) {
       debugPrint('ReferralService: could not clear referral: $e');
     }
   }
 
-  /// Extra registration fields from spec §8; empty when the code in the form
-  /// is not the one this service supplied (the user typed their own).
+  /// Referral, UTM and landing link fields for both `user/register` steps.
+  /// A code the user typed (not the link's) goes as `ib_affiliate_refcode`.
   Map<String, dynamic> registrationFieldsFor(String enteredCode) {
+    final code = enteredCode.trim();
     final referral = pending.value;
-    if (referral == null || referral.code != enteredCode.trim()) return const {};
+    final fromLink = referral != null && referral.code == code;
+    final isIbm = fromLink && referral.isIbm;
     return {
-      'referral_source': referral.source,
-      if (referral.clickId != null) 'referral_click_id': referral.clickId,
+      if (code.isNotEmpty) (isIbm ? 'ibm_link_code' : 'ib_affiliate_refcode'): code,
+      if (fromLink) 'referral_source': referral.source,
+      if (fromLink && referral.clickId != null) 'referral_click_id': referral.clickId,
+      ..._utm,
+      if (_landingUrl != null) 'landing_url': _landingUrl,
     };
+  }
+
+  /// Counts the link visit for the partner; never blocks or fails sign-up.
+  Future<void> trackVisit(String code, {required bool isIbm}) async {
+    try {
+      if (isIbm) {
+        await ApiService.get(endpoint: ApiConstants.ibmLinkVisit(code));
+      } else {
+        await ApiService.post(
+          endpoint: ApiConstants.trackSponsorVisit,
+          data: {'sponsorcode': code},
+        );
+      }
+    } catch (e) {
+      debugPrint('ReferralService: visit tracking failed: $e');
+    }
   }
 
   /// First launch after install only: recover a referral from the Play
@@ -199,6 +276,23 @@ class ReferralService extends GetxService {
         'source': source.apiValue,
       },
     );
+  }
+
+  Future<void> _loadLinkMeta() async {
+    try {
+      final raw = await _storage.read(key: _linkMetaKey);
+      if (raw == null) return;
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final savedAt = DateTime.tryParse(json['saved_at'] as String? ?? '');
+      if (savedAt == null || DateTime.now().difference(savedAt) > _expiry) {
+        await _storage.delete(key: _linkMetaKey);
+        return;
+      }
+      _utm = Map<String, String>.from(json['utm'] as Map? ?? const {});
+      _landingUrl = json['landing_url'] as String?;
+    } catch (e) {
+      debugPrint('ReferralService: could not read link meta: $e');
+    }
   }
 
   Future<PendingReferral?> _load() async {

@@ -91,6 +91,8 @@ void main(List<String> args) {
         {'/': p},
         {'/': '$p/*'},
       ],
+      // Home page only as a sign-up link (?sponsorcode=).
+      {'/': '/', '?': {'sponsorcode': '?*'}},
     ];
     final aasa = {
       'applinks': {

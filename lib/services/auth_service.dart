@@ -457,9 +457,9 @@ class AuthServiceImpl extends AuthService {
   /// `register` and `verifyOtp` steps), added here so all brand screens send them.
   Map<String, dynamic> _withRegisterMeta(Map<String, dynamic> data) {
     return {
+      'utm_source': 'app',
       ...data,
       'device_type': Platform.isIOS ? 'ios' : 'android',
-      'utm_source': 'app',
     };
   }
 

@@ -39,6 +39,8 @@ class ApiConstants {
   // Deep linking (public, no auth). See docs/DEEP_LINKING_BACKEND_SPEC.md §6-7.
   static const String deepLinkDeferredClaim = 'deeplink/deferred/claim';
   static const String deepLinkAttribution = 'deeplink/attribution';
+  static const String trackSponsorVisit = '${ajax}ib/track-sponsor-visit';
+  static String ibmLinkVisit(String code) => 'ibm/r/${Uri.encodeComponent(code)}';
   static const String registerFcmToken = '${ajax}register-fcm-token';
   static const String marketWatch = '${ajax}trade/marketwatch';
   static const String dashboard = '${ajax}dashboard';

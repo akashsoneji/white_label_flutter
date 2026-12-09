@@ -281,12 +281,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       };
 
       final referrerCode = _referrerController.text.trim();
-      if (referrerCode.isNotEmpty) {
-        registrationData["ib_affiliate_refcode"] = referrerCode;
-        registrationData.addAll(
-          _referralService?.registrationFieldsFor(referrerCode) ?? const {},
-        );
-      }
+      registrationData.addAll(
+        _referralService?.registrationFieldsFor(referrerCode) ??
+            {if (referrerCode.isNotEmpty) 'ib_affiliate_refcode': referrerCode},
+      );
 
       final otpVerified = await _authController.register(data: registrationData);
 
@@ -369,12 +367,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     };
 
     final referrerCode = _referrerController.text.trim();
-    if (referrerCode.isNotEmpty) {
-      registrationData["ib_affiliate_refcode"] = referrerCode;
-      registrationData.addAll(
-        _referralService?.registrationFieldsFor(referrerCode) ?? const {},
-      );
-    }
+    registrationData.addAll(
+      _referralService?.registrationFieldsFor(referrerCode) ??
+          {if (referrerCode.isNotEmpty) 'ib_affiliate_refcode': referrerCode},
+    );
 
     Get.toNamed(
       AppPages.LEGAL_DOCUMENTS,

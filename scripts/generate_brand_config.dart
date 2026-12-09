@@ -342,6 +342,8 @@ const List<String> deepLinkPaths = [
   '/reset-password',
   '/verify-email',
   '/app',
+  '/referral',
+  '/user/invite',
 ];
 
 /// Deep-link hosts for [brand] (`[host, hostAlt]` without duplicates), or an

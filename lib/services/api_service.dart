@@ -250,6 +250,14 @@ class ApiService {
         return errorResponse;
       }
 
+      // Laravel's throttle body has no status field, so it would parse as success.
+      if (response.statusCode == 429) {
+        return ApiResponse.error(
+          TranslationUtils.tr('error_too_many_requests'),
+          statusCode: 429,
+        );
+      }
+
       return _parseApiResponse(response.body, statusCode: response.statusCode);
     } catch (e, t) {
       _logError('POST', endpoint, e, t);

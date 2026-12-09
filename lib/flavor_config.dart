@@ -182,7 +182,7 @@ class FlavorConfig {
   };
 
   /// Path prefixes the app handles on [deepLinkHosts].
-  static const List<String> deepLinkPaths = <String>['/ref', '/register', '/reset-password', '/verify-email', '/app'];
+  static const List<String> deepLinkPaths = <String>['/ref', '/register', '/reset-password', '/verify-email', '/app', '/referral', '/user/invite'];
 
   List<String> get deepLinkHosts =>
       _deepLinkHostsByFlavor[flavor.name] ?? const <String>[];

@@ -18,6 +18,8 @@ const List<String> deepLinkPaths = [
   '/reset-password',
   '/verify-email',
   '/app',
+  '/referral',
+  '/user/invite',
 ];
 
 class DeepLinkBrand {

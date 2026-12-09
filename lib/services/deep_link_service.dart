@@ -81,6 +81,9 @@ class DeepLinkService extends GetxService {
   bool _isTrusted(Uri uri) {
     final config = FlavorConfig.instance;
     if (uri.scheme != 'https' || !config.deepLinkHosts.contains(uri.host)) return false;
+    if (uri.path.isEmpty || uri.path == '/') {
+      return uri.queryParameters.containsKey('sponsorcode');
+    }
     return FlavorConfig.deepLinkPaths
         .any((prefix) => uri.path == prefix || uri.path.startsWith('$prefix/'));
   }
@@ -93,39 +96,66 @@ class DeepLinkService extends GetxService {
       route == '/AuthCheckScreen';
 
   Future<void> _handle(Uri uri) async {
-    final code = _referralCodeFrom(uri);
-    if (code == null) {
+    final link = signUpLinkFrom(uri);
+    if (link == null) {
       // /app, /reset-password, /verify-email: opening the app is the action.
       return;
     }
 
     if (await _isLoggedIn()) {
-      CustomToastService.showInfo(
-        message: TranslationUtils.tr('deeplink_referral_already_registered'),
-      );
+      if (link.code != null) {
+        CustomToastService.showInfo(
+          message: TranslationUtils.tr('deeplink_referral_already_registered'),
+        );
+      }
       return;
     }
 
-    await Get.find<ReferralService>().save(
-      code,
-      source: ReferralSource.link,
-      clickId: uri.queryParameters['click_id'],
-    );
+    final referrals = Get.find<ReferralService>();
+    await referrals.saveFromLink(uri, code: link.code, isIbm: link.isIbm);
+    final code = link.code;
+    if (code != null) unawaited(referrals.trackVisit(code, isIbm: link.isIbm));
     if (Get.currentRoute != AppPages.CREATE_ACCOUNT) {
       Get.toNamed(AppPages.CREATE_ACCOUNT);
     }
   }
 
-  /// `/ref/<code>` or `/register?ref=<code>`.
-  static String? _referralCodeFrom(Uri uri) {
+  /// Null when [uri] is not a sign-up link. Otherwise the code it carries
+  /// (null when none) and whether it is a new partner (`ibm_link_code`) code.
+  @visibleForTesting
+  static ({String? code, bool isIbm})? signUpLinkFrom(Uri uri) {
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
-    String? code;
-    if (segments.length >= 2 && segments.first == 'ref') {
-      code = segments[1];
-    } else if (segments.isNotEmpty && segments.first == 'register') {
-      code = uri.queryParameters['ref'] ?? uri.queryParameters['ref_code'];
+    final q = uri.queryParameters;
+    final isSignUp = switch (segments) {
+      [] => q.containsKey('sponsorcode'),
+      ['register', ...] || ['referral', ...] || ['ref', ...] => true,
+      ['user', 'invite', ...] => true,
+      _ => false,
+    };
+    if (!isSignUp) return null;
+
+    final pathCode = switch (segments) {
+      ['user', 'invite', final code, ...] => code,
+      ['ref', final code, ...] => code,
+      _ => null,
+    };
+    final ibm = _firstValid(q, const ['ref', 'ibm_link_code', 'ibm_ref_code']);
+    if (ibm != null) return (code: ibm, isIbm: true);
+    final legacy = _firstValid(
+      q,
+      const ['refcode', 'sponsorcode', 'ib_affiliate_refcode', 'br', 'invite', 'ref_code'],
+      pathCode,
+    );
+    return (code: legacy, isIbm: false);
+  }
+
+  // Unlike `??`, skips empty values (?ref=&refcode=X gives X).
+  static String? _firstValid(Map<String, String> q, List<String> keys, [String? extra]) {
+    for (final value in [...keys.map((k) => q[k]), extra]) {
+      final v = value?.trim();
+      if (v != null && v.isNotEmpty) return ReferralService.isValidCode(v) ? v : null;
     }
-    return ReferralService.isValidCode(code) ? code!.trim() : null;
+    return null;
   }
 
   Future<void> _claimDeferredIfLoggedOut() async {

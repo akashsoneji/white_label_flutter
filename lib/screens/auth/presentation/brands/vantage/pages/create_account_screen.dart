@@ -200,12 +200,10 @@ class _VantageCreateAccountScreenState
       data['otp'] = otp;
     }
     final referrerCode = _referrerController.text.trim();
-    if (referrerCode.isNotEmpty) {
-      data['ib_affiliate_refcode'] = referrerCode;
-      data.addAll(
-        _referralService?.registrationFieldsFor(referrerCode) ?? const {},
-      );
-    }
+    data.addAll(
+      _referralService?.registrationFieldsFor(referrerCode) ??
+          {if (referrerCode.isNotEmpty) 'ib_affiliate_refcode': referrerCode},
+    );
     return data;
   }
 
