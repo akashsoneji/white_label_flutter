@@ -154,7 +154,9 @@ class _TradingMainScreenState extends State<TradingMainScreen> {
             },
           ),
         ), // 1. Markets
-        KeepAliveWrapper(child: IQuoteChartScreen()), // 2. Charts
+        KeepAliveWrapper(
+          child: IQuoteChartScreen(onOpenPositions: () => _onTabChanged(3)),
+        ), // 2. Charts
         KeepAliveWrapper(
           child: IQuotePositionScreen(
             onNavigateToChart: (sym) {

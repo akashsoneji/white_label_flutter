@@ -1781,6 +1781,10 @@ Placing Order:
                   lotStepper: lotStepper,
                 ),
             overlay: _buildNotificationStack(),
+            onOpenPositions:
+                widget.onNavigateToTrade == null
+                    ? null
+                    : () => widget.onNavigateToTrade!(0),
           ),
     );
   }
