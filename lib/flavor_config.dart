@@ -5,9 +5,7 @@ import 'package:flutter/material.dart';
 import 'clients/base_config.dart';
 import 'clients/proactive/config.dart';
 
-enum Flavor {
-  proactive,
-}
+enum Flavor { proactive }
 
 class FlavorConfig {
   final Flavor flavor;
@@ -24,92 +22,92 @@ class FlavorConfig {
   final String apiBaseUrl;
   final String chartBaseUrl;
   final String websocketUrl;
- final String appIconPath;
- final String svgLogoPath;
- final String splashLogoPath;
- final String? remoteLogoUrl;
- final Map<String, dynamic>? selectedBrokerData;
- final bool useNewChart;
- final bool useNewDepositWithdrawFlow;
+  final String appIconPath;
+  final String svgLogoPath;
+  final String splashLogoPath;
+  final String? remoteLogoUrl;
+  final Map<String, dynamic>? selectedBrokerData;
+  final bool useNewChart;
+  final bool useNewDepositWithdrawFlow;
 
- static FlavorConfig? _instance;
- static Flavor? _selectedFlavor;
+  static FlavorConfig? _instance;
+  static Flavor? _selectedFlavor;
 
- factory FlavorConfig({
- required Flavor flavor,
- required String appName,
- required String appTitle,
- required Color primaryColor,
- required Color darkPrimaryColor,
- required Color secondaryColor,
- required Color accentColor,
- Color? lightBackgroundColor,
- Color? darkBackgroundColor,
- Color? lightTextColor,
- Color? darkTextColor,
- required String apiBaseUrl,
- required String websocketUrl,
- required String chartBaseUrl,
- required String appIconPath,
- required String svgLogoPath,
- required String splashLogoPath,
- String? remoteLogoUrl,
- Map<String, dynamic>? selectedBrokerData,
- bool useNewChart = false,
- bool useNewDepositWithdrawFlow = false,
- }) {
- if (_selectedFlavor == null || _selectedFlavor == flavor) {
- _instance = FlavorConfig._internal(
- flavor: flavor,
- appName: appName,
- title: appTitle,
- primaryColor: primaryColor,
- darkPrimaryColor: darkPrimaryColor,
- secondaryColor: secondaryColor,
- accentColor: accentColor,
- lightBackgroundColor: lightBackgroundColor,
- darkBackgroundColor: darkBackgroundColor,
- lightTextColor: lightTextColor,
- darkTextColor: darkTextColor,
- apiBaseUrl: apiBaseUrl,
- websocketUrl: websocketUrl,
- chartBaseUrl: chartBaseUrl,
- appIconPath: appIconPath,
- svgLogoPath: svgLogoPath,
- splashLogoPath: splashLogoPath,
- remoteLogoUrl: remoteLogoUrl,
- selectedBrokerData: selectedBrokerData,
- useNewChart: useNewChart,
- useNewDepositWithdrawFlow: useNewDepositWithdrawFlow,
- );
- _selectedFlavor = flavor;
- }
- return _instance!;
- }
+  factory FlavorConfig({
+    required Flavor flavor,
+    required String appName,
+    required String appTitle,
+    required Color primaryColor,
+    required Color darkPrimaryColor,
+    required Color secondaryColor,
+    required Color accentColor,
+    Color? lightBackgroundColor,
+    Color? darkBackgroundColor,
+    Color? lightTextColor,
+    Color? darkTextColor,
+    required String apiBaseUrl,
+    required String websocketUrl,
+    required String chartBaseUrl,
+    required String appIconPath,
+    required String svgLogoPath,
+    required String splashLogoPath,
+    String? remoteLogoUrl,
+    Map<String, dynamic>? selectedBrokerData,
+    bool useNewChart = false,
+    bool useNewDepositWithdrawFlow = false,
+  }) {
+    if (_selectedFlavor == null || _selectedFlavor == flavor) {
+      _instance = FlavorConfig._internal(
+        flavor: flavor,
+        appName: appName,
+        title: appTitle,
+        primaryColor: primaryColor,
+        darkPrimaryColor: darkPrimaryColor,
+        secondaryColor: secondaryColor,
+        accentColor: accentColor,
+        lightBackgroundColor: lightBackgroundColor,
+        darkBackgroundColor: darkBackgroundColor,
+        lightTextColor: lightTextColor,
+        darkTextColor: darkTextColor,
+        apiBaseUrl: apiBaseUrl,
+        websocketUrl: websocketUrl,
+        chartBaseUrl: chartBaseUrl,
+        appIconPath: appIconPath,
+        svgLogoPath: svgLogoPath,
+        splashLogoPath: splashLogoPath,
+        remoteLogoUrl: remoteLogoUrl,
+        selectedBrokerData: selectedBrokerData,
+        useNewChart: useNewChart,
+        useNewDepositWithdrawFlow: useNewDepositWithdrawFlow,
+      );
+      _selectedFlavor = flavor;
+    }
+    return _instance!;
+  }
 
- FlavorConfig._internal({
- required this.flavor,
- required String title,
- required this.appName,
- required this.primaryColor,
- required this.darkPrimaryColor,
- required this.secondaryColor,
- required this.accentColor,
- this.lightBackgroundColor,
- this.darkBackgroundColor,
- this.lightTextColor,
- this.darkTextColor,
- required this.apiBaseUrl,
- required this.websocketUrl,
- required this.chartBaseUrl,
- required this.appIconPath,
- required this.svgLogoPath,
- required this.splashLogoPath,
- required this.remoteLogoUrl,
- required this.selectedBrokerData,
- this.useNewChart = false,
- this.useNewDepositWithdrawFlow = false,
- }) : appTitle = title;
+  FlavorConfig._internal({
+    required this.flavor,
+    required String title,
+    required this.appName,
+    required this.primaryColor,
+    required this.darkPrimaryColor,
+    required this.secondaryColor,
+    required this.accentColor,
+    this.lightBackgroundColor,
+    this.darkBackgroundColor,
+    this.lightTextColor,
+    this.darkTextColor,
+    required this.apiBaseUrl,
+    required this.websocketUrl,
+    required this.chartBaseUrl,
+    required this.appIconPath,
+    required this.svgLogoPath,
+    required this.splashLogoPath,
+    required this.remoteLogoUrl,
+    required this.selectedBrokerData,
+    this.useNewChart = false,
+    this.useNewDepositWithdrawFlow = false,
+  }) : appTitle = title;
 
   static FlavorConfig get instance => _instance ?? activate(Flavor.proactive);
 
@@ -146,31 +144,63 @@ class FlavorConfig {
   static bool isVantage() => usesVantageUi();
 
   static bool usesVantageUi() {
-    final explicitParent = const String.fromEnvironment('PARENT', defaultValue: '').trim().toLowerCase();
+    final explicitParent =
+        const String.fromEnvironment(
+          'PARENT',
+          defaultValue: '',
+        ).trim().toLowerCase();
     if (explicitParent == 'vantage') return true;
     if (explicitParent.isNotEmpty && explicitParent != 'vantage') return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
-    return const <String>{'vantage', 'baazex', 'giivaa', 'gtxprime', 'iquote', 'pipze', 'proactive', 'riyadex', 'telifox', 'tenax'}.contains(name);
+    final name =
+        (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
+    return const <String>{
+      'vantage',
+      'baazex',
+      'giivaa',
+      'gtxprime',
+      'iquote',
+      'pipze',
+      'proactive',
+      'riyadex',
+      'telifox',
+      'tenax',
+    }.contains(name);
   }
 
   static bool isCelestial() => usesCelestialUi();
 
   static bool usesCelestialUi() {
-    final explicitParent = const String.fromEnvironment('PARENT', defaultValue: '').trim().toLowerCase();
+    final explicitParent =
+        const String.fromEnvironment(
+          'PARENT',
+          defaultValue: '',
+        ).trim().toLowerCase();
     if (explicitParent == 'celestial') return true;
-    if (explicitParent.isNotEmpty && explicitParent != 'celestial') return false;
+    if (explicitParent.isNotEmpty && explicitParent != 'celestial')
+      return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
-    return const <String>{'celestial', 'kantara', 'moneygenius', 'starfx'}.contains(name);
+    final name =
+        (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
+    return const <String>{
+      'celestial',
+      'kantara',
+      'moneygenius',
+      'starfx',
+    }.contains(name);
   }
 
   static bool usesIquoteUi() {
-    final explicitParent = const String.fromEnvironment('PARENT', defaultValue: '').trim().toLowerCase();
+    final explicitParent =
+        const String.fromEnvironment(
+          'PARENT',
+          defaultValue: '',
+        ).trim().toLowerCase();
     if (explicitParent == 'iquote') return true;
     if (explicitParent.isNotEmpty && explicitParent != 'iquote') return false;
 
-    final name = (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
+    final name =
+        (_instance?.flavor.name ?? Flavor.proactive.name).toLowerCase();
     return const <String>{'iquote', 'skyriss'}.contains(name);
   }
 
@@ -182,7 +212,15 @@ class FlavorConfig {
   };
 
   /// Path prefixes the app handles on [deepLinkHosts].
-  static const List<String> deepLinkPaths = <String>['/ref', '/register', '/reset-password', '/verify-email', '/app', '/referral', '/user/invite'];
+  static const List<String> deepLinkPaths = <String>[
+    '/ref',
+    '/register',
+    '/reset-password',
+    '/verify-email',
+    '/app',
+    '/referral',
+    '/user/invite',
+  ];
 
   List<String> get deepLinkHosts =>
       _deepLinkHostsByFlavor[flavor.name] ?? const <String>[];
@@ -191,7 +229,8 @@ class FlavorConfig {
 
   static String get svgLogoAsset => instance.svgLogoPath;
   static String? get remoteLogo => instance.remoteLogoUrl;
-  static bool get hasRemoteLogo => (instance.remoteLogoUrl ?? '').trim().isNotEmpty;
+  static bool get hasRemoteLogo =>
+      (instance.remoteLogoUrl ?? '').trim().isNotEmpty;
   static String get effectiveLogo => hasRemoteLogo ? remoteLogo! : svgLogoAsset;
   static Map<String, dynamic>? get brokerData => instance.selectedBrokerData;
   static String get appNameDisplay => instance.appName;
@@ -203,34 +242,52 @@ class FlavorConfig {
     Map<String, dynamic>? brokerData,
   }) {
     final current = instance;
- _instance = FlavorConfig._internal(
- flavor: current.flavor,
- title: config['appTitle']?.toString() ?? current.appTitle,
- appName: brokerName ?? config['appName']?.toString() ?? current.appName,
- primaryColor: _parseColor(config['primaryColor']) ?? current.primaryColor,
- darkPrimaryColor: _parseColor(config['darkPrimaryColor']) ?? current.darkPrimaryColor,
- secondaryColor: _parseColor(config['secondaryColor']) ?? current.secondaryColor,
- accentColor: _parseColor(config['accentColor']) ?? current.accentColor,
- lightBackgroundColor: _parseColor(config['lightBackgroundColor']) ?? current.lightBackgroundColor,
- darkBackgroundColor: _parseColor(config['darkBackgroundColor']) ?? current.darkBackgroundColor,
- lightTextColor: _parseColor(config['lightTextColor']) ?? current.lightTextColor,
- darkTextColor: _parseColor(config['darkTextColor']) ?? current.darkTextColor,
- apiBaseUrl: config['apiBaseUrl']?.toString() ?? current.apiBaseUrl,
- websocketUrl: config['websocketUrl']?.toString() ?? current.websocketUrl,
- chartBaseUrl: config['chartBaseUrl']?.toString() ?? current.chartBaseUrl,
- appIconPath: config['appIconPath']?.toString() ?? current.appIconPath,
- svgLogoPath: brokerLogoUrl ?? config['logoSvgPath']?.toString() ?? current.svgLogoPath,
- splashLogoPath: config['splashLogoPath']?.toString() ?? current.splashLogoPath,
- remoteLogoUrl: config['remoteLogoUrl']?.toString() ?? current.remoteLogoUrl,
- selectedBrokerData: brokerData ?? (config['selectedBrokerData'] as Map<String, dynamic>?) ?? current.selectedBrokerData,
- useNewChart: config['useNewChart'] is bool
- ? config['useNewChart'] as bool
- : current.useNewChart,
- useNewDepositWithdrawFlow: config['useNewDepositWithdrawFlow'] is bool
- ? config['useNewDepositWithdrawFlow'] as bool
- : current.useNewDepositWithdrawFlow,
- );
- }
+    _instance = FlavorConfig._internal(
+      flavor: current.flavor,
+      title: config['appTitle']?.toString() ?? current.appTitle,
+      appName: brokerName ?? config['appName']?.toString() ?? current.appName,
+      primaryColor: _parseColor(config['primaryColor']) ?? current.primaryColor,
+      darkPrimaryColor:
+          _parseColor(config['darkPrimaryColor']) ?? current.darkPrimaryColor,
+      secondaryColor:
+          _parseColor(config['secondaryColor']) ?? current.secondaryColor,
+      accentColor: _parseColor(config['accentColor']) ?? current.accentColor,
+      lightBackgroundColor:
+          _parseColor(config['lightBackgroundColor']) ??
+          current.lightBackgroundColor,
+      darkBackgroundColor:
+          _parseColor(config['darkBackgroundColor']) ??
+          current.darkBackgroundColor,
+      lightTextColor:
+          _parseColor(config['lightTextColor']) ?? current.lightTextColor,
+      darkTextColor:
+          _parseColor(config['darkTextColor']) ?? current.darkTextColor,
+      apiBaseUrl: config['apiBaseUrl']?.toString() ?? current.apiBaseUrl,
+      websocketUrl: config['websocketUrl']?.toString() ?? current.websocketUrl,
+      chartBaseUrl: config['chartBaseUrl']?.toString() ?? current.chartBaseUrl,
+      appIconPath: config['appIconPath']?.toString() ?? current.appIconPath,
+      svgLogoPath:
+          brokerLogoUrl ??
+          config['logoSvgPath']?.toString() ??
+          current.svgLogoPath,
+      splashLogoPath:
+          config['splashLogoPath']?.toString() ?? current.splashLogoPath,
+      remoteLogoUrl:
+          config['remoteLogoUrl']?.toString() ?? current.remoteLogoUrl,
+      selectedBrokerData:
+          brokerData ??
+          (config['selectedBrokerData'] as Map<String, dynamic>?) ??
+          current.selectedBrokerData,
+      useNewChart:
+          config['useNewChart'] is bool
+              ? config['useNewChart'] as bool
+              : current.useNewChart,
+      useNewDepositWithdrawFlow:
+          config['useNewDepositWithdrawFlow'] is bool
+              ? config['useNewDepositWithdrawFlow'] as bool
+              : current.useNewDepositWithdrawFlow,
+    );
+  }
 
   static Color? _parseColor(dynamic value) {
     if (value == null) return null;
@@ -284,16 +341,17 @@ class FlavorConfig {
     applyBranding(
       config: payload,
       brokerName: payload['appName']?.toString(),
-      brokerLogoUrl: payload['logoSvgPath']?.toString() ??
+      brokerLogoUrl:
+          payload['logoSvgPath']?.toString() ??
           payload['remoteLogoUrl']?.toString(),
       brokerData: payload,
     );
   }
 }
 
- /// Public copy-with helper so brand-specific wrappers can derive a tweaked
- /// instance without re-constructing the whole config.
- extension FlavorConfigCopyWith on FlavorConfig {
+/// Public copy-with helper so brand-specific wrappers can derive a tweaked
+/// instance without re-constructing the whole config.
+extension FlavorConfigCopyWith on FlavorConfig {
   FlavorConfig copyWith({
     Color? primaryColor,
     Color? darkPrimaryColor,
@@ -341,32 +399,32 @@ class FlavorConfig {
           useNewDepositWithdrawFlow ?? this.useNewDepositWithdrawFlow,
     );
   }
- }
+}
 
- extension _BaseClientConfigFlavorConfigX on BaseClientConfig {
- FlavorConfig toFlavorConfig(Flavor flavor, String clientName) {
- return FlavorConfig(
- flavor: flavor,
- appName: brandName,
- appTitle: appTitle,
- primaryColor: primaryColor,
- darkPrimaryColor: darkPrimaryColor,
- secondaryColor: secondaryColor,
- accentColor: accentColor,
- lightBackgroundColor: lightBackgroundColor,
- darkBackgroundColor: darkBackgroundColor,
- lightTextColor: lightTextColor,
- darkTextColor: darkTextColor,
- websocketUrl: websocketUrl,
- chartBaseUrl: chartBaseUrl,
- apiBaseUrl: apiBaseUrl,
- appIconPath: getAssetPath(clientName, appIconPath),
- svgLogoPath: getAssetPath(clientName, logoSvgPath),
- splashLogoPath: getAssetPath(clientName, splashLogoPath),
- remoteLogoUrl: null,
- selectedBrokerData: null,
- useNewChart: useNewChart,
- useNewDepositWithdrawFlow: useNewDepositWithdrawFlow,
- );
- }
- }
+extension _BaseClientConfigFlavorConfigX on BaseClientConfig {
+  FlavorConfig toFlavorConfig(Flavor flavor, String clientName) {
+    return FlavorConfig(
+      flavor: flavor,
+      appName: brandName,
+      appTitle: appTitle,
+      primaryColor: primaryColor,
+      darkPrimaryColor: darkPrimaryColor,
+      secondaryColor: secondaryColor,
+      accentColor: accentColor,
+      lightBackgroundColor: lightBackgroundColor,
+      darkBackgroundColor: darkBackgroundColor,
+      lightTextColor: lightTextColor,
+      darkTextColor: darkTextColor,
+      websocketUrl: websocketUrl,
+      chartBaseUrl: chartBaseUrl,
+      apiBaseUrl: apiBaseUrl,
+      appIconPath: getAssetPath(clientName, appIconPath),
+      svgLogoPath: getAssetPath(clientName, logoSvgPath),
+      splashLogoPath: getAssetPath(clientName, splashLogoPath),
+      remoteLogoUrl: null,
+      selectedBrokerData: null,
+      useNewChart: useNewChart,
+      useNewDepositWithdrawFlow: useNewDepositWithdrawFlow,
+    );
+  }
+}
