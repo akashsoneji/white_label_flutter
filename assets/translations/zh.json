@@ -4344,6 +4344,7 @@
   "pmam_max_drawdown_caps": "最大回撤",
   "pmam_member_since": "自 {date} 加入",
   "pmam_min_investment_caps": "最低投资额",
+  "pmam_by_manager": "由 {name} 管理",
   "pmam_moderate_risk": "中等风险",
   "pmam_my_investment": "我的投资",
   "pmam_net_balance": "净余额",

@@ -4344,6 +4344,7 @@
   "pmam_max_drawdown_caps": "أقصى تراجع",
   "pmam_member_since": "عضو منذ {date}",
   "pmam_min_investment_caps": "أدنى استثمار",
+  "pmam_by_manager": "بواسطة {name}",
   "pmam_moderate_risk": "مخاطرة متوسطة",
   "pmam_my_investment": "استثماري",
   "pmam_net_balance": "صافي الرصيد",
