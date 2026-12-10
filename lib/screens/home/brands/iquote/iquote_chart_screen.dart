@@ -133,9 +133,10 @@ bool _isDark(BuildContext context) {
 }
 
 class IQuoteChartScreen extends StatefulWidget {
-  const IQuoteChartScreen({super.key, this.symbol});
+  const IQuoteChartScreen({super.key, this.symbol, this.onOpenPositions});
 
   final String? symbol;
+  final VoidCallback? onOpenPositions;
 
   @override
   State<IQuoteChartScreen> createState() => _IQuoteChartScreenState();
@@ -229,6 +230,7 @@ class _IQuoteChartScreenState extends State<IQuoteChartScreen> {
             },
             onSell: () => _placeLandscapeOrder('sell'),
             onBuy: () => _placeLandscapeOrder('buy'),
+            onOpenPositions: widget.onOpenPositions,
           ),
     );
   }

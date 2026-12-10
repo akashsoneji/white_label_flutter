@@ -161,6 +161,7 @@
   "chart_landscape_search_symbol": "搜索品种",
   "chart_landscape_spread": "点差",
   "chart_landscape_symbols": "品种",
+  "chart_landscape_positions": "持仓",
   "chart_indicators": "指标",
   "chart_label_lots": "手数",
   "chart_no_active_account": "未找到有效账户",

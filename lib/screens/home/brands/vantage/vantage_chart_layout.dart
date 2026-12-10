@@ -500,6 +500,11 @@ class _VantageChartLayoutState extends State<VantageChartLayout> {
             onBuy: () => _placeOrder('buy'),
             buyColor: AppColors.primary,
             tradeTextColor: AppColors.whiteColor,
+            // Markets tab (index 2) opens on its open-positions sub-tab.
+            onOpenPositions:
+                widget.onNavigateToTab == null
+                    ? null
+                    : () => widget.onNavigateToTab!(2),
           ),
     );
   }
