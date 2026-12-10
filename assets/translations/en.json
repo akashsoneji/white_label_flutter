@@ -4345,6 +4345,7 @@
   "pmam_max_drawdown_caps": "MAX DRAWDOWN",
   "pmam_member_since": "Member since {date}",
   "pmam_min_investment_caps": "MIN INVESTMENT",
+  "pmam_by_manager": "by {name}",
   "pmam_moderate_risk": "Moderate Risk",
   "pmam_my_investment": "My Investment",
   "pmam_net_balance": "Net Balance",

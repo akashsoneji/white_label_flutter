@@ -4345,6 +4345,7 @@
   "pmam_max_drawdown_caps": "DRAWDOWN MÁX.",
   "pmam_member_since": "Miembro desde {date}",
   "pmam_min_investment_caps": "INVERSIÓN MÍN.",
+  "pmam_by_manager": "por {name}",
   "pmam_moderate_risk": "Riesgo moderado",
   "pmam_my_investment": "Mi inversión",
   "pmam_net_balance": "Saldo neto",

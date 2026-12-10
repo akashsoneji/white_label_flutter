@@ -4345,6 +4345,7 @@
   "pmam_max_drawdown_caps": "DRAWDOWN TỐI ĐA",
   "pmam_member_since": "Thành viên từ {date}",
   "pmam_min_investment_caps": "ĐẦU TƯ TỐI THIỂU",
+  "pmam_by_manager": "bởi {name}",
   "pmam_moderate_risk": "Rủi ro vừa phải",
   "pmam_my_investment": "Khoản đầu tư của tôi",
   "pmam_net_balance": "Số dư ròng",

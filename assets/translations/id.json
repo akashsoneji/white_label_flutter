@@ -4345,6 +4345,7 @@
   "pmam_max_drawdown_caps": "DRAWDOWN MAKS",
   "pmam_member_since": "Anggota sejak {date}",
   "pmam_min_investment_caps": "INVESTASI MIN",
+  "pmam_by_manager": "oleh {name}",
   "pmam_moderate_risk": "Risiko Sedang",
   "pmam_my_investment": "Investasi Saya",
   "pmam_net_balance": "Saldo Bersih",

@@ -40,25 +40,29 @@ class _SearchOptionTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
         child: Row(
           children: [
-            Icon(
-              option.isPlan ? Icons.layers_outlined : Icons.person_outline,
-              size: 16.sp,
-              color: AppColors.textGrey,
+            Container(
+              width: 30.w,
+              height: 30.w,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                option.isPlan ? Icons.layers_rounded : Icons.person_rounded,
+                size: 15.sp,
+                color: AppColors.primary,
+              ),
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 10.w),
             Expanded(
               child: Text(
                 option.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodyText.copyWith(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
+                style: _ts(13.sp, FontWeight.w600, AppColors.textPrimary),
               ),
             ),
             if (option.subtitle.isNotEmpty) ...[
@@ -68,10 +72,7 @@ class _SearchOptionTile extends StatelessWidget {
                   option.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodyText.copyWith(
-                    fontSize: 11.sp,
-                    color: AppColors.textGrey,
-                  ),
+                  style: _ts(11.sp, FontWeight.w500, AppColors.textGrey),
                 ),
               ),
             ],
@@ -212,7 +213,8 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
         elevation: 0,
         title: Text(
           TranslationUtils.tr(
-              'pmam_explore_managers_screen_explore_fund_managers'),
+            'pmam_explore_managers_screen_explore_fund_managers',
+          ),
           style: AppTextStyles.bodyText.copyWith(
             color: AppColors.textPrimary,
             fontSize: 16.sp,
@@ -231,133 +233,157 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
     final list = _c.explorePlans;
     final total = list.length;
     final aum = list.fold<double>(0, (s, p) => s + p.totalAum);
-    final gain = list.isEmpty
-        ? 0.0
-        : list.fold<double>(0, (s, p) => s + p.profitPercentage) / list.length;
-    final commission = list.isEmpty
-        ? 0.0
-        : list.fold<double>(0, (s, p) => s + p.commissionPercentage) /
-            list.length;
+    final gain =
+        list.isEmpty
+            ? 0.0
+            : list.fold<double>(0, (s, p) => s + p.profitPercentage) /
+                list.length;
+    final commission =
+        list.isEmpty
+            ? 0.0
+            : list.fold<double>(0, (s, p) => s + p.commissionPercentage) /
+                list.length;
 
+    final fg = AppColors.onColoredBackground;
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 12.w, 4.h),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          children: [
-            _heroCard(
-              label: TranslationUtils.tr('pmam_available_plans'),
-              value: '$total',
-              sub: TranslationUtils.tr('pmam_browse_all'),
-              icon: Icons.grid_view_rounded,
-            ),
-            SizedBox(width: 10.w),
-            _heroCard(
-              label: TranslationUtils.tr('pmam_community_aum'),
-              value: _fmtMoney(aum, compact: true),
-              sub: TranslationUtils.tr('pmam_total_locked'),
-              icon: Icons.account_balance_wallet_rounded,
-            ),
-            SizedBox(width: 10.w),
-            _heroCard(
-              label: TranslationUtils.tr('pmam_avg_gain'),
-              value: '${gain >= 0 ? '+' : ''}${gain.toStringAsFixed(2)}%',
-              valueColor: gain >= 0 ? AppColors.green : AppColors.error,
-              sub: TranslationUtils.tr('portfolio_performance'),
-              icon: Icons.trending_up_rounded,
-            ),
-            SizedBox(width: 10.w),
-            _heroCard(
-              label: TranslationUtils.tr('pmam_avg_commission'),
-              value: '${commission.toStringAsFixed(2)}%',
-              sub: TranslationUtils.tr('pmam_platform_avg'),
-              icon: Icons.percent_rounded,
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 0),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18.r),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.primary,
+              Color.lerp(AppColors.primary, AppColors.pureBlack, 0.35)!,
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.2),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _heroCard({
-    required String label,
-    required String value,
-    required String sub,
-    required IconData icon,
-    Color? valueColor,
-  }) {
-    return Container(
-      width: 170.w,
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 38.w,
-            height: 38.w,
-            decoration: BoxDecoration(
-              color: AppColors.isDarkMode
-                  ? AppColors.primary.withValues(alpha: 0.2)
-                  : AppColors.primary,
-              borderRadius: BorderRadius.circular(10),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              top: -50.w,
+              end: -30.w,
+              child: _GlowCircle(size: 130.w, color: fg),
             ),
-            child: Icon(
-              icon,
-              color: AppColors.onColoredBackground,
-              size: 20.sp,
-            ),
-          ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodyText.copyWith(
-                    fontSize: 11.sp,
-                    color: AppColors.textGrey,
-                    fontWeight: FontWeight.w500,
-                    height: 1.2,
+            Padding(
+              padding: EdgeInsets.all(12.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.account_balance_wallet_rounded,
+                        size: 14.sp,
+                        color: fg.withValues(alpha: 0.85),
+                      ),
+                      SizedBox(width: 6.w),
+                      Expanded(
+                        child: Text(
+                          TranslationUtils.tr('pmam_community_aum'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _ts(
+                            11.sp,
+                            FontWeight.w600,
+                            fg.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 3.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: fg.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(20.r),
+                        ),
+                        child: Text(
+                          TranslationUtils.tr('pmam_total_locked'),
+                          style: _ts(9.sp, FontWeight.w600, fg),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  value,
-                  style: AppTextStyles.bodyText.copyWith(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w800,
-                    color: valueColor ?? AppColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    sub,
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 9.sp,
-                      color: AppColors.textGrey,
-                      fontWeight: FontWeight.w500,
+                  SizedBox(height: 4.h),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      _fmtMoney(aum, compact: true),
+                      style: _ts(
+                        24.sp,
+                        FontWeight.w800,
+                        fg,
+                        letterSpacing: -0.5,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: 10.h),
+                  Container(
+                    padding: EdgeInsets.symmetric(vertical: 8.h),
+                    decoration: BoxDecoration(
+                      color: fg.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(color: fg.withValues(alpha: 0.12)),
+                    ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _HeroStat(
+                              icon: Icons.grid_view_rounded,
+                              label: TranslationUtils.tr(
+                                'pmam_available_plans',
+                              ),
+                              value: '$total',
+                              sub: TranslationUtils.tr('pmam_browse_all'),
+                              color: fg,
+                            ),
+                          ),
+                          _HeroDivider(color: fg),
+                          Expanded(
+                            child: _HeroStat(
+                              icon:
+                                  gain >= 0
+                                      ? Icons.trending_up_rounded
+                                      : Icons.trending_down_rounded,
+                              label: TranslationUtils.tr('pmam_avg_gain'),
+                              value:
+                                  '${gain >= 0 ? '+' : ''}${gain.toStringAsFixed(2)}%',
+                              sub: TranslationUtils.tr('portfolio_performance'),
+                              color: fg,
+                            ),
+                          ),
+                          _HeroDivider(color: fg),
+                          Expanded(
+                            child: _HeroStat(
+                              icon: Icons.percent_rounded,
+                              label: TranslationUtils.tr('pmam_avg_commission'),
+                              value: '${commission.toStringAsFixed(2)}%',
+                              sub: TranslationUtils.tr('pmam_platform_avg'),
+                              color: fg,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -366,7 +392,7 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
 
   Widget _buildSearch() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 6.h),
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 2.h),
       child: Column(
         children: [
           _buildSearchField(),
@@ -377,20 +403,29 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
               return const SizedBox.shrink();
             }
             return Container(
-              margin: EdgeInsets.only(top: 6.h),
+              margin: EdgeInsets.only(top: 8.h),
               decoration: BoxDecoration(
                 color: AppColors.card,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(color: AppColors.divider),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.shadow,
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  for (final option in options)
+                  for (var i = 0; i < options.length; i++) ...[
+                    if (i > 0) Divider(height: 1, color: AppColors.divider),
                     _SearchOptionTile(
-                      option: option,
-                      onTap: () => _pickOption(option),
+                      option: options[i],
+                      onTap: () => _pickOption(options[i]),
                     ),
+                  ],
                 ],
               ),
             );
@@ -401,36 +436,39 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
   }
 
   Widget _buildSearchField() {
+    final radius = BorderRadius.circular(12.r);
     return TextField(
-        controller: _searchCtrl,
-        onChanged: _onSearchChanged,
-        style: AppTextStyles.bodyText.copyWith(color: AppColors.textPrimary, fontSize: 13.sp),
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: TranslationUtils.tr(
-              'pmam_explore_managers_screen_search_manager_name_or_code'),
-          hintStyle: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey, fontSize: 13.sp),
-          prefixIcon: Icon(
-            Icons.search,
-            color: AppColors.textGrey,
-            size: 18.sp,
-          ),
-          filled: true,
-          fillColor: AppColors.card,
-          contentPadding: EdgeInsets.symmetric(vertical: 12.h),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppColors.border),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppColors.border),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppColors.primary),
-          ),
+      controller: _searchCtrl,
+      onChanged: _onSearchChanged,
+      style: _ts(12.sp, FontWeight.w500, AppColors.textPrimary),
+      decoration: InputDecoration(
+        isDense: true,
+        hintText: TranslationUtils.tr(
+          'pmam_explore_managers_screen_search_manager_name_or_code',
         ),
+        hintStyle: _ts(12.sp, FontWeight.w400, AppColors.textGrey),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: AppColors.textGrey,
+          size: 18.sp,
+        ),
+        prefixIconConstraints: BoxConstraints(minWidth: 38.w),
+        filled: true,
+        fillColor: AppColors.iconBgTertiary,
+        contentPadding: EdgeInsets.symmetric(vertical: 10.h),
+        border: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: AppColors.primary, width: 1.4),
+        ),
+      ),
     );
   }
 
@@ -471,15 +509,12 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.bodyText.copyWith(
-          fontSize: 11.sp,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
+        style: _ts(11.sp, FontWeight.w600, AppColors.textPrimary),
       ),
-      backgroundColor: AppColors.card,
-      side: BorderSide(color: AppColors.primary),
-      deleteIconColor: AppColors.textGrey,
+      backgroundColor: AppColors.primary.withValues(alpha: 0.08),
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      deleteIconColor: AppColors.primary,
       onDeleted: onClear,
       visualDensity: VisualDensity.compact,
     );
@@ -507,64 +542,59 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
       ),
     ];
     return SizedBox(
-      height: 38.h,
+      height: 30.h,
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: 12.w),
         scrollDirection: Axis.horizontal,
         itemCount: filters.length,
-        separatorBuilder: (_, __) => SizedBox(width: 8.w),
+        separatorBuilder: (_, __) => SizedBox(width: 6.w),
         itemBuilder: (_, i) {
           final (k, label, count) = filters[i];
           final selected = _filter == k;
+          final fg =
+              selected
+                  ? AppColors.onColoredBackground
+                  : AppColors.textSecondary;
           return GestureDetector(
             onTap: () => setState(() => _filter = k),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: EdgeInsetsDirectional.fromSTEB(11.w, 0, 5.w, 0),
               decoration: BoxDecoration(
-                color: selected
-                    ? AppColors.isDarkMode
-                          ? AppColors.primary.withValues(alpha: 0.2)
-                          : AppColors.primary
-                    : AppColors.card,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: selected ? AppColors.primary : AppColors.border,
-                ),
+                color: selected ? AppColors.primary : AppColors.iconBgTertiary,
+                borderRadius: BorderRadius.circular(20.r),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     label,
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: selected
-                          ? AppColors.isDarkMode?AppColors.primary:AppColors.whiteColor
-                          : AppColors.textGreyLight,
+                    style: _ts(
+                      11.sp,
+                      selected ? FontWeight.w700 : FontWeight.w600,
+                      fg,
                     ),
                   ),
                   SizedBox(width: 6.w),
                   Container(
+                    constraints: BoxConstraints(minWidth: 18.w),
                     padding: EdgeInsets.symmetric(
-                      horizontal: 6.w,
+                      horizontal: 5.w,
                       vertical: 1.h,
                     ),
                     decoration: BoxDecoration(
-                      color: selected
-                          ? AppColors.primary
-                          : AppColors.background,
-                      borderRadius: BorderRadius.circular(8),
+                      color:
+                          selected ? fg.withValues(alpha: 0.2) : AppColors.card,
+                      borderRadius: BorderRadius.circular(10.r),
                     ),
                     child: Text(
                       '$count',
-                      style: AppTextStyles.bodyText.copyWith(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w700,
-                        color: selected
-                            ? AppColors.onColoredBackground
-                            : AppColors.textGrey,
+                      textAlign: TextAlign.center,
+                      style: _ts(
+                        9.sp,
+                        FontWeight.w800,
+                        selected ? fg : AppColors.textGrey,
                       ),
                     ),
                   ),
@@ -594,47 +624,92 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
       }
     }
 
+    final pillRadius = BorderRadius.circular(10.r);
     return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 4.h),
+      padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 0),
       child: Row(
         children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: _showSortSheet,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.sort, size: 14.sp, color: AppColors.textGrey),
-                  SizedBox(width: 6.w),
-                  Text(
-                    '${TranslationUtils.tr('pmam_sort')}: ${sortLabel()}',
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Material(
+                color: AppColors.iconBgTertiary,
+                borderRadius: pillRadius,
+                child: InkWell(
+                  borderRadius: pillRadius,
+                  onTap: _showSortSheet,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 6.h,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.tune_rounded,
+                          size: 14.sp,
+                          color: AppColors.primary,
+                        ),
+                        SizedBox(width: 6.w),
+                        Flexible(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${TranslationUtils.tr('pmam_sort')}: ',
+                                  style: _ts(
+                                    11.sp,
+                                    FontWeight.w500,
+                                    AppColors.textGrey,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: sortLabel(),
+                                  style: _ts(
+                                    11.sp,
+                                    FontWeight.w700,
+                                    AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        SizedBox(width: 6.w),
+                        AnimatedRotation(
+                          turns: _sortDesc ? 0 : 0.5,
+                          duration: const Duration(milliseconds: 250),
+                          child: Icon(
+                            Icons.arrow_downward_rounded,
+                            size: 14.sp,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(width: 4.w),
-                  Icon(
-                    _sortDesc ? Icons.arrow_downward : Icons.arrow_upward,
-                    size: 12.sp,
-                    color: AppColors.primary,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-          const Spacer(),
-          _viewModeBtn(true, Icons.grid_view_rounded),
-          SizedBox(width: 6.w),
-          _viewModeBtn(false, Icons.view_agenda_rounded),
+          SizedBox(width: 8.w),
+          Container(
+            padding: EdgeInsets.all(2.w),
+            decoration: BoxDecoration(
+              color: AppColors.iconBgTertiary,
+              borderRadius: pillRadius,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _viewModeBtn(true, Icons.grid_view_rounded),
+                _viewModeBtn(false, Icons.view_agenda_rounded),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -644,18 +719,32 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
     final active = _gridView == grid;
     return GestureDetector(
       onTap: () => setState(() => _gridView = grid),
-      child: Container(
-        padding: EdgeInsets.all(8.w),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
         decoration: BoxDecoration(
-          color: active ? AppColors.primary.withOpacity(0.1) : AppColors.card,
-          border: Border.all(
-            color: active ? AppColors.primary : AppColors.border,
-          ),
-          borderRadius: BorderRadius.circular(8),
+          color:
+              active
+                  ? (AppColors.isDarkMode
+                      ? AppColors.primary.withValues(alpha: 0.25)
+                      : AppColors.card)
+                  : Colors.transparent,
+          borderRadius: BorderRadius.circular(8.r),
+          boxShadow:
+              active
+                  ? [
+                    BoxShadow(
+                      color: AppColors.shadow,
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                  : null,
         ),
         child: Icon(
           icon,
-          size: 16.sp,
+          size: 14.sp,
           color: active ? AppColors.primary : AppColors.textGrey,
         ),
       ),
@@ -667,101 +756,188 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
       (
         'gain',
         TranslationUtils.tr('pmam_gain_percent'),
-        Icons.trending_up_rounded
+        Icons.trending_up_rounded,
       ),
       (
         'aum',
         TranslationUtils.tr('pmam_aum'),
-        Icons.account_balance_wallet_rounded
+        Icons.account_balance_wallet_rounded,
       ),
       (
         'investors',
         TranslationUtils.tr('pmam_nav_investors'),
-        Icons.group_rounded
+        Icons.group_rounded,
       ),
       (
         'commission',
         TranslationUtils.tr('general_commission'),
-        Icons.percent_rounded
+        Icons.percent_rounded,
       ),
     ];
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(height: 8.h),
-            Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            SizedBox(height: 12.h),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Row(
+      builder:
+          (_) => SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 8.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    TranslationUtils.tr('instruments_screen_sort_by'),
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                  Container(
+                    width: 40.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: () {
-                      setState(() => _sortDesc = !_sortDesc);
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(
-                      _sortDesc ? Icons.arrow_downward : Icons.arrow_upward,
-                      size: 14.sp,
-                    ),
-                    label: Text(_sortDesc
-                        ? TranslationUtils.tr('pmam_highest_first')
-                        : TranslationUtils.tr('pmam_lowest_first')),
+                  SizedBox(height: 16.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          TranslationUtils.tr('instruments_screen_sort_by'),
+                          style: _ts(
+                            17.sp,
+                            FontWeight.w800,
+                            AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      Material(
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(20.r),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20.r),
+                          onTap: () {
+                            setState(() => _sortDesc = !_sortDesc);
+                            Navigator.pop(context);
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 7.h,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _sortDesc
+                                      ? Icons.arrow_downward_rounded
+                                      : Icons.arrow_upward_rounded,
+                                  size: 14.sp,
+                                  color: AppColors.primary,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  _sortDesc
+                                      ? TranslationUtils.tr(
+                                        'pmam_highest_first',
+                                      )
+                                      : TranslationUtils.tr(
+                                        'pmam_lowest_first',
+                                      ),
+                                  style: _ts(
+                                    12.sp,
+                                    FontWeight.w700,
+                                    AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                  SizedBox(height: 14.h),
+                  ...options.map((o) {
+                    final (k, label, icon) = o;
+                    final selected = _sortKey == k;
+                    final radius = BorderRadius.circular(14.r);
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 8.h),
+                      child: Material(
+                        color:
+                            selected
+                                ? AppColors.primary.withValues(alpha: 0.08)
+                                : AppColors.surface,
+                        borderRadius: radius,
+                        child: InkWell(
+                          borderRadius: radius,
+                          onTap: () {
+                            setState(() => _sortKey = k);
+                            Navigator.pop(context);
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 10.h,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: radius,
+                              border: Border.all(
+                                color:
+                                    selected
+                                        ? AppColors.primary
+                                        : Colors.transparent,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 34.w,
+                                  height: 34.w,
+                                  decoration: BoxDecoration(
+                                    color:
+                                        selected
+                                            ? AppColors.primary
+                                            : AppColors.card,
+                                    borderRadius: BorderRadius.circular(10.r),
+                                  ),
+                                  child: Icon(
+                                    icon,
+                                    size: 17.sp,
+                                    color:
+                                        selected
+                                            ? AppColors.onColoredBackground
+                                            : AppColors.textGrey,
+                                  ),
+                                ),
+                                SizedBox(width: 12.w),
+                                Expanded(
+                                  child: Text(
+                                    label,
+                                    style: _ts(
+                                      14.sp,
+                                      selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                                if (selected)
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 20.sp,
+                                    color: AppColors.primary,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
                 ],
               ),
             ),
-            ...options.map((o) {
-              final (k, label, icon) = o;
-              final selected = _sortKey == k;
-              return ListTile(
-                leading: Icon(
-                  icon,
-                  color: selected ? AppColors.primary : AppColors.textGrey,
-                ),
-                title: Text(
-                  label,
-                  style: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-                trailing: selected
-                    ? Icon(Icons.check_circle, color: AppColors.primary)
-                    : null,
-                onTap: () {
-                  setState(() => _sortKey = k);
-                  Navigator.pop(context);
-                },
-              );
-            }),
-            SizedBox(height: 8.h),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
@@ -774,7 +950,7 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
     final columns = MediaQuery.sizeOf(context).width >= 600 ? 3 : 2;
     final rowCount = (plans.length / columns).ceil();
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 0),
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 0),
       sliver: SliverList.separated(
         itemCount: rowCount,
         separatorBuilder: (_, __) => SizedBox(height: 10.h),
@@ -785,9 +961,10 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
             if (col > 0) cells.add(SizedBox(width: 10.w));
             cells.add(
               Expanded(
-                child: index < plans.length
-                    ? _PlanCard(plan: plans[index], compact: true)
-                    : const SizedBox.shrink(),
+                child:
+                    index < plans.length
+                        ? _PlanCard(plan: plans[index], compact: true)
+                        : const SizedBox.shrink(),
               ),
             );
           }
@@ -805,7 +982,7 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
   Widget _buildList() {
     final plans = _visible;
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 0),
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 0),
       sliver: SliverList.separated(
         itemCount: plans.length,
         separatorBuilder: (_, __) => SizedBox(height: 10.h),
@@ -820,19 +997,33 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.cloud_off_rounded, size: 40.sp, color: AppColors.error),
-          SizedBox(height: 12.h),
+          Container(
+            width: 76.w,
+            height: 76.w,
+            decoration: BoxDecoration(
+              color: AppColors.error.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.cloud_off_rounded,
+              size: 34.sp,
+              color: AppColors.error,
+            ),
+          ),
+          SizedBox(height: 16.h),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyText.copyWith(
-              fontSize: 13.sp,
-              color: AppColors.textPrimary,
-            ),
+            style: _ts(13.sp, FontWeight.w500, AppColors.textPrimary),
           ),
-          SizedBox(height: 12.h),
-          OutlinedButton.icon(
+          SizedBox(height: 16.h),
+          FilledButton.icon(
             onPressed: _c.loadExplorePlans,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.onColoredBackground,
+              shape: const StadiumBorder(),
+            ),
             icon: const Icon(Icons.refresh_rounded),
             label: Text(TranslationUtils.tr('common_retry')),
           ),
@@ -848,10 +1039,17 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 80.w,
-            height: 80.w,
+            width: 84.w,
+            height: 84.w,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.08),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.primary.withValues(alpha: 0.18),
+                  AppColors.primary.withValues(alpha: 0.04),
+                ],
+              ),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -862,19 +1060,18 @@ class _PmamExploreManagersScreenState extends State<PmamExploreManagersScreen> {
           ),
           SizedBox(height: 16.h),
           Text(
-            TranslationUtils.tr('pmam_explore_managers_screen_no_managers_found'),
-            style: AppTextStyles.bodyText.copyWith(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+            TranslationUtils.tr(
+              'pmam_explore_managers_screen_no_managers_found',
             ),
+            style: _ts(16.sp, FontWeight.w800, AppColors.textPrimary),
           ),
           SizedBox(height: 6.h),
           Text(
             TranslationUtils.tr(
-                'pmam_explore_managers_screen_try_adjusting_your_filters_or_search'),
+              'pmam_explore_managers_screen_try_adjusting_your_filters_or_search',
+            ),
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, color: AppColors.textGrey),
+            style: _ts(13.sp, FontWeight.w400, AppColors.textGrey),
           ),
         ],
       ),
@@ -900,7 +1097,7 @@ class _PlanCard extends StatelessWidget {
   }
 
   /// `risk_score` from the API (1 when the manager did not set one).
-  ({String label, Color bg, Color fg}) get _risk {
+  ({int score, String label, Color fg}) get _risk {
     final score = plan.riskScore.clamp(1, 4);
     final fg = switch (score) {
       4 => AppColors.error,
@@ -909,11 +1106,16 @@ class _PlanCard extends StatelessWidget {
       _ => AppColors.green,
     };
     return (
+      score: score,
       label: TranslationUtils.tr('pmam_risk_$score'),
-      bg: fg.withValues(alpha: 0.12),
       fg: fg,
     );
   }
+
+  String get _planName => plan.planName.isEmpty ? '—' : plan.planName;
+
+  String get _managerName =>
+      plan.managerName.isEmpty ? plan.managerCode : plan.managerName;
 
   String _activeFor() {
     final raw = plan.memberSince;
@@ -926,11 +1128,13 @@ class _PlanCard extends StatelessWidget {
       return TranslationUtils.trArgs('pmam_active_days', {'days': '$days'});
     }
     if (days < 365) {
-      return TranslationUtils.trArgs(
-          'pmam_active_months', {'months': '${(days / 30).floor()}'});
+      return TranslationUtils.trArgs('pmam_active_months', {
+        'months': '${(days / 30).floor()}',
+      });
     }
-    return TranslationUtils.trArgs(
-        'pmam_active_years', {'years': '${(days / 365).floor()}'});
+    return TranslationUtils.trArgs('pmam_active_years', {
+      'years': '${(days / 365).floor()}',
+    });
   }
 
   void _openProfile() {
@@ -943,268 +1147,713 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gain = plan.profitPercentage;
-    final gainColor = gain > 0
-        ? AppColors.green
-        : gain < 0
-        ? AppColors.error
-        : AppColors.textPrimary;
-    final risk = _risk;
+    final gainColor =
+        gain > 0
+            ? AppColors.green
+            : gain < 0
+            ? AppColors.error
+            : AppColors.textPrimary;
+    final gainText = '${gain >= 0 ? '+' : ''}${gain.toStringAsFixed(2)}%';
+    final radius = BorderRadius.circular(16.r);
 
-    return Material(
-      color: AppColors.card,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: _openProfile,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: radius,
+        border: Border.all(color: AppColors.divider),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-          padding: EdgeInsets.all(12.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: _openProfile,
+          borderRadius: radius,
+          child: Padding(
+            padding: EdgeInsets.all(10.w),
+            child:
+                compact
+                    ? _compactBody(gainText, gainColor)
+                    : _wideBody(gainText, gainColor),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Grid cell: stacked layout so names and labels are not squeezed.
+  Widget _compactBody(String gainText, Color gainColor) {
+    final risk = _risk;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _ManagerAvatar(initials: _initials, size: 30.w),
+            const Spacer(),
+            if (!plan.isEnrolled)
+              _RiskBadge(score: risk.score, label: risk.label, color: risk.fg),
+          ],
+        ),
+        SizedBox(height: 8.h),
+        Text(
+          _planName,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: _ts(
+            12.5.sp,
+            FontWeight.w800,
+            AppColors.textPrimary,
+            height: 1.2,
+          ),
+        ),
+        SizedBox(height: 2.h),
+        Text(
+          _managerName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _ts(10.5.sp, FontWeight.w600, AppColors.textGreyLight),
+        ),
+        SizedBox(height: 3.h),
+        _ActiveTag(text: _activeFor()),
+        SizedBox(height: 8.h),
+        _GainPanel(
+          label: TranslationUtils.tr('copy_trading_total_gain'),
+          value: gainText,
+          color: gainColor,
+          gain: plan.profitPercentage,
+        ),
+        SizedBox(height: 8.h),
+        _StatRow(
+          label: TranslationUtils.tr('pmam_max_drawdown_caps'),
+          value: '-${plan.maxDrawdown.abs().toStringAsFixed(2)}%',
+          color: AppColors.error,
+        ),
+        SizedBox(height: 4.h),
+        _StatRow(
+          label: TranslationUtils.tr('pmam_aum'),
+          value: _fmtMoney(plan.totalAum, compact: true),
+          color: AppColors.textPrimary,
+        ),
+        SizedBox(height: 4.h),
+        _StatRow(
+          label: TranslationUtils.tr('pmam_min_investment_caps'),
+          value: _fmtMoney(plan.minimumInvestment, compact: true),
+          color: AppColors.textPrimary,
+          bold: true,
+        ),
+        SizedBox(height: 8.h),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: _FeeChip(
+                value: '${plan.commissionPercentage.toStringAsFixed(0)}%',
+              ),
+            ),
+            if (!plan.hideInvestors) _InvestorsTag(count: plan.activeInvestors),
+          ],
+        ),
+        const Spacer(),
+        SizedBox(height: 8.h),
+        _actionButton(expand: true),
+      ],
+    );
+  }
+
+  /// List row: header + one metric strip + footer actions.
+  Widget _wideBody(String gainText, Color gainColor) {
+    final risk = _risk;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _ManagerAvatar(initials: _initials, size: 36.w),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    radius: 18.r,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                    child: Text(
-                      _initials,
-                      style: AppTextStyles.bodyText.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.sp,
-                      ),
-                    ),
+                  Text(
+                    _planName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _ts(13.sp, FontWeight.w800, AppColors.textPrimary),
                   ),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          plan.planName.isEmpty ? '—' : plan.planName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          plan.managerName.isEmpty
-                              ? plan.managerCode
-                              : plan.managerName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 11.sp,
-                            color: AppColors.textGreyLight,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          _activeFor(),
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 10.sp,
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!compact || !plan.isEnrolled)
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 6.w,
-                        vertical: 3.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: risk.bg,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        risk.label,
-                        style: AppTextStyles.bodyText.copyWith(
-                          fontSize: 9.sp,
-                          fontWeight: FontWeight.w800,
-                          color: risk.fg,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              SizedBox(height: 10.h),
-              Divider(height: 1, color: AppColors.border),
-              SizedBox(height: 10.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: _metric(
-                      TranslationUtils.tr('copy_trading_total_gain'),
-                      '${gain >= 0 ? '+' : ''}${gain.toStringAsFixed(2)}%',
-                      gainColor,
-                    ),
-                  ),
-                  Expanded(
-                    child: _metric(
-                      TranslationUtils.tr('pmam_max_drawdown_caps'),
-                      '-${plan.maxDrawdown.abs().toStringAsFixed(2)}%',
-                      AppColors.error,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: _metric(
-                      TranslationUtils.tr('pmam_aum'),
-                      _fmtMoney(plan.totalAum, compact: true),
-                      AppColors.textPrimary,
-                    ),
-                  ),
-                  Expanded(
-                    child: _metric(
-                      TranslationUtils.tr('pmam_min_investment_caps'),
-                      _fmtMoney(plan.minimumInvestment, compact: true),
-                      AppColors.textPrimary,
-                      bold: true,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
+                  SizedBox(height: 2.h),
                   Row(
                     children: [
-                      Text(
-                        '${TranslationUtils.tr('pmam_explore_managers_screen_fee')} ',
-                        style: AppTextStyles.bodyText.copyWith(
-                          fontSize: 11.sp,
-                          color: AppColors.textGrey,
-                        ),
-                      ),
-                      Text(
-                        '${plan.commissionPercentage.toStringAsFixed(0)}%',
-                        style: AppTextStyles.bodyText.copyWith(
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (!plan.hideInvestors)
-                    Row(
-                      children: [
-                        Icon(Icons.group, size: 12.sp, color: AppColors.textGrey),
-                        SizedBox(width: 4.w),
-                        Text(
-                          '${plan.activeInvestors}',
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 11.sp,
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          _managerName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _ts(
+                            11.sp,
+                            FontWeight.w600,
+                            AppColors.textGreyLight,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      SizedBox(width: 8.w),
+                      _ActiveTag(text: _activeFor()),
+                    ],
+                  ),
                 ],
               ),
-              SizedBox(height: 8.h),
-              _actionButton(),
+            ),
+            SizedBox(width: 8.w),
+            _RiskBadge(score: risk.score, label: risk.label, color: risk.fg),
+          ],
+        ),
+        SizedBox(height: 10.h),
+        Container(
+          padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 2.w),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(
+              alpha: AppColors.isDarkMode ? 0.12 : 0.05,
+            ),
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _MetricCell(
+                    label: TranslationUtils.tr('copy_trading_total_gain'),
+                    value: gainText,
+                    color: gainColor,
+                  ),
+                ),
+                const _MetricDivider(),
+                Expanded(
+                  child: _MetricCell(
+                    label: TranslationUtils.tr('pmam_max_drawdown_caps'),
+                    value: '-${plan.maxDrawdown.abs().toStringAsFixed(2)}%',
+                    color: AppColors.error,
+                  ),
+                ),
+                const _MetricDivider(),
+                Expanded(
+                  child: _MetricCell(
+                    label: TranslationUtils.tr('pmam_aum'),
+                    value: _fmtMoney(plan.totalAum, compact: true),
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const _MetricDivider(),
+                Expanded(
+                  child: _MetricCell(
+                    label: TranslationUtils.tr('pmam_min_investment_caps'),
+                    value: _fmtMoney(plan.minimumInvestment, compact: true),
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 10.h),
+        Row(
+          children: [
+            _FeeChip(value: '${plan.commissionPercentage.toStringAsFixed(0)}%'),
+            if (!plan.hideInvestors) ...[
+              SizedBox(width: 10.w),
+              _InvestorsTag(count: plan.activeInvestors),
+            ],
+            const Spacer(),
+            _actionButton(expand: false),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// `is_enrolled` → "Invested" (opens My Investments) instead of Invest.
+  Widget _actionButton({required bool expand}) {
+    final invested = plan.isEnrolled;
+    final fg = invested ? AppColors.pureWhite : AppColors.onColoredBackground;
+    final radius = BorderRadius.circular(10.r);
+    return Material(
+      color: invested ? AppColors.green : AppColors.primary,
+      borderRadius: radius,
+      child: InkWell(
+        onTap:
+            invested
+                ? () => Get.toNamed(
+                  Routes.PMAM_MY_INVESTMENT,
+                  arguments: {'managerCode': plan.managerCode},
+                )
+                : _openProfile,
+        borderRadius: radius,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: expand ? 0 : 14.w,
+            vertical: 7.h,
+          ),
+          child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                invested
+                    ? Icons.check_circle_rounded
+                    : Icons.trending_up_rounded,
+                size: 13.sp,
+                color: fg,
+              ),
+              SizedBox(width: 5.w),
+              Text(
+                invested
+                    ? TranslationUtils.tr('pmam_invested')
+                    : TranslationUtils.tr('pmam_invest'),
+                style: _ts(11.sp, FontWeight.w700, fg),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  /// `is_enrolled` → "Invested" (opens My Investments) instead of Invest.
-  Widget _actionButton() {
-    final invested = plan.isEnrolled;
-    return InkWell(
-      onTap: invested
-          ? () => Get.toNamed(
-                Routes.PMAM_MY_INVESTMENT,
-                arguments: {'managerCode': plan.managerCode},
-              )
-          : _openProfile,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(vertical: 8.h),
-        decoration: BoxDecoration(
-          color: invested ? AppColors.green : AppColors.primary,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        alignment: Alignment.center,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              invested ? Icons.check_circle_rounded : Icons.trending_up_rounded,
-              size: 14.sp,
-              color: AppColors.onColoredBackground,
-            ),
-            SizedBox(width: 6.w),
-            Text(
-              invested
-                  ? TranslationUtils.tr('pmam_invested')
-                  : TranslationUtils.tr('pmam_invest'),
-              style: AppTextStyles.bodyText.copyWith(
-                color: AppColors.onColoredBackground,
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+// ── Small building blocks ──────────────────────────────────────────────────
+
+class _GlowCircle extends StatelessWidget {
+  const _GlowCircle({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: 0.08),
       ),
     );
   }
+}
 
-  Widget _metric(
-    String label,
-    String value,
-    Color valueColor, {
-    bool bold = false,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.sub,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String sub;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 6.w),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 11.sp, color: color.withValues(alpha: 0.85)),
+              SizedBox(width: 3.w),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    value,
+                    style: _ts(13.5.sp, FontWeight.w800, color),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 2.h),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: _ts(9.sp, FontWeight.w600, color.withValues(alpha: 0.85)),
+          ),
+          Text(
+            sub,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: _ts(8.sp, FontWeight.w500, color.withValues(alpha: 0.6)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroDivider extends StatelessWidget {
+  const _HeroDivider({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return VerticalDivider(
+      width: 1,
+      thickness: 1,
+      indent: 4.h,
+      endIndent: 4.h,
+      color: color.withValues(alpha: 0.18),
+    );
+  }
+}
+
+class _ManagerAvatar extends StatelessWidget {
+  const _ManagerAvatar({required this.initials, required this.size});
+
+  final String initials;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.32),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary.withValues(alpha: 0.22),
+            AppColors.primary.withValues(alpha: 0.06),
+          ],
+        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+      ),
+      child: Text(
+        initials,
+        style: _ts(size * 0.34, FontWeight.w800, AppColors.primary),
+      ),
+    );
+  }
+}
+
+/// Risk label with a 4-step signal meter for the `risk_score`.
+class _RiskBadge extends StatelessWidget {
+  const _RiskBadge({
+    required this.score,
+    required this.label,
+    required this.color,
+  });
+
+  final int score;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(7.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < 4; i++)
+                Container(
+                  width: 2.5.w,
+                  height: (3 + i * 2).h,
+                  margin: EdgeInsetsDirectional.only(end: 1.5.w),
+                  decoration: BoxDecoration(
+                    color: i < score ? color : color.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(1.r),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(width: 4.w),
+          Text(
+            label,
+            style: _ts(8.5.sp, FontWeight.w800, color, letterSpacing: 0.3),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActiveTag extends StatelessWidget {
+  const _ActiveTag({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: AppTextStyles.bodyText.copyWith(
-            fontSize: 9.sp,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textGrey,
-            letterSpacing: 0.4,
+        Container(
+          width: 6.w,
+          height: 6.w,
+          decoration: BoxDecoration(
+            color: AppColors.green,
+            shape: BoxShape.circle,
           ),
         ),
-        SizedBox(height: 2.h),
+        SizedBox(width: 5.w),
         Text(
-          value,
-          style: AppTextStyles.bodyText.copyWith(
-            fontSize: 13.sp,
-            fontWeight: bold ? FontWeight.w800 : FontWeight.w700,
-            color: valueColor,
-          ),
+          text,
+          maxLines: 1,
+          style: _ts(9.5.sp, FontWeight.w500, AppColors.textGrey),
         ),
       ],
     );
   }
 }
+
+class _GainPanel extends StatelessWidget {
+  const _GainPanel({
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.gain,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+  final double gain;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _ts(9.sp, FontWeight.w600, AppColors.textGrey),
+          ),
+          SizedBox(height: 1.h),
+          Row(
+            children: [
+              Icon(
+                gain > 0
+                    ? Icons.trending_up_rounded
+                    : gain < 0
+                    ? Icons.trending_down_rounded
+                    : Icons.trending_flat_rounded,
+                size: 14.sp,
+                color: color,
+              ),
+              SizedBox(width: 4.w),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(value, style: _ts(14.sp, FontWeight.w800, color)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatRow extends StatelessWidget {
+  const _StatRow({
+    required this.label,
+    required this.value,
+    required this.color,
+    this.bold = false,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 2,
+            style: _ts(
+              8.5.sp,
+              FontWeight.w600,
+              AppColors.textGrey,
+              letterSpacing: 0.3,
+            ),
+          ),
+        ),
+        SizedBox(width: 6.w),
+        Text(
+          value,
+          style: _ts(11.sp, bold ? FontWeight.w800 : FontWeight.w700, color),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetricCell extends StatelessWidget {
+  const _MetricCell({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4.w),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            style: _ts(
+              8.5.sp,
+              FontWeight.w600,
+              AppColors.textGrey,
+              letterSpacing: 0.3,
+              height: 1.2,
+            ),
+          ),
+          SizedBox(height: 4.h),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, style: _ts(13.sp, FontWeight.w800, color)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetricDivider extends StatelessWidget {
+  const _MetricDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return VerticalDivider(
+      width: 1,
+      thickness: 1,
+      indent: 4,
+      endIndent: 4,
+      color: AppColors.divider,
+    );
+  }
+}
+
+class _FeeChip extends StatelessWidget {
+  const _FeeChip({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(7.r),
+      ),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text:
+                  '${TranslationUtils.tr('pmam_explore_managers_screen_fee')} ',
+              style: _ts(9.5.sp, FontWeight.w500, AppColors.textGrey),
+            ),
+            TextSpan(
+              text: value,
+              style: _ts(9.5.sp, FontWeight.w800, AppColors.primary),
+            ),
+          ],
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+}
+
+class _InvestorsTag extends StatelessWidget {
+  const _InvestorsTag({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.group_rounded, size: 12.sp, color: AppColors.textGrey),
+        SizedBox(width: 3.w),
+        Text(
+          '$count',
+          style: _ts(10.sp, FontWeight.w700, AppColors.textPrimary),
+        ),
+      ],
+    );
+  }
+}
+
+TextStyle _ts(
+  double size,
+  FontWeight weight,
+  Color color, {
+  double? height,
+  double? letterSpacing,
+}) => AppTextStyles.bodyText.copyWith(
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  height: height,
+  letterSpacing: letterSpacing,
+);
 
 String _fmtMoney(double v, {bool compact = false}) {
   if (compact) {
