@@ -286,8 +286,8 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
       Get.snackbar(
         TranslationUtils.tr('general_not_available'),
         TranslationUtils.tr('pmam_no_active_plans_to_invest'),
-        backgroundColor: Colors.orange,
-        colorText: AppColors.onColoredBackground,
+        backgroundColor: AppColors.warning,
+        colorText: AppColors.pureWhite,
       );
       return;
     }
@@ -562,17 +562,14 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                                       border: Border.all(
                                         color: AppColors.border,
                                       ),
-                                      color: AppColors.onColoredBackground,
+                                      color: AppColors.textFieldBg,
                                     ),
                                     child: Text(
                                       '$planName - ${commission.toStringAsFixed(2)}% ${TranslationUtils.tr('general_commission')}',
                                       style: AppTextStyles.bodyText.copyWith(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w500,
-                                        color:
-                                            AppColors.isDarkMode
-                                                ? AppColors.pureBlack
-                                                : AppColors.textPrimaryLight,
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -940,9 +937,8 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                                   child: ElevatedButton(
                                     onPressed: canInvest ? submit : null,
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.textPrimary,
-                                      disabledBackgroundColor: AppColors
-                                          .textPrimary
+                                      backgroundColor: AppColors.primary,
+                                      disabledBackgroundColor: AppColors.primary
                                           .withValues(alpha: 0.4),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(
@@ -960,7 +956,9 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                                               height: 18.h,
                                               child: CommonLoadingWidget(
                                                 size: 18,
-                                                color: AppColors.card,
+                                                color:
+                                                    AppColors
+                                                        .onColoredBackground,
                                               ),
                                             )
                                             : Text(
@@ -970,11 +968,8 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                                               style: AppTextStyles.bodyText
                                                   .copyWith(
                                                     color:
-                                                        AppColors.isDarkMode
-                                                            ? AppColors
-                                                                .pureBlack
-                                                            : AppColors
-                                                                .onColoredBackground,
+                                                        AppColors
+                                                            .onColoredBackground,
                                                     fontSize: 14.sp,
                                                     fontWeight: FontWeight.w700,
                                                   ),
@@ -1062,11 +1057,13 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final showContent = !_loadingProfile && _profile.isNotEmpty;
+    final description = _summary.description;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         scrolledUnderElevation: 0,
-        backgroundColor: AppColors.card,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: AppSvgBackButton(
@@ -1076,25 +1073,31 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
         ),
         title: Text(
           TranslationUtils.tr('pmam_fund_manager_view_fund_manager'),
-          style: AppTextStyles.bodyText.copyWith(
-            color: AppColors.textPrimary,
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w700,
-          ),
+          style: _ts(16.sp, FontWeight.w800, AppColors.textPrimary),
         ),
       ),
+      bottomNavigationBar: showContent ? _buildInvestBar() : null,
       body:
           _loadingProfile
-              ? Center(child: CircularProgressIndicator())
+              ? Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              )
               : _profile.isEmpty
               ? _buildEmpty()
               : RefreshIndicator(
+                color: AppColors.primary,
                 onRefresh: _loadProfile,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 24.h),
+                  padding: EdgeInsets.fromLTRB(12.w, 6.h, 12.w, 16.h),
                   children: [
-                    _buildTopCard(),
+                    _buildHeroCard(),
+                    SizedBox(height: 10.h),
+                    _buildStatsGrid(),
+                    if (description.isNotEmpty) ...[
+                      SizedBox(height: 10.h),
+                      _buildAboutCard(description),
+                    ],
                     if (_planError.isNotEmpty) ...[
                       SizedBox(height: 10.h),
                       _buildPlanErrorBanner(),
@@ -1111,137 +1114,121 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
     );
   }
 
-  Widget _buildTopCard() {
-    final name = (_profile['manager_name'] ?? '—').toString();
-    final since = (_profile['member_since'] ?? '').toString();
+  ({
+    double profit,
+    double pnl,
+    double aum,
+    int investors,
+    double commission,
+    double minInv,
+    String risk,
+    double drawdown,
+    String description,
+  })
+  get _summary {
     final s =
         (_profile['performance_summary'] is Map)
             ? Map<String, dynamic>.from(_profile['performance_summary'] as Map)
             : <String, dynamic>{};
+    final plan = _selectedPlan;
+    final perf = plan?['performance'];
+    final risk =
+        (plan?['risk_information'] ?? TranslationUtils.tr('pmam_risk_1_title'))
+            .toString();
+    return (
+      profit: _num(s['total_profit']),
+      pnl: _num(s['total_pnl_value']),
+      aum: _num(_profile['total_aum']),
+      investors: _num(_profile['total_investors']).toInt(),
+      commission: _num(plan?['commission_percentage']),
+      minInv: _num(plan?['minimum_investment']),
+      risk: risk.isNotEmpty ? risk : TranslationUtils.tr('pmam_moderate_risk'),
+      drawdown: perf is Map ? _num(perf['max_drawdown']) : 0,
+      description: (plan?['strategy_description'] ?? '').toString(),
+    );
+  }
 
-    final profit = _num(s['total_profit']);
-    final pnl = _num(s['total_pnl_value']);
-    final aum = _num(_profile['total_aum']);
-    final investors = _num(_profile['total_investors']).toInt();
+  // ── Hero ────────────────────────────────────────────────────────────────
 
-    double commission = 0;
-    double minInv = 0;
-    String risk = TranslationUtils.tr('pmam_risk_1_title');
-    double drawdown = 0;
-    String description = '';
-
-    if (_selectedPlan != null) {
-      commission = _num(_selectedPlan!['commission_percentage']);
-      minInv = _num(_selectedPlan!['minimum_investment']);
-      risk =
-          (_selectedPlan!['risk_information'] ??
-                  TranslationUtils.tr('pmam_risk_1_title'))
-              .toString();
-      description = (_selectedPlan!['strategy_description'] ?? '').toString();
-      if (_selectedPlan!['performance'] is Map) {
-        drawdown = _num(_selectedPlan!['performance']['max_drawdown']);
-      }
-    }
-
-    final hasInvestment = _hasInvestment;
+  Widget _buildHeroCard() {
+    final s = _summary;
+    final name = (_profile['manager_name'] ?? '—').toString();
+    final planName = (_selectedPlan?['plan_name'] ?? '').toString().trim();
+    final since = (_profile['member_since'] ?? '').toString();
+    final fg = AppColors.onColoredBackground;
+    final soft = fg.withValues(alpha: 0.75);
 
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(18.r),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary,
+            Color.lerp(AppColors.primary, AppColors.pureBlack, 0.35)!,
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.2),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
+          PositionedDirectional(
+            top: -50.w,
+            end: -30.w,
+            child: _GlowCircle(size: 130.w, color: fg),
+          ),
           Padding(
             padding: EdgeInsets.all(12.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: 50.w,
-                      height: 50.h,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          PositionedDirectional(
-                            start: 3.w,
-                            top: 1.h,
-                            child: CircleAvatar(
-                              radius: 22.r,
-                              backgroundColor: AppColors.chipSurface,
-                              child: Text(
-                                _initials,
-                                style: AppTextStyles.bodyText.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16.sp,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppColors.card,
-                              ),
-                              padding: EdgeInsets.all(1),
-                              child: Icon(
-                                Icons.check_circle,
-                                size: 14.sp,
-                                color: const Color(0xFF10B981),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _HeroAvatar(initials: _initials, color: fg),
                     SizedBox(width: 10.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            name,
-                            maxLines: 1,
+                            (planName.isNotEmpty ? planName : name)
+                                .toUpperCase(),
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.bodyText.copyWith(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                            ),
+                            style: _ts(15.sp, FontWeight.w800, fg, height: 1.2),
                           ),
-                          SizedBox(height: 4.h),
+                          if (planName.isNotEmpty) ...[
+                            SizedBox(height: 2.h),
+                            Text(
+                              TranslationUtils.trArgs('pmam_by_manager', {
+                                'name': name,
+                              }),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _ts(11.sp, FontWeight.w600, soft),
+                            ),
+                          ],
+                          SizedBox(height: 6.h),
                           Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 6.w,
-                            runSpacing: 2.h,
+                            runSpacing: 4.h,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 6.w,
-                                  vertical: 2.h,
+                              _GlassChip(
+                                icon: Icons.verified_rounded,
+                                text: TranslationUtils.tr(
+                                  'pmam_fund_manager_caps',
                                 ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.chipSurface,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  TranslationUtils.tr('pmam_fund_manager_caps'),
-                                  style: AppTextStyles.bodyText.copyWith(
-                                    fontSize: 9.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
+                                color: fg,
                               ),
                               Text(
                                 since.isNotEmpty
@@ -1252,220 +1239,136 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                                     : TranslationUtils.tr(
                                       'pmam_verified_manager',
                                     ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.bodyText.copyWith(
-                                  fontSize: 10.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.textGrey,
-                                ),
+                                style: _ts(10.sp, FontWeight.w500, soft),
                               ),
                             ],
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(width: 8.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 7.w,
-                        vertical: 3.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.shield,
-                            size: 11.sp,
-                            color: const Color(0xFFD97706),
-                          ),
-                          SizedBox(width: 3.w),
-                          Text(
-                            risk.isNotEmpty
-                                ? risk
-                                : TranslationUtils.tr('pmam_moderate_risk'),
-                            style: AppTextStyles.bodyText.copyWith(
-                              fontSize: 9.sp,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFFD97706),
-                            ),
-                          ),
-                        ],
-                      ),
+                    SizedBox(width: 6.w),
+                    _GlassChip(
+                      icon: Icons.shield_rounded,
+                      text: s.risk,
+                      color: fg,
                     ),
                   ],
                 ),
                 SizedBox(height: 10.h),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (!hasInvestment) {
-                        _showInvestSheet(context);
-                      } else {
-                        Get.toNamed(
-                          Routes.PMAM_MY_INVESTMENT,
-                          arguments: {'managerCode': _managerCode},
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          hasInvestment
-                              ? const Color(0xFF10B981)
-                              : AppColors.textPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                Divider(height: 1, color: fg.withValues(alpha: 0.18)),
+                SizedBox(height: 10.h),
+                IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _HeroFigure(
+                          label: TranslationUtils.tr('pmam_gain_caps'),
+                          value: '${s.profit.toStringAsFixed(1)}%',
+                          positive: s.profit >= 0,
+                          color: fg,
+                        ),
                       ),
-                      padding: EdgeInsets.symmetric(vertical: 8.h),
-                      minimumSize: const Size(0, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(
-                      hasInvestment
-                          ? TranslationUtils.tr('pmam_my_investment')
-                          : TranslationUtils.tr(
-                            'pmam_manager_detail_screen_invest_now',
-                          ),
-                      style: AppTextStyles.bodyText.copyWith(
-                        color:
-                            AppColors.isDarkMode
-                                ? AppColors.pureBlack
-                                : AppColors.onColoredBackground,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.sp,
+                      VerticalDivider(
+                        width: 20.w,
+                        thickness: 1,
+                        color: fg.withValues(alpha: 0.18),
                       ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Text(
-                    '${TranslationUtils.tr('pmam_manager_detail_screen_min_investment')} \$${minInv.toStringAsFixed(0)}',
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 9.sp,
-                      color: AppColors.textGrey,
-                    ),
+                      Expanded(
+                        child: _HeroFigure(
+                          label: TranslationUtils.tr('pmam_total_pnl_caps'),
+                          value: _money(s.pnl),
+                          positive: s.pnl >= 0,
+                          color: fg,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE5E7EB)),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+        ],
+      ),
+    );
+  }
+
+  // ── Key stats ───────────────────────────────────────────────────────────
+
+  Widget _buildStatsGrid() {
+    final s = _summary;
+    return _SectionCard(
+      padding: EdgeInsets.symmetric(vertical: 4.h),
+      child: Column(
+        children: [
+          IntrinsicHeight(
             child: Row(
               children: [
-                _buildTopMetric(
-                  TranslationUtils.tr('pmam_gain_caps'),
-                  '${profit.toStringAsFixed(1)}%',
-                  profit >= 0
-                      ? const Color(0xFF10B981)
-                      : const Color(0xFFEF4444),
+                _StatTile(
+                  label: TranslationUtils.tr('pmam_total_aum_caps'),
+                  value: _money(s.aum),
                 ),
-                _buildMetricDivider(),
-                _buildTopMetric(
-                  TranslationUtils.tr('pmam_total_pnl_caps'),
-                  _money(pnl),
-                  pnl >= 0 ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                const _StatDivider(),
+                _StatTile(
+                  label: TranslationUtils.tr('pmam_investors_caps'),
+                  value: '${s.investors}',
                 ),
-                _buildMetricDivider(),
-                _buildTopMetric(
-                  TranslationUtils.tr('pmam_total_aum_caps'),
-                  _money(aum),
-                  AppColors.textPrimary,
-                ),
-                _buildMetricDivider(),
-                _buildTopMetric(
-                  TranslationUtils.tr('pmam_investors_caps'),
-                  '$investors',
-                  AppColors.textPrimary,
-                ),
-                _buildMetricDivider(),
-                _buildTopMetric(
-                  TranslationUtils.tr('pmam_commission_caps'),
-                  '${commission.toStringAsFixed(2)}%',
-                  AppColors.textPrimary,
-                ),
-                _buildMetricDivider(),
-                _buildTopMetric(
-                  TranslationUtils.tr('trader_details_screen_floating_profit'),
-                  '\$0',
-                  const Color(0xFF10B981),
-                ),
-                _buildMetricDivider(),
-                _buildTopMetric(
-                  TranslationUtils.tr('pmam_max_drawdown_caps'),
-                  '-${drawdown.toStringAsFixed(2)}%',
-                  const Color(0xFFEF4444),
+                const _StatDivider(),
+                _StatTile(
+                  label: TranslationUtils.tr('pmam_commission_caps'),
+                  value: '${s.commission.toStringAsFixed(2)}%',
                 ),
               ],
             ),
           ),
-          if (description.isNotEmpty) ...[
-            const Divider(height: 1, color: Color(0xFFE5E7EB)),
-            Padding(
-              padding: EdgeInsets.all(12.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    TranslationUtils.tr('general_description').toUpperCase(),
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textGrey,
-                      letterSpacing: 0.5,
-                    ),
+          Divider(
+            height: 1,
+            indent: 12.w,
+            endIndent: 12.w,
+            color: AppColors.divider,
+          ),
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                _StatTile(
+                  label: TranslationUtils.tr(
+                    'trader_details_screen_floating_profit',
                   ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    description,
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                    softWrap: true,
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 13.sp,
-                      height: 1.4,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
+                  value: '\$0',
+                  valueColor: AppColors.green,
+                ),
+                const _StatDivider(),
+                _StatTile(
+                  label: TranslationUtils.tr('pmam_max_drawdown_caps'),
+                  value: '-${s.drawdown.toStringAsFixed(2)}%',
+                  valueColor: AppColors.error,
+                ),
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTopMetric(String label, String value, Color valueColor) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+  Widget _buildAboutCard(String description) {
+    return _SectionCard(
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: AppTextStyles.bodyText.copyWith(
-              fontSize: 9.sp,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textGrey,
-              letterSpacing: 0.5,
-            ),
+          _SectionHeader(
+            icon: Icons.notes_rounded,
+            title: TranslationUtils.tr('general_description'),
           ),
-          SizedBox(height: 2.h),
+          SizedBox(height: 8.h),
           Text(
-            value,
-            style: AppTextStyles.bodyText.copyWith(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w800,
-              color: valueColor,
+            description,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: _ts(
+              12.sp,
+              FontWeight.w400,
+              AppColors.textPrimary,
+              height: 1.45,
             ),
           ),
         ],
@@ -1473,8 +1376,104 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
     );
   }
 
-  Widget _buildMetricDivider() {
-    return Container(width: 1, height: 30.h, color: AppColors.border);
+  // ── Sticky invest bar ───────────────────────────────────────────────────
+
+  Widget _buildInvestBar() {
+    final hasInvestment = _hasInvestment;
+    final fg =
+        hasInvestment ? AppColors.pureWhite : AppColors.onColoredBackground;
+    final minLabel = TranslationUtils.tr(
+      'pmam_manager_detail_screen_min_investment',
+    ).replaceAll(RegExp(r'[:：]\s*$'), '');
+    final radius = BorderRadius.circular(14.r);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        border: Border(top: BorderSide(color: AppColors.divider)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 8.h),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      minLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _ts(9.5.sp, FontWeight.w500, AppColors.textGrey),
+                    ),
+                    SizedBox(height: 1.h),
+                    Text(
+                      '\$${_summary.minInv.toStringAsFixed(0)}',
+                      style: _ts(16.sp, FontWeight.w800, AppColors.textPrimary),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Material(
+                color: hasInvestment ? AppColors.green : AppColors.primary,
+                borderRadius: radius,
+                child: InkWell(
+                  borderRadius: radius,
+                  onTap: () {
+                    if (!hasInvestment) {
+                      _showInvestSheet(context);
+                    } else {
+                      Get.toNamed(
+                        Routes.PMAM_MY_INVESTMENT,
+                        arguments: {'managerCode': _managerCode},
+                      );
+                    }
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 18.w,
+                      vertical: 10.h,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          hasInvestment
+                              ? Icons.pie_chart_rounded
+                              : Icons.trending_up_rounded,
+                          size: 16.sp,
+                          color: fg,
+                        ),
+                        SizedBox(width: 6.w),
+                        Text(
+                          hasInvestment
+                              ? TranslationUtils.tr('pmam_my_investment')
+                              : TranslationUtils.tr(
+                                'pmam_manager_detail_screen_invest_now',
+                              ),
+                          style: _ts(13.sp, FontWeight.w800, fg),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   static const List<String> _chartRanges = [
@@ -1512,7 +1511,8 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
     final rangeStart =
         rangeDays == null
             ? closedTrades.first.$1
-            : DateTime.now().subtract(Duration(days: rangeDays));
+            // Anchor to the latest trade so an idle manager still has a chart.
+            : closedTrades.last.$1.subtract(Duration(days: rangeDays));
     final inRange = closedTrades.where((t) => !t.$1.isBefore(rangeStart));
     if (inRange.isEmpty) return [];
 
@@ -1535,71 +1535,58 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
   }
 
   Widget _buildPerformanceChart() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      padding: EdgeInsets.all(12.w),
+    return _SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                TranslationUtils.tr('portfolio_performance'),
-                style: AppTextStyles.bodyText.copyWith(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children:
-                      _chartRanges.map((range) {
-                        final isSelected = range == _chartRange;
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => setState(() => _chartRange = range),
-                          child: Container(
-                            margin: EdgeInsetsDirectional.only(start: 3.w),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 7.w,
-                              vertical: 3.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isSelected
-                                      ? AppColors.textPrimary
-                                      : AppColors.chipSurface,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              range,
-                              style: AppTextStyles.bodyText.copyWith(
-                                fontSize: 9.sp,
-                                fontWeight: FontWeight.bold,
-                                color:
-                                    isSelected
-                                        ? AppColors.isDarkMode
-                                            ? AppColors.pureBlack
-                                            : Colors.white
-                                        : AppColors.textGrey,
-                              ),
-                            ),
+          _SectionHeader(
+            icon: Icons.insights_rounded,
+            title: TranslationUtils.tr('portfolio_performance'),
+          ),
+          SizedBox(height: 10.h),
+          Container(
+            padding: EdgeInsets.all(2.w),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Row(
+              children: [
+                for (final range in _chartRanges)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _chartRange = range),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        padding: EdgeInsets.symmetric(vertical: 5.h),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color:
+                              range == _chartRange
+                                  ? AppColors.primary
+                                  : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Text(
+                          range,
+                          style: _ts(
+                            10.sp,
+                            FontWeight.w700,
+                            range == _chartRange
+                                ? AppColors.onColoredBackground
+                                : AppColors.textGrey,
                           ),
-                        );
-                      }).toList(),
-                ),
-              ),
-            ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
           SizedBox(height: 12.h),
-          SizedBox(height: 180.h, child: _buildPerformanceChartBody()),
+          SizedBox(height: 160.h, child: _buildPerformanceChartBody()),
         ],
       ),
     );
@@ -1607,19 +1594,28 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
 
   Widget _buildPerformanceChartBody() {
     if (_loadingTrades) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
     final spots = _buildPnlSpots();
     if (spots.length < 2) {
       return Center(
-        child: Text(
-          TranslationUtils.tr(
-            'master_dashboard_overview_tab_no_performance_data_for_this_range',
-          ),
-          style: AppTextStyles.bodyText.copyWith(
-            fontSize: 11.sp,
-            color: AppColors.textGrey,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.ssid_chart_rounded,
+              size: 32.sp,
+              color: AppColors.textGreyLight,
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              TranslationUtils.tr(
+                'master_dashboard_overview_tab_no_performance_data_for_this_range',
+              ),
+              textAlign: TextAlign.center,
+              style: _ts(11.sp, FontWeight.w500, AppColors.textGrey),
+            ),
+          ],
         ),
       );
     }
@@ -1654,7 +1650,11 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
           drawVerticalLine: false,
           horizontalInterval: yInterval,
           getDrawingHorizontalLine: (value) {
-            return FlLine(color: AppColors.chipSurface, strokeWidth: 1);
+            return FlLine(
+              color: AppColors.divider,
+              strokeWidth: 1,
+              dashArray: const [4, 4],
+            );
           },
         ),
         titlesData: FlTitlesData(
@@ -1682,14 +1682,16 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
             sideTitles: SideTitles(
               showTitles: true,
               interval: yInterval,
-              reservedSize: 44,
+              reservedSize: 48,
               getTitlesWidget: (value, meta) {
+                // Edge labels collide with the padded min/max gridlines.
+                if (value == meta.min || value == meta.max) {
+                  return const SizedBox.shrink();
+                }
                 return Text(
                   _money(value),
-                  style: AppTextStyles.bodyText.copyWith(
-                    color: AppColors.textGreyLight,
-                    fontSize: 9.sp,
-                  ),
+                  maxLines: 1,
+                  style: _ts(9.sp, FontWeight.w500, AppColors.textGreyLight),
                 );
               },
             ),
@@ -1699,13 +1701,22 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
         lineBarsData: [
           LineChartBarData(
             spots: spots,
-            color: AppColors.textPrimary,
-            barWidth: 2,
+            color: AppColors.primary,
+            barWidth: 2.5,
+            isCurved: true,
+            preventCurveOverShooting: true,
             isStrokeCapRound: true,
             dotData: const FlDotData(show: false),
             belowBarData: BarAreaData(
               show: true,
-              color: AppColors.textPrimary.withValues(alpha: 0.05),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.primary.withValues(alpha: 0.25),
+                  AppColors.primary.withValues(alpha: 0.0),
+                ],
+              ),
             ),
           ),
         ],
@@ -1718,397 +1729,126 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
       padding: EdgeInsets.only(top: 8.0),
       child: Text(
         text,
-        style: AppTextStyles.bodyText.copyWith(
-          color: AppColors.textGreyLight,
-          fontSize: 9.sp,
-        ),
+        style: _ts(9.sp, FontWeight.w500, AppColors.textGreyLight),
       ),
     );
   }
 
   Widget _buildOpenPositionsSection() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
+    final visible =
+        _showAllOpenPositions
+            ? _openPositions.length
+            : (_openPositions.length > 5 ? 5 : _openPositions.length);
+    return _SectionCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 8.h),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  TranslationUtils.tr('dashboard_open_positions'),
-                  style: AppTextStyles.bodyText.copyWith(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    TranslationUtils.trArgs('pmam_count_live', {
-                      'count': '${_openPositions.length}',
-                    }),
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF10B981),
-                    ),
-                  ),
-                ),
-              ],
+            padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 4.h),
+            child: _SectionHeader(
+              icon: Icons.radar_rounded,
+              title: TranslationUtils.tr('dashboard_open_positions'),
+              trailing: _CountPill(
+                text: TranslationUtils.trArgs('pmam_count_live', {
+                  'count': '${_openPositions.length}',
+                }),
+                color: AppColors.green,
+                live: true,
+              ),
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE5E7EB)),
           if (_loadingOpen)
-            Padding(
-              padding: EdgeInsets.all(16.h),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const _ListLoading()
           else if (_openPositions.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(16.h),
-              child: Center(
-                child: Text(
-                  TranslationUtils.tr(
-                    'pmam_fund_manager_view_no_open_positions',
-                  ),
-                  style: AppTextStyles.bodyText.copyWith(
-                    fontSize: 12.sp,
-                    color: AppColors.textGrey,
-                  ),
-                ),
+            _ListNote(
+              icon: Icons.hourglass_empty_rounded,
+              text: TranslationUtils.tr(
+                'pmam_fund_manager_view_no_open_positions',
               ),
             )
           else ...[
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: _colHeader(
-                      TranslationUtils.tr('meta_watchlist_symbol'),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: _colHeader(TranslationUtils.tr('common_type')),
-                  ),
-                  Expanded(
-                    flex: 3,
-                    child: _colHeader(
-                      TranslationUtils.tr('scratch_card_screen_lot'),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: _colHeader(
-                      TranslationUtils.tr('trading_order_open_price'),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: _colHeader(TranslationUtils.tr('open_time')),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1, color: Color(0xFFE5E7EB)),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount:
-                  _showAllOpenPositions
-                      ? _openPositions.length
-                      : (_openPositions.length > 5 ? 5 : _openPositions.length),
-              separatorBuilder:
-                  (_, _) => const Divider(height: 1, color: Color(0xFFE5E7EB)),
-              itemBuilder: (context, index) {
-                final p = _openPositions[index];
-                final symbol = (p['symbol'] ?? '—').toString();
-                final type = (p['type'] ?? 0).toString();
-                final isBuy = type == '0' || type.toLowerCase() == 'buy';
-                final lot = _num(p['lot_size']);
-                final openPrice = (p['open_price'] ?? '—').toString();
-                final openTime = (p['open_time'] ?? '—').toString();
-                return Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 6.h,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          symbol,
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6.w,
-                            vertical: 2.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: (isBuy
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFFEF4444))
-                                .withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            isBuy ? 'BUY' : 'SELL',
-                            style: AppTextStyles.bodyText.copyWith(
-                              fontSize: 9.sp,
-                              fontWeight: FontWeight.w700,
-                              color:
-                                  isBuy
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFFEF4444),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          TranslationUtils.trArgs('pmam_lot_suffix', {
-                            'lots': lot.toStringAsFixed(2),
-                          }),
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 10.sp,
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          openPrice,
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 10.sp,
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          openTime.length > 10
-                              ? openTime.substring(0, 10)
-                              : openTime,
-                          style: AppTextStyles.bodyText.copyWith(
-                            fontSize: 10.sp,
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            if (_openPositions.length > 5 && !_showAllOpenPositions) ...[
-              const Divider(height: 1, color: Color(0xFFE5E7EB)),
-              InkWell(
-                onTap: () {
-                  setState(() {
-                    _showAllOpenPositions = true;
-                  });
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(12.w),
-                  alignment: Alignment.center,
-                  child: Text(
-                    TranslationUtils.tr('pmam_fund_manager_view_view_all'),
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
+            for (var i = 0; i < visible; i++) ...[
+              if (i > 0) const _TileDivider(),
+              _openPositionTile(_openPositions[i]),
             ],
+            if (_openPositions.length > 5 && !_showAllOpenPositions)
+              _ViewAllButton(
+                onTap: () => setState(() => _showAllOpenPositions = true),
+              ),
           ],
+          SizedBox(height: 8.h),
         ],
       ),
+    );
+  }
+
+  Widget _openPositionTile(Map<String, dynamic> p) {
+    final type = (p['type'] ?? 0).toString();
+    final isBuy = type == '0' || type.toLowerCase() == 'buy';
+    final lot = _num(p['lot_size']);
+    final openTime = (p['open_time'] ?? '—').toString();
+    return _TradeTile(
+      symbol: (p['symbol'] ?? '—').toString(),
+      isBuy: isBuy,
+      subtitle:
+          '${TranslationUtils.trArgs('pmam_lot_suffix', {'lots': lot.toStringAsFixed(2)})}'
+          '  ·  ${openTime.length > 10 ? openTime.substring(0, 10) : openTime}',
+      value: (p['open_price'] ?? '—').toString(),
+      valueColor: AppColors.textPrimary,
+      caption: TranslationUtils.tr('trading_order_open_price'),
     );
   }
 
   Widget _buildTradeHistory() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
+    final visible =
+        _showAllTrades
+            ? _trades.length
+            : (_trades.length > 5 ? 5 : _trades.length);
+    return _SectionCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 8.h),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  TranslationUtils.tr('my_clients_screen_trade_history'),
-                  style: AppTextStyles.bodyText.copyWith(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-                  decoration: BoxDecoration(
-                    color: AppColors.chipSurface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    TranslationUtils.trArgs('pmam_count_trades', {
-                      'count': '${_trades.length}',
-                    }),
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textGrey,
-                    ),
-                  ),
-                ),
-              ],
+            padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 4.h),
+            child: _SectionHeader(
+              icon: Icons.history_rounded,
+              title: TranslationUtils.tr('my_clients_screen_trade_history'),
+              trailing: _CountPill(
+                text: TranslationUtils.trArgs('pmam_count_trades', {
+                  'count': '${_trades.length}',
+                }),
+                color: AppColors.primary,
+              ),
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE5E7EB)),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: _colHeader(
-                    TranslationUtils.tr('meta_watchlist_symbol'),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: _colHeader(TranslationUtils.tr('common_type')),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: _colHeader(TranslationUtils.tr('pmam_pnl')),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: _colHeader(
-                    TranslationUtils.tr(
-                      'pmam_investor_portal_screen_close_time',
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: _colHeader(
-                    TranslationUtils.tr('bonus_screen_duration'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: Color(0xFFE5E7EB)),
           if (_loadingTrades)
-            Padding(
-              padding: EdgeInsets.all(16.h),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const _ListLoading()
           else if (_trades.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(16.h),
-              child: Center(
-                child: Text(
-                  TranslationUtils.tr(
-                    'pmam_fund_manager_view_no_trades_available',
-                  ),
-                ),
+            _ListNote(
+              icon: Icons.receipt_long_rounded,
+              text: TranslationUtils.tr(
+                'pmam_fund_manager_view_no_trades_available',
               ),
             )
-          else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount:
-                  _showAllTrades
-                      ? _trades.length
-                      : (_trades.length > 5 ? 5 : _trades.length),
-              separatorBuilder:
-                  (context, index) =>
-                      const Divider(height: 1, color: Color(0xFFE5E7EB)),
-              itemBuilder: (context, index) {
-                final t = _trades[index];
-                return _buildTradeRow(t);
-              },
-            ),
-          if (_trades.length > 5 && !_showAllTrades) ...[
-            const Divider(height: 1, color: Color(0xFFE5E7EB)),
-            InkWell(
-              onTap: () {
-                setState(() {
-                  _showAllTrades = true;
-                });
-              },
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 8.h),
-                alignment: Alignment.center,
-                child: Text(
-                  TranslationUtils.tr('pmam_fund_manager_view_view_all'),
-                  style: AppTextStyles.bodyText.copyWith(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
+          else ...[
+            for (var i = 0; i < visible; i++) ...[
+              if (i > 0) const _TileDivider(),
+              _buildTradeRow(_trades[i]),
+            ],
+            if (_trades.length > 5 && !_showAllTrades)
+              _ViewAllButton(
+                onTap: () => setState(() => _showAllTrades = true),
               ),
-            ),
           ],
+          SizedBox(height: 8.h),
         ],
-      ),
-    );
-  }
-
-  Widget _colHeader(String text) {
-    return Text(
-      text,
-      style: AppTextStyles.bodyText.copyWith(
-        fontSize: 9.sp,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textGrey,
       ),
     );
   }
 
   Widget _buildTradeRow(Map<String, dynamic> t) {
-    final symbol = (t['symbol'] ?? '—').toString();
     final typeStr = (t['type'] ?? '').toString();
     final profit = _num(t['profit']);
     final closeTime = (t['close_time'] ?? '').toString();
@@ -2134,109 +1874,48 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
     final isBuy = typeStr.toLowerCase() == 'buy' || typeStr == '0';
     final isProfit = profit >= 0;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Text(
-              symbol,
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Row(
-              children: [
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                  decoration: BoxDecoration(
-                    color: (isBuy
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFFEF4444))
-                        .withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    isBuy ? 'BUY' : 'SELL',
-                    style: AppTextStyles.bodyText.copyWith(
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.w700,
-                      color:
-                          isBuy
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFFEF4444),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              isProfit
-                  ? '+\$${profit.toStringAsFixed(2)}'
-                  : '-\$${profit.abs().toStringAsFixed(2)}',
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w700,
-                color:
-                    isProfit
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFFEF4444),
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              closeTime.isNotEmpty ? closeTime : '-',
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 10.sp,
-                color: AppColors.textGrey,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              duration,
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 10.sp,
-                color: AppColors.textGrey,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return _TradeTile(
+      symbol: (t['symbol'] ?? '—').toString(),
+      isBuy: isBuy,
+      subtitle: closeTime.isNotEmpty ? closeTime : '-',
+      value:
+          isProfit
+              ? '+\$${profit.toStringAsFixed(2)}'
+              : '-\$${profit.abs().toStringAsFixed(2)}',
+      valueColor: isProfit ? AppColors.green : AppColors.error,
+      caption: duration,
+      captionIcon: Icons.timer_outlined,
     );
   }
 
   Widget _buildPlanErrorBanner() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      padding: EdgeInsetsDirectional.fromSTEB(12.w, 10.h, 6.w, 10.h),
       decoration: BoxDecoration(
         color: AppColors.error.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
-          Icon(Icons.error_outline, size: 16.sp, color: AppColors.error),
-          SizedBox(width: 8.w),
+          Container(
+            width: 32.w,
+            height: 32.w,
+            decoration: BoxDecoration(
+              color: AppColors.error.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.error_outline_rounded,
+              size: 17.sp,
+              color: AppColors.error,
+            ),
+          ),
+          SizedBox(width: 10.w),
           Expanded(
             child: Text(
               _planError,
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 11.sp,
-                color: AppColors.error,
-              ),
+              style: _ts(11.5.sp, FontWeight.w500, AppColors.error),
             ),
           ),
           TextButton(
@@ -2246,11 +1925,7 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                     : () => _loadPlanData(_selectedPlan!),
             child: Text(
               TranslationUtils.tr('common_retry'),
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
+              style: _ts(12.sp, FontWeight.w800, AppColors.primary),
             ),
           ),
         ],
@@ -2265,19 +1940,24 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.person_off_rounded,
-              size: 48.sp,
-              color: AppColors.textGreyLight,
+            Container(
+              width: 88.w,
+              height: 88.w,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.person_off_rounded,
+                size: 40.sp,
+                color: AppColors.primary,
+              ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 16.h),
             Text(
               TranslationUtils.tr('pmam_fund_manager_view_manager_not_found'),
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
+              textAlign: TextAlign.center,
+              style: _ts(16.sp, FontWeight.w800, AppColors.textPrimary),
             ),
             SizedBox(height: 6.h),
             Text(
@@ -2289,32 +1969,609 @@ class _PmamFundManagerViewScreenState extends State<PmamFundManagerViewScreen> {
                     'code': _managerCode,
                   }),
               textAlign: TextAlign.center,
-              style: AppTextStyles.bodyText.copyWith(
-                fontSize: 12.sp,
-                color: AppColors.textGrey,
+              style: _ts(
+                12.5.sp,
+                FontWeight.w400,
+                AppColors.textGrey,
+                height: 1.4,
               ),
             ),
             if (_managerCode.isNotEmpty) ...[
-              SizedBox(height: 12.h),
-              OutlinedButton.icon(
+              SizedBox(height: 20.h),
+              FilledButton.icon(
                 onPressed: _loadProfile,
-                icon: Icon(
-                  Icons.refresh,
-                  size: 16.sp,
-                  color: AppColors.primary,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onColoredBackground,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 22.w,
+                    vertical: 12.h,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
                 ),
+                icon: Icon(Icons.refresh_rounded, size: 18.sp),
                 label: Text(
                   TranslationUtils.tr('common_retry'),
-                  style: AppTextStyles.bodyText.copyWith(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                  style: _ts(
+                    13.sp,
+                    FontWeight.w800,
+                    AppColors.onColoredBackground,
                   ),
                 ),
               ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+TextStyle _ts(
+  double size,
+  FontWeight weight,
+  Color color, {
+  double? height,
+  double? letterSpacing,
+}) => AppTextStyles.bodyText.copyWith(
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  height: height,
+  letterSpacing: letterSpacing,
+);
+
+class _GlowCircle extends StatelessWidget {
+  const _GlowCircle({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color.withValues(alpha: 0.08),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroAvatar extends StatelessWidget {
+  const _HeroAvatar({required this.initials, required this.color});
+
+  final String initials;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = 44.w;
+    return SizedBox(
+      width: size + 2.w,
+      height: size + 2.w,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withValues(alpha: 0.16),
+              border: Border.all(
+                color: color.withValues(alpha: 0.45),
+                width: 1.5,
+              ),
+            ),
+            child: Text(initials, style: _ts(15.sp, FontWeight.w800, color)),
+          ),
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            child: Container(
+              padding: EdgeInsets.all(2.w),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.card,
+              ),
+              child: Icon(
+                Icons.verified_rounded,
+                size: 12.sp,
+                color: AppColors.green,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassChip extends StatelessWidget {
+  const _GlassChip({
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10.sp, color: color),
+          SizedBox(width: 3.w),
+          Text(
+            text,
+            style: _ts(8.5.sp, FontWeight.w700, color, letterSpacing: 0.3),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroFigure extends StatelessWidget {
+  const _HeroFigure({
+    required this.label,
+    required this.value,
+    required this.positive,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final bool positive;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = positive ? AppColors.green : AppColors.error;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _ts(
+            9.sp,
+            FontWeight.w700,
+            color.withValues(alpha: 0.75),
+            letterSpacing: 0.6,
+          ),
+        ),
+        SizedBox(height: 4.h),
+        Row(
+          children: [
+            Container(
+              width: 18.w,
+              height: 18.w,
+              decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+              child: Icon(
+                positive
+                    ? Icons.arrow_upward_rounded
+                    : Icons.arrow_downward_rounded,
+                size: 12.sp,
+                color: AppColors.pureWhite,
+              ),
+            ),
+            SizedBox(width: 6.w),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(value, style: _ts(18.sp, FontWeight.w800, color)),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.label, required this.value, this.valueColor});
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 9.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: _ts(
+                8.5.sp,
+                FontWeight.w700,
+                AppColors.textGrey,
+                letterSpacing: 0.4,
+              ),
+            ),
+            SizedBox(height: 3.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: _ts(
+                  13.sp,
+                  FontWeight.w800,
+                  valueColor ?? AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatDivider extends StatelessWidget {
+  const _StatDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return VerticalDivider(
+      width: 1,
+      thickness: 1,
+      indent: 8.h,
+      endIndent: 8.h,
+      color: AppColors.divider,
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.child, this.padding});
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: padding ?? EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.icon,
+    required this.title,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 24.w,
+          height: 24.w,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(7.r),
+          ),
+          child: Icon(icon, size: 13.sp, color: AppColors.primary),
+        ),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _ts(13.sp, FontWeight.w800, AppColors.textPrimary),
+          ),
+        ),
+        if (trailing != null) ...[SizedBox(width: 8.w), trailing!],
+      ],
+    );
+  }
+}
+
+class _CountPill extends StatelessWidget {
+  const _CountPill({
+    required this.text,
+    required this.color,
+    this.live = false,
+  });
+
+  final String text;
+  final Color color;
+  final bool live;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (live) ...[
+            Container(
+              width: 6.w,
+              height: 6.w,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            SizedBox(width: 5.w),
+          ],
+          Text(text, style: _ts(10.sp, FontWeight.w700, color)),
+        ],
+      ),
+    );
+  }
+}
+
+class _TradeTile extends StatelessWidget {
+  const _TradeTile({
+    required this.symbol,
+    required this.isBuy,
+    required this.subtitle,
+    required this.value,
+    required this.valueColor,
+    required this.caption,
+    this.captionIcon,
+  });
+
+  final String symbol;
+  final bool isBuy;
+  final String subtitle;
+  final String value;
+  final Color valueColor;
+  final String caption;
+  final IconData? captionIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = isBuy ? AppColors.green : AppColors.error;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+      child: Row(
+        children: [
+          Container(
+            width: 30.w,
+            height: 30.w,
+            decoration: BoxDecoration(
+              color: side.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(9.r),
+            ),
+            child: Icon(
+              isBuy ? Icons.north_east_rounded : Icons.south_east_rounded,
+              size: 15.sp,
+              color: side,
+            ),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        symbol,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _ts(
+                          12.5.sp,
+                          FontWeight.w800,
+                          AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 6.w),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 6.w,
+                        vertical: 1.5.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: side.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6.r),
+                      ),
+                      child: Text(
+                        isBuy ? 'BUY' : 'SELL',
+                        style: _ts(
+                          8.5.sp,
+                          FontWeight.w800,
+                          side,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _ts(9.5.sp, FontWeight.w500, AppColors.textGrey),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(value, style: _ts(12.5.sp, FontWeight.w800, valueColor)),
+              SizedBox(height: 2.h),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (captionIcon != null) ...[
+                    Icon(
+                      captionIcon,
+                      size: 11.sp,
+                      color: AppColors.textGreyLight,
+                    ),
+                    SizedBox(width: 3.w),
+                  ],
+                  Text(
+                    caption,
+                    style: _ts(10.sp, FontWeight.w500, AppColors.textGreyLight),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TileDivider extends StatelessWidget {
+  const _TileDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Divider(
+      height: 1,
+      thickness: 1,
+      indent: 52.w,
+      endIndent: 12.w,
+      color: AppColors.divider,
+    );
+  }
+}
+
+class _ViewAllButton extends StatelessWidget {
+  const _ViewAllButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 2.h),
+      child: Material(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10.r),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10.r),
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 8.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  TranslationUtils.tr('pmam_fund_manager_view_view_all'),
+                  style: _ts(12.sp, FontWeight.w800, AppColors.primary),
+                ),
+                SizedBox(width: 4.w),
+                Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18.sp,
+                  color: AppColors.primary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ListLoading extends StatelessWidget {
+  const _ListLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 24.h),
+      child: Center(
+        child: SizedBox(
+          width: 24.w,
+          height: 24.w,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: AppColors.primary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ListNote extends StatelessWidget {
+  const _ListNote({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
+      child: Column(
+        children: [
+          Container(
+            width: 38.w,
+            height: 38.w,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 18.sp, color: AppColors.textGreyLight),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: _ts(12.sp, FontWeight.w500, AppColors.textGrey),
+          ),
+        ],
       ),
     );
   }

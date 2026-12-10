@@ -100,7 +100,7 @@ class _CelestialMainShellState extends State<CelestialMainShell> {
 
   late final List<Widget> _screens = [
     CelestialWatchlistScreen(onSymbolTap: (_) => setState(() => _index = 1)),
-    const CelestialChartScreen(),
+    CelestialChartScreen(onOpenPositions: () => setState(() => _index = 2)),
     const CelestialTradeScreen(),
     CelestialHistoryScreen(
       key: _historyKey,

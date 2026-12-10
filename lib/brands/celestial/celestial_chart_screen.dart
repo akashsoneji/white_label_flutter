@@ -54,7 +54,9 @@ const _tfMap = {
 // ═════════════════════════════════════════════════════════════════════════════
 
 class CelestialChartScreen extends StatefulWidget {
-  const CelestialChartScreen({super.key});
+  const CelestialChartScreen({super.key, this.onOpenPositions});
+
+  final VoidCallback? onOpenPositions;
 
   @override
   State<CelestialChartScreen> createState() => _CelestialChartScreenState();
@@ -295,6 +297,7 @@ class _CelestialChartScreenState extends State<CelestialChartScreen>
                         .toString(),
             onSell: () => _placeOrder('sell'),
             onBuy: () => _placeOrder('buy'),
+            onOpenPositions: widget.onOpenPositions,
           ),
     );
   }

@@ -99,7 +99,7 @@ class _MetaMainShellState extends State<MetaMainShell> {
       // (index 4) instead of opening the side drawer.
       onHamburgerTap: () => setState(() => _index = 4),
     ),
-    const MetaChartScreen(),
+    MetaChartScreen(onOpenPositions: () => setState(() => _index = 2)),
     MetaTradeScreen(
       // "Chart" row-menu action on a position: switch the bottom nav
       // to the Chart tab. The trade screen already sets the chart

@@ -13,11 +13,16 @@ import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/screens/trading/view_models/instruments_controller.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/utils/precision_helper.dart';
+import 'package:crm_app/widgets/app_svg_icon.dart';
 
 const _swingDuration = Duration(milliseconds: 380);
 
 // Notifiers whose page is on its way up, so a double tap opens it once.
 final _opening = <ValueNotifier<bool>>{};
+
+// Pages leaving for another tab: they fade out in place instead of swinging
+// back to a portrait screen that is no longer shown.
+final _fadingOut = <ValueNotifier<bool>>{};
 
 /// Opens the landscape chart page above the bottom nav.
 ///
@@ -48,8 +53,11 @@ Future<void> openLandscapeChart(
     reverseTransitionDuration: _swingDuration,
     pageBuilder: (_, __, ___) => _LandscapeViewport(builder: pageBuilder),
     transitionsBuilder:
-        (_, animation, __, child) =>
-            _LandscapeSwing(animation: animation, child: child),
+        (_, animation, __, child) => _LandscapeSwing(
+          animation: animation,
+          isOpen: isOpen,
+          child: child,
+        ),
   );
 
   void onStatus(AnimationStatus status) {
@@ -73,6 +81,7 @@ Future<void> openLandscapeChart(
 
   await route.completed;
   _opening.remove(isOpen);
+  _fadingOut.remove(isOpen);
   route.animation?.removeStatusListener(onStatus);
   // Removed without the reverse animation, e.g. the stack was reset.
   if (context.mounted && isOpen.value) isOpen.value = false;
@@ -150,12 +159,18 @@ class _LandscapeViewport extends StatelessWidget {
 /// has turned a quarter clockwise and fills the screen. Runs backwards on
 /// close.
 class _LandscapeSwing extends StatelessWidget {
-  const _LandscapeSwing({required this.animation, required this.child});
+  const _LandscapeSwing({
+    required this.animation,
+    required this.isOpen,
+    required this.child,
+  });
 
   final Animation<double> animation;
+  final ValueNotifier<bool> isOpen;
   final Widget child;
 
   static const _fade = Interval(0, 0.3, curve: Curves.easeOut);
+  static const _fadeOut = Interval(0.4, 1, curve: Curves.easeOut);
 
   @override
   Widget build(BuildContext context) {
@@ -165,8 +180,14 @@ class _LandscapeSwing extends StatelessWidget {
       animation: animation,
       child: child,
       builder: (context, child) {
-        final turn = Curves.easeInOutCubic.transform(animation.value);
-        final opacity = _fade.transform(animation.value);
+        final fadingOut =
+            animation.status == AnimationStatus.reverse &&
+            _fadingOut.contains(isOpen);
+        final turn =
+            fadingOut ? 1.0 : Curves.easeInOutCubic.transform(animation.value);
+        final opacity = (fadingOut ? _fadeOut : _fade).transform(
+          animation.value,
+        );
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -223,6 +244,7 @@ class LandscapeChartPage extends StatefulWidget {
     this.onVolumeChanged,
     this.isPlacingOrder,
     this.overlay,
+    this.onOpenPositions,
   }) : assert(
          tradeButtonsBuilder != null ||
              (bid != null &&
@@ -275,6 +297,9 @@ class LandscapeChartPage extends StatefulWidget {
 
   /// Drawn above the page, e.g. the one-click trade notifications.
   final Widget? overlay;
+
+  /// Runs after the page has closed; the Positions button is hidden when null.
+  final VoidCallback? onOpenPositions;
 
   static String stripSymbolSuffix(String symbol) {
     final dot = symbol.lastIndexOf('.');
@@ -356,6 +381,23 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
     Navigator.of(context).pop();
   }
 
+  // Switch to positions behind the page while it still covers the screen,
+  // then fade it out, so the chart tab never shows in between.
+  Future<void> _openPositions() async {
+    if (_closing) return;
+    _revealTimer?.cancel();
+    setState(() {
+      _closing = true;
+      _chartRevealed = false;
+    });
+    await Future<void>.delayed(_coverFade);
+    if (!mounted) return;
+    widget.isOpen.value = false;
+    widget.onOpenPositions?.call();
+    _fadingOut.add(widget.isOpen);
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -420,8 +462,8 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
     );
   }
 
-  // Left to right: minimize, symbol, SELL, − lot +, BUY. The chart gets the
-  // full width below.
+  // Left to right: symbol, SELL, − lot +, BUY, positions, minimize. The chart
+  // gets the full width below.
   Widget _buildTopBar(BuildContext context) {
     // The camera cutout's inset covers its whole edge, but the hole itself
     // usually sits mid-edge, below the bar. When the reported cutouts all
@@ -454,21 +496,6 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          IconButton(
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => Navigator.of(context).maybePop(),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-            ),
-            icon: Icon(
-              Icons.fullscreen_exit_rounded,
-              size: 20,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(width: 8),
           SizedBox(width: 132, child: _buildSymbolSwitch(context)),
           const SizedBox(width: 8),
           Expanded(
@@ -480,6 +507,29 @@ class _LandscapeChartPageState extends State<LandscapeChartPage> {
                     _buildTradeButtons(lotStepper);
               },
             ),
+          ),
+          if (widget.onOpenPositions != null) ...[
+            const SizedBox(width: 8),
+            _TopBarIconButton(
+              tooltip: _lang.tr('chart_landscape_positions'),
+              icon: AppSvgIcon(
+                assetPath: 'assets/svg/bottom_navigation/candle.svg',
+                width: 20,
+                height: 20,
+                color: AppColors.primary,
+              ),
+              onPressed: _openPositions,
+            ),
+          ],
+          const SizedBox(width: 8),
+          _TopBarIconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: Icon(
+              Icons.fullscreen_exit_rounded,
+              size: 20,
+              color: AppColors.primary,
+            ),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
         ],
       ),
@@ -1018,6 +1068,32 @@ class _SymbolFlag extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _TopBarIconButton extends StatelessWidget {
+  const _TopBarIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final Widget icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+      ),
+      icon: icon,
     );
   }
 }

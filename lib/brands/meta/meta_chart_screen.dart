@@ -48,7 +48,9 @@ const _tfMap = {
 // ═════════════════════════════════════════════════════════════════════════════
 
 class MetaChartScreen extends StatefulWidget {
-  const MetaChartScreen({super.key});
+  const MetaChartScreen({super.key, this.onOpenPositions});
+
+  final VoidCallback? onOpenPositions;
 
   @override
   State<MetaChartScreen> createState() => _MetaChartScreenState();
@@ -267,6 +269,7 @@ class _MetaChartScreenState extends State<MetaChartScreen> with AutomaticKeepAli
                         .toString(),
             onSell: () => _placeOrder('sell'),
             onBuy: () => _placeOrder('buy'),
+            onOpenPositions: widget.onOpenPositions,
           ),
     );
   }

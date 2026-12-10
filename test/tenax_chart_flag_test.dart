@@ -44,10 +44,11 @@ void main() {
     };
 
     test('is on only for tenax, proactive and giivaa', () {
-      final enabled = brands.entries
-          .where((entry) => entry.value.useNewChart)
-          .map((entry) => entry.key)
-          .toSet();
+      final enabled =
+          brands.entries
+              .where((entry) => entry.value.useNewChart)
+              .map((entry) => entry.key)
+              .toSet();
       expect(enabled, {'tenax', 'proactive', 'giivaa'});
     });
 
@@ -73,42 +74,74 @@ void main() {
           splashLogoPath: '',
           useNewChart: true,
         );
-        expect(FlavorConfig.usesSingleStreamSocket, isTrue,
-            reason: '${entry.key} has useNewChart but no /ws/stream socket');
+        expect(
+          FlavorConfig.usesSingleStreamSocket,
+          isTrue,
+          reason: '${entry.key} has useNewChart but no /ws/stream socket',
+        );
       }
       FlavorConfig.reset();
     });
   });
 
   group('engine bar parsing', () {
-    test('k frame scales prices by its own digits and reads the closed flag',
-        () {
-      final bar = TenaxBar.fromEngineFrame(
-        <dynamic>['XAUUSD', '15m', 1700000000, 265012, 265100, 264900, 265050, 12, 1, 2],
-      );
-      expect(bar.symbol, 'XAUUSD');
-      expect(bar.interval, '15m');
-      expect(bar.time, 1700000000);
-      expect(bar.open, closeTo(2650.12, 1e-9));
-      expect(bar.high, closeTo(2651.00, 1e-9));
-      expect(bar.low, closeTo(2649.00, 1e-9));
-      expect(bar.close, closeTo(2650.50, 1e-9));
-      expect(bar.volume, 12);
-      expect(bar.closed, isTrue);
-    });
+    test(
+      'k frame scales prices by its own digits and reads the closed flag',
+      () {
+        final bar = TenaxBar.fromEngineFrame(<dynamic>[
+          'XAUUSD',
+          '15m',
+          1700000000,
+          265012,
+          265100,
+          264900,
+          265050,
+          12,
+          1,
+          2,
+        ]);
+        expect(bar.symbol, 'XAUUSD');
+        expect(bar.interval, '15m');
+        expect(bar.time, 1700000000);
+        expect(bar.open, closeTo(2650.12, 1e-9));
+        expect(bar.high, closeTo(2651.00, 1e-9));
+        expect(bar.low, closeTo(2649.00, 1e-9));
+        expect(bar.close, closeTo(2650.50, 1e-9));
+        expect(bar.volume, 12);
+        expect(bar.closed, isTrue);
+      },
+    );
 
     test('k frame with closed=0 is the forming bar', () {
-      final bar = TenaxBar.fromEngineFrame(
-        <dynamic>['EURUSD', '1m', 1, 108000, 108010, 107990, 108005, 0, 0, 5],
-      );
+      final bar = TenaxBar.fromEngineFrame(<dynamic>[
+        'EURUSD',
+        '1m',
+        1,
+        108000,
+        108010,
+        107990,
+        108005,
+        0,
+        0,
+        5,
+      ]);
       expect(bar.closed, isFalse);
       expect(bar.close, closeTo(1.08005, 1e-12));
     });
 
     test('tagged keeps prices and swaps symbol/interval', () {
-      final bar = TenaxBar.fromEngineFrame(
-        <dynamic>['XAUUSD', '15m', 1, 1, 1, 1, 1, 0, 0, 0],
-      ).tagged('XAUUSD.c', '15m');
+      final bar = TenaxBar.fromEngineFrame(<dynamic>[
+        'XAUUSD',
+        '15m',
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+      ]).tagged('XAUUSD.c', '15m');
       expect(bar.symbol, 'XAUUSD.c');
       expect(bar.close, 1);
     });
