@@ -1,6 +1,7 @@
 import 'package:crm_app/constants/api_const.dart';
 import 'package:crm_app/services/api_service.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:crm_app/utils/copy_trading_format.dart';
 import 'package:get/get.dart';
 import 'package:crm_app/controllers/copy_trading/copy_trading_master_dashboard_controller.dart';
 
@@ -92,7 +93,9 @@ class MasterCopierItem {
       if (v == null) return 0;
       if (v is int) return v;
       if (v is double) return v.toInt();
-      return int.tryParse(v.toString()) ?? double.tryParse(v.toString())?.toInt() ?? 0;
+      return int.tryParse(v.toString()) ??
+          double.tryParse(v.toString())?.toInt() ??
+          0;
     }
 
     num asNum(dynamic v) {
@@ -122,7 +125,8 @@ class MasterCopierItem {
       commissionPercentage: asNum(json['commission_percentage']),
       subscriptionFee: asNum(json['subscription_fee']),
       noFeeUntil: (json['no_fee_until'] ?? '').toString(),
-      subscriptionLastBilledAt: (json['subscription_last_billed_at'] ?? '').toString(),
+      subscriptionLastBilledAt:
+          (json['subscription_last_billed_at'] ?? '').toString(),
       activeSince: (json['active_since'] ?? '').toString(),
       subscriptionStartedAt: (json['subscription_started_at'] ?? '').toString(),
       pausedAt: (json['paused_at'] ?? '').toString(),
@@ -159,12 +163,14 @@ class MasterCopierItem {
   String get commissionDisplay {
     if (commissionType == 'per_trade') {
       return TranslationUtils.trArgs('copy_trading_percent_per_trade', {
-        'percent': commissionPercentage.toStringAsFixed(0),
+        'percent': CopyTradingFormat.number(commissionPercentage),
       });
     } else if (commissionType == 'subscription') {
       return '\$$subscriptionFee / period';
     }
-    return commissionPercentage > 0 ? '${commissionPercentage.toStringAsFixed(0)}%' : '-';
+    return commissionPercentage > 0
+        ? CopyTradingFormat.pct(commissionPercentage)
+        : '-';
   }
 
   String get formattedSubscriptionStartedAt {
@@ -208,7 +214,8 @@ class CopyTradingMasterCopiersController extends GetxController {
   final Rx<num> summaryTotalFloatingCommission = 0.0.obs;
   final Rx<num> summaryTotalCommissionEarned = 0.0.obs;
 
-  final RxList<CopyTradingMasterPlanItem> masterPlans = <CopyTradingMasterPlanItem>[].obs;
+  final RxList<CopyTradingMasterPlanItem> masterPlans =
+      <CopyTradingMasterPlanItem>[].obs;
 
   /// `active_copiers_count` per plan id, from the master plans API.
   final RxMap<int, int> activeCopiersByPlan = <int, int>{}.obs;
@@ -222,7 +229,8 @@ class CopyTradingMasterCopiersController extends GetxController {
 
   // Filter & Pagination States
   final RxString searchQuery = ''.obs;
-  final RxString statusFilter = 'all'.obs; // 'all', 'active', 'pending', 'paused', 'stopped'
+  final RxString statusFilter =
+      'all'.obs; // 'all', 'active', 'pending', 'paused', 'stopped'
   final RxnInt planFilter = RxnInt(); // null (all), or a specific plan ID
 
   final RxInt currentPage = 1.obs;
@@ -246,19 +254,28 @@ class CopyTradingMasterCopiersController extends GetxController {
     try {
       final res = await ApiService.get(
         endpoint: ApiConstants.copyTradingMasterPlans,
-        queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch.toString()},
+        queryParameters: {
+          '_t': DateTime.now().millisecondsSinceEpoch.toString(),
+        },
       );
       if (res.success && res.data != null) {
         final data = res.data?['data'];
         if (data is List) {
           masterPlans.assignAll(
-            data.whereType<Map>().map((e) => CopyTradingMasterPlanItem.fromJson(e.cast<String, dynamic>())),
+            data.whereType<Map>().map(
+              (e) =>
+                  CopyTradingMasterPlanItem.fromJson(e.cast<String, dynamic>()),
+            ),
           );
           final counts = <int, int>{};
           for (final plan in data.whereType<Map>()) {
             final planId = int.tryParse(plan['id']?.toString() ?? '');
             if (planId == null) continue;
-            counts[planId] = num.tryParse(plan['active_copiers_count']?.toString() ?? '')?.toInt() ?? 0;
+            counts[planId] =
+                num.tryParse(
+                  plan['active_copiers_count']?.toString() ?? '',
+                )?.toInt() ??
+                0;
           }
           activeCopiersByPlan.assignAll(counts);
         }
@@ -297,21 +314,25 @@ class CopyTradingMasterCopiersController extends GetxController {
 
       if (!res.success || res.data == null) {
         copiers.clear();
-      errorMessage.value =
-          res.message ?? TranslationUtils.tr('copy_trading_failed_to_load_copiers');
+        errorMessage.value =
+            res.message ??
+            TranslationUtils.tr('copy_trading_failed_to_load_copiers');
         return;
       }
 
       final body = res.data?['data'];
       if (body is! Map) {
         copiers.clear();
-      errorMessage.value =
-          TranslationUtils.tr('copy_trading_invalid_response_format');
+        errorMessage.value = TranslationUtils.tr(
+          'copy_trading_invalid_response_format',
+        );
         return;
       }
 
-      totalPages.value = int.tryParse(body['total_pages']?.toString() ?? '1') ?? 1;
-      totalItemsCount.value = int.tryParse(body['total']?.toString() ?? '0') ?? 0;
+      totalPages.value =
+          int.tryParse(body['total_pages']?.toString() ?? '1') ?? 1;
+      totalItemsCount.value =
+          int.tryParse(body['total']?.toString() ?? '0') ?? 0;
 
       // Parse summary from API
       final apiSummary = body['summary'] as Map<String, dynamic>?;
@@ -321,10 +342,13 @@ class CopyTradingMasterCopiersController extends GetxController {
 
       final dataList = body['data'];
       if (dataList is List) {
-        final list = dataList
-            .whereType<Map>()
-            .map((e) => MasterCopierItem.fromJson(e.cast<String, dynamic>()))
-            .toList();
+        final list =
+            dataList
+                .whereType<Map>()
+                .map(
+                  (e) => MasterCopierItem.fromJson(e.cast<String, dynamic>()),
+                )
+                .toList();
         copiers.assignAll(list);
       } else {
         copiers.clear();
@@ -369,8 +393,10 @@ class CopyTradingMasterCopiersController extends GetxController {
       final body = res.data?['data'];
       if (body is! Map) return;
 
-      totalPages.value = int.tryParse(body['total_pages']?.toString() ?? '1') ?? 1;
-      totalItemsCount.value = int.tryParse(body['total']?.toString() ?? '0') ?? 0;
+      totalPages.value =
+          int.tryParse(body['total_pages']?.toString() ?? '1') ?? 1;
+      totalItemsCount.value =
+          int.tryParse(body['total']?.toString() ?? '0') ?? 0;
 
       final apiSummary = body['summary'] as Map<String, dynamic>?;
       if (apiSummary != null) {
@@ -379,10 +405,13 @@ class CopyTradingMasterCopiersController extends GetxController {
 
       final dataList = body['data'];
       if (dataList is List) {
-        final list = dataList
-            .whereType<Map>()
-            .map((e) => MasterCopierItem.fromJson(e.cast<String, dynamic>()))
-            .toList();
+        final list =
+            dataList
+                .whereType<Map>()
+                .map(
+                  (e) => MasterCopierItem.fromJson(e.cast<String, dynamic>()),
+                )
+                .toList();
         copiers.addAll(list);
         currentPage.value = nextPage;
       }
@@ -416,9 +445,15 @@ class CopyTradingMasterCopiersController extends GetxController {
     summaryStoppedOrRemoved.value = asInt(apiSummary['stopped_or_removed']);
     summaryTotalCapital.value = asNum(apiSummary['total_capital']);
     summaryTotalPnl.value = asNum(apiSummary['total_pnl']);
-    summaryTotalCommissionPaid.value = asNum(apiSummary['total_commission_paid']);
-    summaryTotalFloatingCommission.value = asNum(apiSummary['total_floating_commission']);
-    summaryTotalCommissionEarned.value = asNum(apiSummary['total_commission_earned']);
+    summaryTotalCommissionPaid.value = asNum(
+      apiSummary['total_commission_paid'],
+    );
+    summaryTotalFloatingCommission.value = asNum(
+      apiSummary['total_floating_commission'],
+    );
+    summaryTotalCommissionEarned.value = asNum(
+      apiSummary['total_commission_earned'],
+    );
   }
 
   Future<ApiResponse> pause(int copierId) async {
@@ -475,11 +510,16 @@ class CopyTradingMasterCopiersController extends GetxController {
     }
   }
 
-  Future<ApiResponse> addCapital({required int copierId, required num amount}) async {
+  Future<ApiResponse> addCapital({
+    required int copierId,
+    required num amount,
+  }) async {
     actionLoading.value = true;
     try {
       final res = await ApiService.post(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionAddCapital(copierId),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionAddCapital(
+          copierId,
+        ),
         data: <String, dynamic>{'amount': amount},
       );
       if (res.success) await load(showLoading: false);

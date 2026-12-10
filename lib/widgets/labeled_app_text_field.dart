@@ -16,6 +16,7 @@ class LabeledAppTextField extends StatelessWidget {
   final void Function(String)? onChanged;
   final String? Function(String?)? validator;
   final List<TextInputFormatter>? inputFormatters;
+  final bool readOnly;
 
   LabeledAppTextField({
     super.key,
@@ -29,14 +30,19 @@ class LabeledAppTextField extends StatelessWidget {
     this.onChanged,
     this.validator,
     this.inputFormatters,
+    this.readOnly = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return RTLHelper.rtlTextField(
-      style: AppTextStyles.bodyText.copyWith(fontSize: 16.sp, fontWeight: FontWeight.w400),
+      style: AppTextStyles.bodyText.copyWith(
+        fontSize: 16.sp,
+        fontWeight: FontWeight.w400,
+      ),
       controller: controller!,
-      
+      readOnly: readOnly,
+
       onChanged: onChanged,
       // focusNode: amountFocusNode,
       keyboardType: keyboardType,
@@ -56,7 +62,9 @@ class LabeledAppTextField extends StatelessWidget {
         suffix: suffixIcon,
         labelText: label,
         labelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.hint),
-        floatingLabelStyle: AppTextStyles.bodyText.copyWith(color: AppColors.primary),
+        floatingLabelStyle: AppTextStyles.bodyText.copyWith(
+          color: AppColors.primary,
+        ),
         fillColor: AppColors.pureWhite,
         filled: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),

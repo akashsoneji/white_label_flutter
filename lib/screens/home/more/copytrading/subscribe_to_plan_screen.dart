@@ -13,9 +13,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:crm_app/widgets/app_svg_back_button.dart';
 import 'package:crm_app/widgets/labeled_app_text_field.dart';
-import 'package:crm_app/utils/currency_format.dart';
-import 'package:crm_app/models/mt5_account.dart';
-import 'package:crm_app/screens/trading/view_models/account_controller.dart';
+import 'package:crm_app/utils/copy_trading_format.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:crm_app/widgets/app_select_field.dart';
 import 'package:crm_app/routes/app_pages.dart';
@@ -617,10 +615,13 @@ class _SubscribeToPlanScreenState extends State<SubscribeToPlanScreen> {
               ),
               SizedBox(height: 12.h),
             ] else ...[
-              _InvestmentCard(
-                investmentCtrl: _investmentCtrl,
-                minCapital: effectivePlan.minimumCapital,
-                onQuickFill: (value) => _investmentCtrl.text = value,
+              Obx(
+                () => _InvestmentCard(
+                  investmentCtrl: _investmentCtrl,
+                  minCapital: effectivePlan.minimumCapital,
+                  currency: sub.selectedAccount.value?.currency ?? 'USD',
+                  onQuickFill: (value) => _investmentCtrl.text = value,
+                ),
               ),
               SizedBox(height: 12.h),
               _AddonCard(controller: sub),
@@ -2474,10 +2475,12 @@ class _SelectTile extends StatelessWidget {
 class _InvestmentCard extends StatelessWidget {
   final TextEditingController investmentCtrl;
   final num minCapital;
+  final String currency;
   final ValueChanged<String> onQuickFill;
   const _InvestmentCard({
     required this.investmentCtrl,
     required this.minCapital,
+    required this.currency,
     required this.onQuickFill,
   });
 
@@ -2488,8 +2491,13 @@ class _InvestmentCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LabeledAppTextField(
-            label: TranslationUtils.tr('copy_trading_investment_amount_usd'),
+            label: TranslationUtils.trArgs(
+              'copy_trading_investment_amount_in',
+              {'currency': currency.toUpperCase()},
+            ),
             controller: investmentCtrl,
+            // The whole account equity is copied, so the amount is not editable.
+            readOnly: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             hintText:
                 minCapital > 0
@@ -2503,14 +2511,17 @@ class _InvestmentCard extends StatelessWidget {
             ],
             prefixIcon: Padding(
               padding: EdgeInsets.all(0.w),
-              child: Text(r'$', style: AppTextStyles.input),
+              child: Text(
+                CopyTradingFormat.symbol(currency),
+                style: AppTextStyles.input,
+              ),
             ),
           ),
           SizedBox(height: 6.h),
           if (minCapital > 0)
             Text(
               TranslationUtils.trArgs('copy_trading_minimum_investment_colon', {
-                'amount': '\$$minCapital',
+                'amount': '${CopyTradingFormat.symbol(currency)}$minCapital',
               }),
               style: AppTextStyles.caption,
             ),
@@ -2643,16 +2654,14 @@ class _PlanInfoCard extends StatelessWidget {
                 }),
                 style: AppTextStyles.caption,
               ),
-              Text(
-                TranslationUtils.trArgs('copy_trading_amount_per_days', {
-                  'amount':
-                      plan.subscriptionFee > 0
-                          ? '\$${plan.subscriptionFee}'
-                          : '\$0',
-                  'days': '${plan.subscriptionPeriodDays}',
-                }),
-                style: AppTextStyles.caption,
-              ),
+              if (plan.subscriptionFee > 0)
+                Text(
+                  TranslationUtils.trArgs('copy_trading_amount_per_days', {
+                    'amount': CopyTradingFormat.money(plan.subscriptionFee),
+                    'days': '${plan.subscriptionPeriodDays}',
+                  }),
+                  style: AppTextStyles.caption,
+                ),
             ],
           ),
           SizedBox(height: 6.h),
@@ -2751,9 +2760,11 @@ class _AccountListPicker extends StatelessWidget {
   bool _isBelowMin(EligibleCopyAccount a) =>
       minCapital > 0 && a.equity < minCapital;
 
+  bool _isBlocked(EligibleCopyAccount a) => !a.isEligible || _isBelowMin(a);
+
   @override
   Widget build(BuildContext context) {
-    final eligibleCount = accounts.where((a) => !_isBelowMin(a)).length;
+    final eligibleCount = accounts.where((a) => !_isBlocked(a)).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2778,11 +2789,12 @@ class _AccountListPicker extends StatelessWidget {
             itemBuilder: (context, index) {
               final a = accounts[index];
               final belowMin = _isBelowMin(a);
+              final blocked = _isBlocked(a);
               final isSelected = selected?.id == a.id;
               final alreadyCopying = a.isEnrolled || a.subscriptions.isNotEmpty;
 
               return InkWell(
-                onTap: belowMin ? null : () => onChanged(a),
+                onTap: blocked ? null : () => onChanged(a),
                 child: Container(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     12.w,
@@ -2818,62 +2830,61 @@ class _AccountListPicker extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.black14600.copyWith(
                                 color:
-                                    belowMin
+                                    blocked
                                         ? AppColors.textGrey
                                         : AppColors.textPrimary,
                               ),
                             ),
                             SizedBox(height: 3.h),
-                            Builder(
-                              builder: (_) {
-                                MT5Account? resolved;
-                                if (Get.isRegistered<AccountController>()) {
-                                  final list =
-                                      Get.find<AccountController>().mt5Accounts;
-                                  for (final acc in list) {
-                                    if (acc.metaAccountNumber ==
-                                        a.metaAccountNumber) {
-                                      resolved = acc;
-                                      break;
-                                    }
-                                  }
-                                }
-                                return Text(
-                                  TranslationUtils.trArgs(
-                                    'copy_trading_account_row_summary',
-                                    {
-                                      'balance': CurrencyFormat.amount(
-                                        a.balance,
-                                        resolved,
-                                      ),
-                                      'type':
-                                          a.accountType.isNotEmpty
-                                              ? a.accountType.toUpperCase()
-                                              : TranslationUtils.tr(
-                                                'transaction_history_account_label',
-                                              ),
-                                      'equity': CurrencyFormat.amount(
-                                        a.equity,
-                                        resolved,
-                                      ),
-                                    },
+                            Text(
+                              TranslationUtils.trArgs(
+                                'copy_trading_account_row_summary',
+                                {
+                                  'balance': CopyTradingFormat.money(
+                                    a.balance,
+                                    currency: a.currency,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.caption.copyWith(
-                                    color:
-                                        belowMin
-                                            ? AppColors.textGrey
-                                            : AppTextStyles.caption.color,
+                                  'type':
+                                      a.accountType.isNotEmpty
+                                          ? a.accountType.toUpperCase()
+                                          : TranslationUtils.tr(
+                                            'transaction_history_account_label',
+                                          ),
+                                  'equity': CopyTradingFormat.money(
+                                    a.equity,
+                                    currency: a.currency,
                                   ),
-                                );
-                              },
+                                },
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.caption.copyWith(
+                                color:
+                                    blocked
+                                        ? AppColors.textGrey
+                                        : AppTextStyles.caption.color,
+                              ),
                             ),
+                            if (!a.isEligible &&
+                                a.ineligibilityLabel.isNotEmpty) ...[
+                              SizedBox(height: 3.h),
+                              Text(
+                                a.ineligibilityLabel,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.warning,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                       SizedBox(width: 10.w),
-                      if (belowMin)
+                      if (!a.isEligible)
+                        _Pill(
+                          text: TranslationUtils.tr('copy_trading_cannot_copy'),
+                          tone: _PillTone.warning,
+                        )
+                      else if (belowMin)
                         _Pill(
                           text: TranslationUtils.tr('copy_trading_below_min'),
                           tone: _PillTone.warning,

@@ -40,7 +40,8 @@ class ApiConstants {
   static const String deepLinkDeferredClaim = 'deeplink/deferred/claim';
   static const String deepLinkAttribution = 'deeplink/attribution';
   static const String trackSponsorVisit = '${ajax}ib/track-sponsor-visit';
-  static String ibmLinkVisit(String code) => 'ibm/r/${Uri.encodeComponent(code)}';
+  static String ibmLinkVisit(String code) =>
+      'ibm/r/${Uri.encodeComponent(code)}';
   static const String registerFcmToken = '${ajax}register-fcm-token';
   static const String marketWatch = '${ajax}trade/marketwatch';
   static const String dashboard = '${ajax}dashboard';
@@ -248,6 +249,8 @@ class ApiConstants {
 
   // Copy Trading APIs
   // User (authenticated) endpoints
+  /// One start-up call: module state, master, safety, add-ons, invite.
+  static const String copyTradingMe = '${ajax}copytrading/me';
   static const String copyTradingMasterApply =
       '${ajax}copytrading/master/apply';
   static const String copyTradingMasterStatus =

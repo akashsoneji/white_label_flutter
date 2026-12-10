@@ -8,6 +8,7 @@ import 'package:crm_app/controllers/copy_trading/copy_trading_private_profile_co
 import 'package:crm_app/screens/home/more/copytrading/widgets/invite_code_redeem_box.dart';
 import 'package:crm_app/screens/home/more/copytrading/widgets/private_master_badge.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:crm_app/utils/copy_trading_format.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,6 +19,7 @@ import 'subscribe_to_plan_screen.dart';
 class MasterDetailsScreen extends StatelessWidget {
   final String masterCode;
   final String? masterNickname;
+
   /// Plan tapped on Explore; opens the profile scoped to it (`plan_id`).
   final int? planId;
   const MasterDetailsScreen({
@@ -52,12 +54,12 @@ class MasterDetailsScreen extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        leading:  AppSvgBackButton(
+        leading: AppSvgBackButton(
           onPressed: () => AppSvgBackButton.popRoute(context),
           iconWidth: 30.w,
           iconHeight: 30.h,
         ),
-        
+
         actions: [
           IconButton(
             onPressed: () => controller.loadProfile(showLoading: true),
@@ -74,9 +76,11 @@ class MasterDetailsScreen extends StatelessWidget {
           final errorState = _ErrorState(
             message: controller.errorMessage.value,
             isUnavailable: unavailable,
-            onRetry: () => unavailable
-                ? Get.back()
-                : controller.loadProfile(showLoading: true),
+            onRetry:
+                () =>
+                    unavailable
+                        ? Get.back()
+                        : controller.loadProfile(showLoading: true),
           );
           if (!unavailable) return errorState;
           // 404 also means "private and you have no access" (TSK-0207).
@@ -187,11 +191,12 @@ class _MasterHeroCard extends StatelessWidget {
     final masterLabel =
         profile.nickname.isNotEmpty ? profile.nickname : profile.name;
     // Plan-scoped profile (web: plan name as title, "by <master>" below).
-    final selectedPlan = profile.profileScope == 'plan'
-        ? profile.plans
-              .where((p) => p.planId.toString() == profile.selectedPlanId)
-              .firstOrNull
-        : null;
+    final selectedPlan =
+        profile.profileScope == 'plan'
+            ? profile.plans
+                .where((p) => p.planId.toString() == profile.selectedPlanId)
+                .firstOrNull
+            : null;
 
     return Container(
       padding: EdgeInsets.all(14.r),
@@ -283,16 +288,18 @@ class _MasterHeroCard extends StatelessWidget {
                       children: [
                         if (profile.riskScore != null)
                           _HeroTag(
-                            label: TranslationUtils.trArgs(
-                              'copy_trading_risk_value',
-                              {'score': '${profile.riskScore}'},
-                            ).toUpperCase(),
+                            label:
+                                TranslationUtils.trArgs(
+                                  'copy_trading_risk_value',
+                                  {'score': '${profile.riskScore}'},
+                                ).toUpperCase(),
                             color: _riskColor(profile.riskScore!),
                           ),
                         _HeroTag(
-                          label: profile.masterCode.isNotEmpty
-                              ? profile.masterCode
-                              : masterCode,
+                          label:
+                              profile.masterCode.isNotEmpty
+                                  ? profile.masterCode
+                                  : masterCode,
                         ),
                         if (sinceDays != null)
                           _HeroTag(
@@ -324,7 +331,9 @@ class _MasterHeroCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  TranslationUtils.tr('master_plan_detail_screen_strategy_description'),
+                  TranslationUtils.tr(
+                    'master_plan_detail_screen_strategy_description',
+                  ),
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w500,
@@ -334,7 +343,9 @@ class _MasterHeroCard extends StatelessWidget {
                 SizedBox(height: 8.h),
                 Text(
                   profile.strategyDescription.trim().isEmpty
-                      ? TranslationUtils.tr('copy_trading_no_strategy_description_provided')
+                      ? TranslationUtils.tr(
+                        'copy_trading_no_strategy_description_provided',
+                      )
                       : profile.strategyDescription,
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 12.sp,
@@ -366,9 +377,10 @@ Color _riskColor(int score) {
 }
 
 /// `$10` for whole amounts, `$10.50` otherwise.
-String _money(num value) => value == value.roundToDouble()
-    ? '\$${value.toInt()}'
-    : '\$${value.toStringAsFixed(2)}';
+String _money(num value) =>
+    value == value.roundToDouble()
+        ? '\$${value.toInt()}'
+        : '\$${value.toStringAsFixed(2)}';
 
 String _signedMoney(num value) =>
     '${value >= 0 ? '+' : '-'}\$${value.abs().toStringAsFixed(2)}';
@@ -379,13 +391,12 @@ String _copiersText(CopyTradingPlan plan) =>
 /// Plan the hero CTA subscribes to: the plan in view, else the first open one.
 CopyTradingPlan? _ctaPlan(CopyTradingMasterProfile profile) {
   if (profile.plans.isEmpty) return null;
-  final selected = profile.plans
-      .where((p) => p.planId.toString() == profile.selectedPlanId)
-      .firstOrNull;
+  final selected =
+      profile.plans
+          .where((p) => p.planId.toString() == profile.selectedPlanId)
+          .firstOrNull;
   if (selected != null) return selected;
-  return profile.plans
-          .where((p) => !p.isFull && !p.isEnrolled)
-          .firstOrNull ??
+  return profile.plans.where((p) => !p.isFull && !p.isEnrolled).firstOrNull ??
       profile.plans.first;
 }
 
@@ -401,9 +412,7 @@ Future<void> _openSubscribe(String masterCode, CopyTradingPlan plan) async {
   if (!Get.isRegistered<CopyTradingHubController>()) {
     Get.put(CopyTradingHubController());
   }
-  await Get.to(
-    () => SubscribeToPlanScreen(masterCode: masterCode, plan: plan),
-  );
+  await Get.to(() => SubscribeToPlanScreen(masterCode: masterCode, plan: plan));
   // Picks up the new "Subscribed" state and copier count.
   if (Get.isRegistered<CopyTradingMasterDetailsController>()) {
     Get.find<CopyTradingMasterDetailsController>().loadProfile(
@@ -454,15 +463,16 @@ class _SubscribeCta extends StatelessWidget {
         SizedBox(
           height: 44.h,
           child: ElevatedButton.icon(
-            onPressed: blocked != null || plan == null
-                ? null
-                : () => _openSubscribe(masterCode, plan),
+            onPressed:
+                blocked != null || plan == null
+                    ? null
+                    : () => _openSubscribe(masterCode, plan),
             icon: Icon(
               blocked == null
                   ? Icons.add_circle_outline
                   : (plan?.isEnrolled == true
-                        ? Icons.check_circle_outline
-                        : Icons.block),
+                      ? Icons.check_circle_outline
+                      : Icons.block),
               size: 18.r,
             ),
             label: Text(
@@ -470,9 +480,10 @@ class _SubscribeCta extends StatelessWidget {
               style: AppTextStyles.bodyText.copyWith(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: blocked == null
-                    ? AppColors.onColoredBackground
-                    : AppColors.textGrey,
+                color:
+                    blocked == null
+                        ? AppColors.onColoredBackground
+                        : AppColors.textGrey,
               ),
             ),
             style: ElevatedButton.styleFrom(
@@ -514,11 +525,12 @@ class _KpiGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plan = _ctaPlan(profile);
-    final minInvestment = profile.plans.isEmpty
-        ? null
-        : (profile.selectedPlanId.isNotEmpty && plan != null
-              ? plan.minimumCapital
-              : profile.plans
+    final minInvestment =
+        profile.plans.isEmpty
+            ? null
+            : (profile.selectedPlanId.isNotEmpty && plan != null
+                ? plan.minimumCapital
+                : profile.plans
                     .map((p) => p.minimumCapital)
                     .reduce((a, b) => a < b ? a : b));
     final drawdown = profile.maxDrawdown.abs();
@@ -529,9 +541,8 @@ class _KpiGrid extends StatelessWidget {
         label: TranslationUtils.tr('copy_trading_total_gain'),
         value:
             '${profile.totalGainPercent >= 0 ? '+' : ''}${profile.totalGainPercent.toStringAsFixed(2)}%',
-        valueColor: profile.totalGainPercent >= 0
-            ? AppColors.green
-            : AppColors.error,
+        valueColor:
+            profile.totalGainPercent >= 0 ? AppColors.green : AppColors.error,
         caption: TranslationUtils.tr('copy_trading_kpi_all_time'),
         tint: AppColors.green,
       ),
@@ -584,8 +595,7 @@ class _KpiGrid extends StatelessWidget {
           spacing: gap,
           runSpacing: gap,
           children: [
-            for (final item in items)
-              SizedBox(width: itemWidth, child: item),
+            for (final item in items) SizedBox(width: itemWidth, child: item),
           ],
         );
       },
@@ -732,9 +742,10 @@ class _AvailablePlansCard extends StatelessWidget {
               if (i > 0) SizedBox(height: 10.h),
               _PlanTile(
                 plan: plans[i],
-                server: profile.lpProviderName.isNotEmpty
-                    ? profile.lpProviderName
-                    : profile.serverType,
+                server:
+                    profile.lpProviderName.isNotEmpty
+                        ? profile.lpProviderName
+                        : profile.serverType,
                 hideCopiers: profile.hideCopiers,
                 masterCode: masterCode,
               ),
@@ -760,14 +771,16 @@ class _PlanTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final blocked = _blockedReason(plan);
-    final statusColor = plan.isEnrolled
-        ? AppColors.primary
-        : (plan.isFull ? AppColors.warning : AppColors.green);
-    final commission = plan.commissionLabel.isNotEmpty
-        ? plan.commissionLabel
-        : (plan.commissionPercentage > 0
-              ? '${plan.commissionPercentage}%'
-              : plan.commissionType);
+    final statusColor =
+        plan.isEnrolled
+            ? AppColors.primary
+            : (plan.isFull ? AppColors.warning : AppColors.green);
+    final commission =
+        plan.commissionLabel.isNotEmpty
+            ? plan.commissionLabel
+            : (plan.commissionPercentage > 0
+                ? CopyTradingFormat.pct(plan.commissionPercentage)
+                : plan.commissionType);
 
     return Container(
       padding: EdgeInsets.all(12.r),
@@ -795,7 +808,8 @@ class _PlanTile extends StatelessWidget {
               ),
               SizedBox(width: 8.w),
               _HeroTag(
-                label: blocked ??
+                label:
+                    blocked ??
                     TranslationUtils.tr('copy_trading_plan_status_open'),
                 color: statusColor,
               ),
@@ -848,9 +862,10 @@ class _PlanTile extends StatelessWidget {
             width: double.infinity,
             height: 38.h,
             child: ElevatedButton(
-              onPressed: blocked != null
-                  ? null
-                  : () => _openSubscribe(masterCode, plan),
+              onPressed:
+                  blocked != null
+                      ? null
+                      : () => _openSubscribe(masterCode, plan),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.brandPrimary,
                 foregroundColor: AppColors.onColoredBackground,
@@ -868,9 +883,10 @@ class _PlanTile extends StatelessWidget {
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: blocked == null
-                      ? AppColors.onColoredBackground
-                      : AppColors.textGrey,
+                  color:
+                      blocked == null
+                          ? AppColors.onColoredBackground
+                          : AppColors.textGrey,
                 ),
               ),
             ),
@@ -965,14 +981,15 @@ class _PerformanceCard extends StatelessWidget {
             Obx(
               () => Row(
                 children: [
-                  for (final (i, tf) in const [
-                    ('7d', '7D'),
-                    ('2w', '2W'),
-                    ('1m', '1M'),
-                    ('3m', '3M'),
-                    ('6m', '6M'),
-                    ('all', 'ALL'),
-                  ].indexed) ...[
+                  for (final (i, tf)
+                      in const [
+                        ('7d', '7D'),
+                        ('2w', '2W'),
+                        ('1m', '1M'),
+                        ('3m', '3M'),
+                        ('6m', '6M'),
+                        ('all', 'ALL'),
+                      ].indexed) ...[
                     if (i > 0) SizedBox(width: 6.w),
                     Expanded(
                       child: _TimeChip(
@@ -1022,9 +1039,12 @@ class _TimeChip extends StatelessWidget {
         alignment: Alignment.center,
         padding: EdgeInsets.symmetric(vertical: 7.h),
         decoration: BoxDecoration(
-          color: selected
-              ? AppColors.primary
-              : AppColors.tradeBackgroundCenterColor.withValues(alpha: 0.35),
+          color:
+              selected
+                  ? AppColors.primary
+                  : AppColors.tradeBackgroundCenterColor.withValues(
+                    alpha: 0.35,
+                  ),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: selected ? AppColors.primary : AppColors.border,
@@ -1035,7 +1055,8 @@ class _TimeChip extends StatelessWidget {
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 11.sp,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            color: selected ? AppColors.onColoredBackground : AppColors.textGrey,
+            color:
+                selected ? AppColors.onColoredBackground : AppColors.textGrey,
           ),
         ),
       ),
@@ -1065,7 +1086,9 @@ class _PerformanceChartState extends State<_PerformanceChart> {
     final lineSpots = <FlSpot>[];
     final barGroups = <BarChartGroupData>[];
     for (var i = 0; i < series.length; i++) {
-      lineSpots.add(FlSpot(i.toDouble(), series[i].cumulativeProfit.toDouble()));
+      lineSpots.add(
+        FlSpot(i.toDouble(), series[i].cumulativeProfit.toDouble()),
+      );
       barGroups.add(
         BarChartGroupData(
           x: i,
@@ -1073,11 +1096,12 @@ class _PerformanceChartState extends State<_PerformanceChart> {
             BarChartRodData(
               toY: series[i].profit.toDouble(),
               // Hidden bars stay transparent so the tooltip still works.
-              color: !_showTrades
-                  ? Colors.transparent
-                  : series[i].profit >= 0
-                  ? AppColors.green.withValues(alpha: 0.60)
-                  : AppColors.error.withValues(alpha: 0.60),
+              color:
+                  !_showTrades
+                      ? Colors.transparent
+                      : series[i].profit >= 0
+                      ? AppColors.green.withValues(alpha: 0.60)
+                      : AppColors.error.withValues(alpha: 0.60),
               width: series.length > 30 ? 4 : (series.length > 15 ? 6 : 10),
               // Rounded ends turn tiny trades into dots; keep them square.
               borderRadius: BorderRadius.zero,
@@ -1104,8 +1128,10 @@ class _PerformanceChartState extends State<_PerformanceChart> {
     final bars = range(series.map((e) => e.profit.toDouble()));
     // Give both axes the same below-zero share so $0 and the grid lines sit
     // at the same height on both sides.
-    final below = [-line.min / line.max, -bars.min / bars.max]
-        .reduce((a, b) => a > b ? a : b);
+    final below = [
+      -line.min / line.max,
+      -bars.min / bars.max,
+    ].reduce((a, b) => a > b ? a : b);
     final lineMinY = -below * line.max;
     final barMinY = -below * bars.max;
     final lineInterval = line.max / 4;
@@ -1132,9 +1158,17 @@ class _PerformanceChartState extends State<_PerformanceChart> {
     );
     Widget yLabel(double value, TitleMeta meta, {required bool left}) {
       final abs = value.abs();
-      final amount = '${value < 0 ? '-' : ''}\$${abs.toStringAsFixed(abs == 0 ? 0 : abs < 1 ? 2 : abs < 10 ? 1 : 0)}';
+      final amount =
+          '${value < 0 ? '-' : ''}\$${abs.toStringAsFixed(abs == 0
+              ? 0
+              : abs < 1
+              ? 2
+              : abs < 10
+              ? 1
+              : 0)}';
       return Padding(
-        padding: left ? EdgeInsets.only(right: 4.w) : EdgeInsets.only(left: 4.w),
+        padding:
+            left ? EdgeInsets.only(right: 4.w) : EdgeInsets.only(left: 4.w),
         child: Text(amount, style: labelStyle),
       );
     }
@@ -1148,9 +1182,11 @@ class _PerformanceChartState extends State<_PerformanceChart> {
           showTitles: true,
           reservedSize: 40,
           interval: lineInterval,
-          getTitlesWidget: (value, meta) => forLine && _showCumulative
-              ? yLabel(value, meta, left: true)
-              : const SizedBox.shrink(),
+          getTitlesWidget:
+              (value, meta) =>
+                  forLine && _showCumulative
+                      ? yLabel(value, meta, left: true)
+                      : const SizedBox.shrink(),
         ),
       ),
       rightTitles: AxisTitles(
@@ -1158,9 +1194,11 @@ class _PerformanceChartState extends State<_PerformanceChart> {
           showTitles: true,
           reservedSize: 40,
           interval: barInterval,
-          getTitlesWidget: (value, meta) => !forLine && _showTrades
-              ? yLabel(value, meta, left: false)
-              : const SizedBox.shrink(),
+          getTitlesWidget:
+              (value, meta) =>
+                  !forLine && _showTrades
+                      ? yLabel(value, meta, left: false)
+                      : const SizedBox.shrink(),
         ),
       ),
       bottomTitles: AxisTitles(
@@ -1188,7 +1226,11 @@ class _PerformanceChartState extends State<_PerformanceChart> {
       children: [
         Text(
           TranslationUtils.tr('copy_trading_chart_source_disclaimer'),
-          style: AppTextStyles.bodyText.copyWith(fontSize: 9.sp, color: AppColors.textGrey, fontWeight: FontWeight.w500),
+          style: AppTextStyles.bodyText.copyWith(
+            fontSize: 9.sp,
+            color: AppColors.textGrey,
+            fontWeight: FontWeight.w500,
+          ),
         ),
         SizedBox(height: 6.h),
         Row(
@@ -1224,10 +1266,11 @@ class _PerformanceChartState extends State<_PerformanceChart> {
                       show: true,
                       drawVerticalLine: false,
                       horizontalInterval: barInterval,
-                      getDrawingHorizontalLine: (value) => FlLine(
-                        color: AppColors.border.withValues(alpha: 0.35),
-                        strokeWidth: 0.5,
-                      ),
+                      getDrawingHorizontalLine:
+                          (value) => FlLine(
+                            color: AppColors.border.withValues(alpha: 0.35),
+                            strokeWidth: 0.5,
+                          ),
                     ),
                     titlesData: titles(forLine: false),
                     minY: barMinY,
@@ -1241,12 +1284,17 @@ class _PerformanceChartState extends State<_PerformanceChart> {
                         getTooltipItem: (group, groupIndex, rod, rodIndex) {
                           final point = series[groupIndex];
                           final dt = DateTime.tryParse(point.closeTime);
-                          final t = dt == null
-                              ? point.closeTime
-                              : '${dateLabel(groupIndex)} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+                          final t =
+                              dt == null
+                                  ? point.closeTime
+                                  : '${dateLabel(groupIndex)} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
                           return BarTooltipItem(
                             '$t\n${TranslationUtils.tr('ct_tooltip_trade')}: \$${point.profit.toStringAsFixed(2)}\n${TranslationUtils.tr('ct_tooltip_cumulative')}: \$${point.cumulativeProfit.toStringAsFixed(2)}',
-                            AppTextStyles.bodyText.copyWith(fontSize: 10.sp, color: AppColors.onColoredBackground, fontWeight: FontWeight.w600),
+                            AppTextStyles.bodyText.copyWith(
+                              fontSize: 10.sp,
+                              color: AppColors.onColoredBackground,
+                              fontWeight: FontWeight.w600,
+                            ),
                           );
                         },
                       ),
@@ -1301,7 +1349,21 @@ class _PerformanceChartState extends State<_PerformanceChart> {
   }
 
   String _monthName(int month) {
-    const months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      '',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return months[month.clamp(1, 12)];
   }
 }
@@ -1373,43 +1435,55 @@ class _OrdersCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Obx(() => TabBar(
-            labelColor: AppColors.textPrimary,
-            unselectedLabelColor: AppColors.textGrey,
-            indicatorColor: AppColors.primary,
-            indicatorWeight: 2,
-            tabs: [
-              Tab(
-                text: TranslationUtils.trArgs('copy_trading_closed_orders_count', {
-                  'count': '${controller.tradeHistory.length}',
-                }),
-              ),
-              Tab(
-                text: TranslationUtils.trArgs('copy_trading_open_orders_count', {
-                  'count': '${controller.profile.value?.openPositions.length ?? 0}',
-                }),
-              ),
-            ],
-          )),
+          Obx(
+            () => TabBar(
+              labelColor: AppColors.textPrimary,
+              unselectedLabelColor: AppColors.textGrey,
+              indicatorColor: AppColors.primary,
+              indicatorWeight: 2,
+              tabs: [
+                Tab(
+                  text: TranslationUtils.trArgs(
+                    'copy_trading_closed_orders_count',
+                    {'count': '${controller.tradeHistory.length}'},
+                  ),
+                ),
+                Tab(
+                  text: TranslationUtils.trArgs(
+                    'copy_trading_open_orders_count',
+                    {
+                      'count':
+                          '${controller.profile.value?.openPositions.length ?? 0}',
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
           SizedBox(
             height: 360.h,
             child: TabBarView(
               children: [
-                Obx(() => _OrdersTable(
-                  items: controller.tradeHistory.toList(),
-                  statusLabel: 'Closed',
-                  isLoading: controller.isTradeHistoryLoading.value,
-                  hasMore: controller.hasMoreTradeHistory.value,
-                  isLoadingMore: controller.isLoadingMoreTradeHistory.value,
-                  onLoadMore: () => controller.loadTradeHistory(isLoadMore: true),
-                )),
-                Obx(() => _OrdersTable(
-                  items: controller.profile.value?.openPositions ?? [],
-                  statusLabel: 'Open',
-                  isLoading: false,
-                  hasMore: false,
-                  isLoadingMore: false,
-                )),
+                Obx(
+                  () => _OrdersTable(
+                    items: controller.tradeHistory.toList(),
+                    statusLabel: 'Closed',
+                    isLoading: controller.isTradeHistoryLoading.value,
+                    hasMore: controller.hasMoreTradeHistory.value,
+                    isLoadingMore: controller.isLoadingMoreTradeHistory.value,
+                    onLoadMore:
+                        () => controller.loadTradeHistory(isLoadMore: true),
+                  ),
+                ),
+                Obx(
+                  () => _OrdersTable(
+                    items: controller.profile.value?.openPositions ?? [],
+                    statusLabel: 'Open',
+                    isLoading: false,
+                    hasMore: false,
+                    isLoadingMore: false,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1463,8 +1537,11 @@ class _OrdersTableState extends State<_OrdersTable> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 50) {
-      if (widget.hasMore && !widget.isLoadingMore && widget.onLoadMore != null) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 50) {
+      if (widget.hasMore &&
+          !widget.isLoadingMore &&
+          widget.onLoadMore != null) {
         widget.onLoadMore!();
       }
     }
@@ -1473,15 +1550,16 @@ class _OrdersTableState extends State<_OrdersTable> {
   @override
   Widget build(BuildContext context) {
     if (widget.isLoading) {
-      return Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      return Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
     if (widget.items.isEmpty) {
       return Center(
         child: Text(
           TranslationUtils.tr('master_details_screen_no_orders'),
-          style: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey, fontSize: 12.sp),
+          style: AppTextStyles.bodyText.copyWith(
+            color: AppColors.textGrey,
+            fontSize: 12.sp,
+          ),
         ),
       );
     }
@@ -1499,12 +1577,18 @@ class _OrdersTableState extends State<_OrdersTable> {
               child: SizedBox(
                 width: 24.r,
                 height: 24.r,
-                child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2),
+                child: CircularProgressIndicator(
+                  color: AppColors.primary,
+                  strokeWidth: 2,
+                ),
               ),
             ),
           );
         }
-        return _OrderCard(item: widget.items[index], statusLabel: widget.statusLabel);
+        return _OrderCard(
+          item: widget.items[index],
+          statusLabel: widget.statusLabel,
+        );
       },
     );
   }
@@ -1634,7 +1718,10 @@ class _OrderCardState extends State<_OrderCard> {
             // ── Expanded details ──────────────────────────────────────
             if (_expanded) ...[
               SizedBox(height: 12.h),
-              Divider(color: AppColors.border.withValues(alpha: 0.12), height: 1),
+              Divider(
+                color: AppColors.border.withValues(alpha: 0.12),
+                height: 1,
+              ),
               SizedBox(height: 12.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1798,7 +1885,9 @@ class _ErrorState extends StatelessWidget {
               ),
               child: Text(
                 TranslationUtils.tr(
-                  isUnavailable ? 'copy_trading_back_to_masters' : 'common_retry',
+                  isUnavailable
+                      ? 'copy_trading_back_to_masters'
+                      : 'common_retry',
                 ),
               ),
             ),
@@ -1832,7 +1921,9 @@ class _StrategyDisclosureCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            TranslationUtils.tr('master_details_screen_strategy_risk_disclosure'),
+            TranslationUtils.tr(
+              'master_details_screen_strategy_risk_disclosure',
+            ),
             style: AppTextStyles.label.copyWith(
               fontSize: 14.sp,
               fontWeight: FontWeight.w700,
@@ -1853,11 +1944,12 @@ class _StrategyDisclosureCard extends StatelessWidget {
           Text(
             hasStrategy
                 ? strategy
-                : TranslationUtils.tr('copy_trading_no_strategy_description_provided'),
+                : TranslationUtils.tr(
+                  'copy_trading_no_strategy_description_provided',
+                ),
             style: AppTextStyles.bodyText.copyWith(
               fontSize: 12.sp,
-              color:
-                  hasStrategy ? AppColors.textPrimary : AppColors.textGrey,
+              color: hasStrategy ? AppColors.textPrimary : AppColors.textGrey,
             ),
           ),
           if (hasRisk) ...[

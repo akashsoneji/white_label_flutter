@@ -1,6 +1,7 @@
 import 'package:crm_app/constants/api_const.dart';
 import 'package:crm_app/services/api_service.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:crm_app/utils/copy_trading_format.dart';
 import 'package:get/get.dart';
 
 class TradeItem {
@@ -141,12 +142,22 @@ class CopierSubscriptionItem {
   // subscription itself stays `active`, so `status` alone can't show it.
   final bool planCopyingPaused;
   final bool pausedByMasterInactive;
+
   /// Paid add-on bought with this subscription (`addon_purchase`); empty name
   /// means none.
   final String addonName;
   final num addonFee;
   final String addonStatus;
   final String addonRefundedAt;
+  final String accountCurrency;
+
+  /// `status_info`: state (copying | paused | stopped …), code (who/what paused
+  /// it: client, master, broker, loss_limit …), label and reason from the server.
+  final String statusState;
+  final String statusCode;
+  final String statusLabel;
+  final String statusReason;
+  final String statusUntil;
 
   const CopierSubscriptionItem({
     required this.id,
@@ -198,6 +209,12 @@ class CopierSubscriptionItem {
     this.addonFee = 0,
     this.addonStatus = '',
     this.addonRefundedAt = '',
+    this.accountCurrency = 'USD',
+    this.statusState = '',
+    this.statusCode = '',
+    this.statusLabel = '',
+    this.statusReason = '',
+    this.statusUntil = '',
   });
 
   factory CopierSubscriptionItem.fromJson(Map<String, dynamic> json) {
@@ -205,7 +222,9 @@ class CopierSubscriptionItem {
       if (v == null) return 0;
       if (v is int) return v;
       if (v is double) return v.toInt();
-      return int.tryParse(v.toString()) ?? double.tryParse(v.toString())?.toInt() ?? 0;
+      return int.tryParse(v.toString()) ??
+          double.tryParse(v.toString())?.toInt() ??
+          0;
     }
 
     num _n(dynamic v) {
@@ -216,18 +235,29 @@ class CopierSubscriptionItem {
 
     final rawAddon = json['addon_purchase'];
     final addon = rawAddon is Map ? rawAddon : const {};
+    final rawStatus = json['status_info'];
+    final statusInfo = rawStatus is Map ? rawStatus : const {};
+    final currency = (json['account_currency'] ?? '').toString().trim();
 
     return CopierSubscriptionItem(
       id: _i(json['id']),
       planId: _i(json['plan_id']),
       planName: (json['plan_name'] ?? '').toString(),
-      masterName: (json['user_name'] ?? json['master_nickname'] ?? json['master_name']?? '').toString(),
+      masterName:
+          (json['user_name'] ??
+                  json['master_nickname'] ??
+                  json['master_name'] ??
+                  '')
+              .toString(),
       masterCode: (json['master_code'] ?? '').toString(),
       serverType: (json['server_type'] ?? '').toString(),
-      accountNumber: (json['account_number'] ?? json['meta_account_number'] ?? '').toString(),
+      accountNumber:
+          (json['account_number'] ?? json['meta_account_number'] ?? '')
+              .toString(),
       capitalAmount: _n(json['capital_amount']),
       copyRatio: _n(json['copy_ratio'] ?? 1),
-      copyMethod: (json['copy_method'] ?? json['copying_method'] ?? '').toString(),
+      copyMethod:
+          (json['copy_method'] ?? json['copying_method'] ?? '').toString(),
       totalPnl: _n(json['total_pnl']),
       totalCommissionPaid: _n(json['total_commission_paid']),
       openTrades: _i(json['open_trades'] ?? json['open_trades_count']),
@@ -248,7 +278,8 @@ class CopierSubscriptionItem {
       subscriptionFee: _n(json['subscription_fee']),
       noFeeUntil: (json['no_fee_until'] ?? '').toString(),
       subscriptionStartedAt: (json['subscription_started_at'] ?? '').toString(),
-      subscriptionLastBilledAt: (json['subscription_last_billed_at'] ?? '').toString(),
+      subscriptionLastBilledAt:
+          (json['subscription_last_billed_at'] ?? '').toString(),
       activeSince: (json['active_since'] ?? '').toString(),
       pausedAt: (json['paused_at'] ?? '').toString(),
       stoppedAt: (json['stopped_at'] ?? '').toString(),
@@ -267,6 +298,13 @@ class CopierSubscriptionItem {
       addonFee: _n(addon['fee']),
       addonStatus: (addon['status'] ?? '').toString(),
       addonRefundedAt: (addon['refunded_at'] ?? '').toString(),
+      accountCurrency: currency.isEmpty ? 'USD' : currency.toUpperCase(),
+      statusState: (statusInfo['state'] ?? '').toString(),
+      statusCode: (statusInfo['code'] ?? '').toString(),
+      statusLabel:
+          (statusInfo['label'] ?? json['status_label'] ?? '').toString(),
+      statusReason: (statusInfo['reason'] ?? '').toString(),
+      statusUntil: (statusInfo['until'] ?? '').toString(),
     );
   }
 
@@ -278,6 +316,43 @@ class CopierSubscriptionItem {
       addonRefundedAt.isNotEmpty || addonStatus.toLowerCase() == 'refunded';
 
   bool get isPausedByMaster => planCopyingPaused || pausedByMasterInactive;
+
+  bool get _isPausedState =>
+      statusState.isNotEmpty
+          ? statusState.toLowerCase() == 'paused'
+          : status.toLowerCase() == 'paused';
+
+  bool get canPause => isActive && !_isPausedState && !isPausedByMaster;
+
+  /// Only a pause the copier made can be resumed by the copier; broker,
+  /// master, plan and loss-limit pauses are lifted elsewhere.
+  bool get canResume {
+    if (!_isPausedState || isPausedByMaster) return false;
+    final code = statusCode.toLowerCase();
+    return code.isEmpty ||
+        code == 'client' ||
+        code == 'copier' ||
+        code == 'user';
+  }
+
+  bool get canStop {
+    final s = status.toLowerCase();
+    return s == 'active' || s == 'paused';
+  }
+
+  /// Capital in USD; cent (USC) accounts hold 100 units per dollar.
+  num get capitalInUsd =>
+      CopyTradingFormat.isCentCurrency(accountCurrency)
+          ? capitalAmount / 100
+          : capitalAmount;
+  num get pnlInUsd =>
+      CopyTradingFormat.isCentCurrency(accountCurrency)
+          ? totalPnl / 100
+          : totalPnl;
+  num get commissionPaidInUsd =>
+      CopyTradingFormat.isCentCurrency(accountCurrency)
+          ? totalCommissionPaid / 100
+          : totalCommissionPaid;
 
   String get formattedActiveSince {
     if (activeSince.isEmpty) return '-';
@@ -305,12 +380,14 @@ class CopierSubscriptionItem {
   String get commissionDisplay {
     if (commissionType == 'per_trade') {
       return TranslationUtils.trArgs('copy_trading_percent_per_trade', {
-        'percent': commissionPercentage.toStringAsFixed(0),
+        'percent': CopyTradingFormat.number(commissionPercentage),
       });
     } else if (commissionType == 'subscription') {
       return '\$$subscriptionFee / period';
     }
-    return commissionPercentage > 0 ? '${commissionPercentage.toStringAsFixed(0)}%' : '-';
+    return commissionPercentage > 0
+        ? CopyTradingFormat.pct(commissionPercentage)
+        : '-';
   }
 }
 
@@ -318,7 +395,8 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool isLoadingMore = false.obs;
   final RxString errorMessage = ''.obs;
-  final RxList<CopierSubscriptionItem> subscriptions = <CopierSubscriptionItem>[].obs;
+  final RxList<CopierSubscriptionItem> subscriptions =
+      <CopierSubscriptionItem>[].obs;
   final RxBool actionLoading = false.obs;
 
   // Summary data from API response
@@ -360,36 +438,47 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final res = await ApiService.get(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionsList(page: 1, perPage: 20),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionsList(
+          page: 1,
+          perPage: 20,
+        ),
         queryParameters: {'_t': timestamp.toString()},
       );
 
       if (!res.success || res.data == null) {
         subscriptions.clear();
-      errorMessage.value = res.message ??
-          TranslationUtils.tr('copy_trading_failed_to_load_subscriptions');
+        errorMessage.value =
+            res.message ??
+            TranslationUtils.tr('copy_trading_failed_to_load_subscriptions');
         return;
       }
 
       final data = res.data?['data'];
       if (data is! List) {
         subscriptions.clear();
-      errorMessage.value = TranslationUtils.tr('copy_trading_invalid_response');
+        errorMessage.value = TranslationUtils.tr(
+          'copy_trading_invalid_response',
+        );
         return;
       }
 
-      _totalPages = int.tryParse(res.data?['total_pages']?.toString() ?? '1') ?? 1;
+      _totalPages =
+          int.tryParse(res.data?['total_pages']?.toString() ?? '1') ?? 1;
       _totalCount = int.tryParse(res.data?['total']?.toString() ?? '0') ?? 0;
 
-      final list = data
-          .whereType<Map>()
-          .map((e) => CopierSubscriptionItem.fromJson(e.cast<String, dynamic>()))
-          .toList();
+      final list =
+          data
+              .whereType<Map>()
+              .map(
+                (e) =>
+                    CopierSubscriptionItem.fromJson(e.cast<String, dynamic>()),
+              )
+              .toList();
 
       // Compute summary from loaded items
       _computeSummaryFromList(list, isFirstPage: true);
       subscriptions.assignAll(list);
-    } catch (e,t) {
+    } catch (e, t) {
       subscriptions.clear();
       print('Load error: $e\n$t');
       errorMessage.value =
@@ -406,7 +495,10 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
       final nextPage = _currentPage + 1;
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final res = await ApiService.get(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionsList(page: nextPage, perPage: 20),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionsList(
+          page: nextPage,
+          perPage: 20,
+        ),
         queryParameters: {'_t': timestamp.toString()},
       );
 
@@ -415,14 +507,19 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
       final data = res.data?['data'];
       if (data is! List) return;
 
-      final list = data
-          .whereType<Map>()
-          .map((e) => CopierSubscriptionItem.fromJson(e.cast<String, dynamic>()))
-          .toList();
+      final list =
+          data
+              .whereType<Map>()
+              .map(
+                (e) =>
+                    CopierSubscriptionItem.fromJson(e.cast<String, dynamic>()),
+              )
+              .toList();
 
       subscriptions.addAll(list);
       _currentPage = nextPage;
-      _totalPages = int.tryParse(res.data?['total_pages']?.toString() ?? '1') ?? 1;
+      _totalPages =
+          int.tryParse(res.data?['total_pages']?.toString() ?? '1') ?? 1;
       _totalCount = int.tryParse(res.data?['total']?.toString() ?? '0') ?? 0;
       _computeSummaryFromList(list, isFirstPage: false);
     } catch (_) {
@@ -438,27 +535,47 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
     return status != 'stopped' && status != 'cancelled';
   }
 
-  void _computeSummaryFromList(List<CopierSubscriptionItem> list, {required bool isFirstPage}) {
+  void _computeSummaryFromList(
+    List<CopierSubscriptionItem> list, {
+    required bool isFirstPage,
+  }) {
     if (isFirstPage) {
       summaryTotal.value = _totalCount;
-      summaryTotalCapital.value = list.where(_holdsCapital).fold(0.0, (p, e) => p + e.capitalAmount);
-      summaryTotalPnl.value = list.fold(0.0, (p, e) => p + e.totalPnl);
-      summaryTotalCommissionPaid.value = list.fold(0.0, (p, e) => p + e.totalCommissionPaid);
-      summaryPending.value = list.where((e) => e.status.toLowerCase() == 'pending').length;
-      summaryActive.value = list.where((e) => e.status.toLowerCase() == 'active').length;
-      summaryPaused.value = list.where((e) => e.status.toLowerCase() == 'paused').length;
-      summaryStopped.value = list.where((e) => e.status.toLowerCase() == 'stopped').length;
-      summaryCancelled.value = list.where((e) => e.status.toLowerCase() == 'cancelled').length;
+      summaryTotalCapital.value = list
+          .where(_holdsCapital)
+          .fold(0.0, (p, e) => p + e.capitalInUsd);
+      summaryTotalPnl.value = list.fold(0.0, (p, e) => p + e.pnlInUsd);
+      summaryTotalCommissionPaid.value = list.fold(
+        0.0,
+        (p, e) => p + e.commissionPaidInUsd,
+      );
+      summaryPending.value =
+          list.where((e) => e.status.toLowerCase() == 'pending').length;
+      summaryActive.value =
+          list.where((e) => e.status.toLowerCase() == 'active').length;
+      summaryPaused.value =
+          list.where((e) => e.status.toLowerCase() == 'paused').length;
+      summaryStopped.value =
+          list.where((e) => e.status.toLowerCase() == 'stopped').length;
+      summaryCancelled.value =
+          list.where((e) => e.status.toLowerCase() == 'cancelled').length;
     } else {
-      summaryTotalCapital.value = subscriptions.where(_holdsCapital).fold(0.0, (p, e) => p + e.capitalAmount);
-      summaryTotalPnl.value = subscriptions.fold(0.0, (p, e) => p + e.totalPnl);
-      summaryTotalCommissionPaid.value = subscriptions.fold(0.0, (p, e) => p + e.totalCommissionPaid);
+      summaryTotalCapital.value = subscriptions
+          .where(_holdsCapital)
+          .fold(0.0, (p, e) => p + e.capitalInUsd);
+      summaryTotalPnl.value = subscriptions.fold(0.0, (p, e) => p + e.pnlInUsd);
+      summaryTotalCommissionPaid.value = subscriptions.fold(
+        0.0,
+        (p, e) => p + e.commissionPaidInUsd,
+      );
     }
   }
 
   Future<void> loadTrades() async {
     if (subscriptions.isEmpty) {
-      print('>>> loadTrades SKIPPED: subscriptions is empty (count=${subscriptions.length}), will retry...');
+      print(
+        '>>> loadTrades SKIPPED: subscriptions is empty (count=${subscriptions.length}), will retry...',
+      );
       // Retry after a short delay in case subscriptions are still loading
       await Future.delayed(const Duration(milliseconds: 500));
       if (subscriptions.isEmpty) {
@@ -473,7 +590,11 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
     try {
       final t = DateTime.now().millisecondsSinceEpoch;
       final res = await ApiService.get(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionTrades(subscriptions.first.id, page: _tradeCurrentPage, t: t),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionTrades(
+          subscriptions.first.id,
+          page: _tradeCurrentPage,
+          t: t,
+        ),
       );
 
       if (!res.success || res.data == null) {
@@ -494,11 +615,13 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
         return;
       }
 
-      trades.value = data
-          .whereType<Map>()
-          .map((e) => TradeItem.fromJson(e.cast<String, dynamic>()))
-          .toList();
-      _tradeTotalPages = int.tryParse(nestedData?['total_pages']?.toString() ?? '1') ?? 1;
+      trades.value =
+          data
+              .whereType<Map>()
+              .map((e) => TradeItem.fromJson(e.cast<String, dynamic>()))
+              .toList();
+      _tradeTotalPages =
+          int.tryParse(nestedData?['total_pages']?.toString() ?? '1') ?? 1;
       print('>>> loadTrades SUCCESS, trades.count=${trades.length}');
     } catch (e) {
       tradeError.value = e.toString();
@@ -510,13 +633,18 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
   }
 
   Future<void> loadMoreTrades() async {
-    if (subscriptions.isEmpty || !hasMoreTrades || isLoadingMoreTrades.value) return;
+    if (subscriptions.isEmpty || !hasMoreTrades || isLoadingMoreTrades.value)
+      return;
     isLoadingMoreTrades.value = true;
     try {
       final nextPage = _tradeCurrentPage + 1;
       final t = DateTime.now().millisecondsSinceEpoch;
       final res = await ApiService.get(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionTrades(subscriptions.first.id, page: nextPage, t: t),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionTrades(
+          subscriptions.first.id,
+          page: nextPage,
+          t: t,
+        ),
       );
 
       if (!res.success || res.data == null) return;
@@ -525,14 +653,16 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
       final data = nestedData is Map ? nestedData['data'] : null;
       if (data is! List) return;
 
-      final list = data
-          .whereType<Map>()
-          .map((e) => TradeItem.fromJson(e.cast<String, dynamic>()))
-          .toList();
+      final list =
+          data
+              .whereType<Map>()
+              .map((e) => TradeItem.fromJson(e.cast<String, dynamic>()))
+              .toList();
 
       trades.addAll(list);
       _tradeCurrentPage = nextPage;
-      _tradeTotalPages = int.tryParse(nestedData?['total_pages']?.toString() ?? '1') ?? 1;
+      _tradeTotalPages =
+          int.tryParse(nestedData?['total_pages']?.toString() ?? '1') ?? 1;
     } catch (_) {
     } finally {
       isLoadingMoreTrades.value = false;
@@ -543,7 +673,9 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
     actionLoading.value = true;
     try {
       final res = await ApiService.post(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionPause(subscriptionId),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionPause(
+          subscriptionId,
+        ),
         data: <String, dynamic>{},
       );
       if (res.success) await load(showLoading: false);
@@ -561,7 +693,9 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
     actionLoading.value = true;
     try {
       final res = await ApiService.post(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionResume(subscriptionId),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionResume(
+          subscriptionId,
+        ),
         data: <String, dynamic>{},
       );
       if (res.success) await load(showLoading: false);
@@ -579,7 +713,9 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
     actionLoading.value = true;
     try {
       final res = await ApiService.post(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionStop(subscriptionId),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionStop(
+          subscriptionId,
+        ),
         data: <String, dynamic>{},
       );
       if (res.success) await load(showLoading: false);
@@ -593,11 +729,16 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
     }
   }
 
-  Future<ApiResponse> addCapital({required int subscriptionId, required num amount}) async {
+  Future<ApiResponse> addCapital({
+    required int subscriptionId,
+    required num amount,
+  }) async {
     actionLoading.value = true;
     try {
       final res = await ApiService.post(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionAddCapital(subscriptionId),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionAddCapital(
+          subscriptionId,
+        ),
         data: <String, dynamic>{'amount': amount},
       );
       if (res.success) await load(showLoading: false);
@@ -611,4 +752,3 @@ class CopyTradingCopierSubscriptionsController extends GetxController {
     }
   }
 }
-

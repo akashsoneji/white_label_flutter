@@ -14,6 +14,7 @@ import 'package:crm_app/screens/home/more/copytrading/copy_trading_create_plan_s
 import 'package:crm_app/screens/home/more/copytrading/master_plan_detail_screen.dart';
 import 'package:crm_app/screens/home/more/copytrading/copy_trading_edit_plan_screen.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:crm_app/utils/copy_trading_format.dart';
 
 class MyPlansTab extends StatefulWidget {
   const MyPlansTab({super.key});
@@ -162,13 +163,19 @@ class _MyPlansTabState extends State<MyPlansTab> {
                     Icon(
                       Icons.add_rounded,
                       size: 15.sp,
-                      color: AppColors.isDarkMode ? AppColors.whiteColorDark : AppColors.whiteColorLight,
+                      color:
+                          AppColors.isDarkMode
+                              ? AppColors.whiteColorDark
+                              : AppColors.whiteColorLight,
                     ),
                     SizedBox(width: 4.w),
                     Text(
                       TranslationUtils.tr('my_plans_tab_create_plan'),
                       style: AppTextStyles.bodyText.copyWith(
-                        color: AppColors.isDarkMode ? AppColors.whiteColorDark : AppColors.whiteColorLight ,
+                        color:
+                            AppColors.isDarkMode
+                                ? AppColors.whiteColorDark
+                                : AppColors.whiteColorLight,
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.2,
@@ -372,12 +379,11 @@ class _MyPlansTabState extends State<MyPlansTab> {
                                       () => controller.refreshAll(
                                         showLoading: true,
                                       ),
-                                  icon: Icon(
-                                    Icons.refresh_rounded,
-                                    size: 16,
-                                  ),
+                                  icon: Icon(Icons.refresh_rounded, size: 16),
                                   label: Text(
-                                    TranslationUtils.tr('my_plans_tab_try_again'),
+                                    TranslationUtils.tr(
+                                      'my_plans_tab_try_again',
+                                    ),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.primary,
@@ -414,15 +420,20 @@ class _MyPlansTabState extends State<MyPlansTab> {
 
                   listChild = ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsetsDirectional.fromSTEB(16.w, 4.h, 16.w, 100.h),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      16.w,
+                      4.h,
+                      16.w,
+                      100.h,
+                    ),
                     children: [
                       _PlansSummaryStrip(plans: allPlans),
                       SizedBox(height: 10.h),
                       _StatusFilterChips(
                         plans: allPlans,
                         selected: _statusFilter,
-                        onSelected: (bucket) =>
-                            setState(() => _statusFilter = bucket),
+                        onSelected:
+                            (bucket) => setState(() => _statusFilter = bucket),
                       ),
                       SizedBox(height: 12.h),
                       if (filteredSortedPlans.isEmpty)
@@ -635,7 +646,7 @@ class _PlanCardItem extends StatelessWidget {
   String get _commissionText {
     final type = plan.commissionType.toUpperCase();
     if (plan.commissionPercentage > 0) {
-      final pct = '${_trimDecimals(plan.commissionPercentage)}%';
+      final pct = CopyTradingFormat.pct(plan.commissionPercentage);
       return type.isEmpty ? pct : '$pct · $type';
     }
     return plan.commissionLabel.isNotEmpty ? plan.commissionLabel : '—';
@@ -652,9 +663,11 @@ class _PlanCardItem extends StatelessWidget {
 
   /// "Tenax · selfHosted" (LP provider + trading server), like the web column.
   String get _serverText {
-    final parts = [plan.lpProviderName, plan.tradingServer]
-        .where((p) => p.isNotEmpty)
-        .toList();
+    final parts =
+        [
+          plan.lpProviderName,
+          plan.tradingServer,
+        ].where((p) => p.isNotEmpty).toList();
     return parts.isEmpty ? '—' : parts.join(' · ');
   }
 
@@ -737,7 +750,9 @@ class _PlanCardItem extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                   decoration: BoxDecoration(
-                    color: AppColors.onColoredBackground.withValues(alpha: 0.15),
+                    color: AppColors.onColoredBackground.withValues(
+                      alpha: 0.15,
+                    ),
                     borderRadius: BorderRadius.circular(5.r),
                   ),
                   child: Text(
@@ -1101,18 +1116,26 @@ class _PlanCardItem extends StatelessWidget {
             ),
             title: Text(
               actionText,
-              style: AppTextStyles.bodyText.copyWith(fontSize: 16.sp, fontWeight: FontWeight.w700),
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             content: Text(
               confirmationMessage,
-              style: AppTextStyles.bodyText.copyWith(fontSize: 13.sp, height: 1.5),
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 13.sp,
+                height: 1.5,
+              ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
                 child: Text(
                   TranslationUtils.tr('account_management_cancel'),
-                  style: AppTextStyles.bodyText.copyWith(color: AppColors.textGrey),
+                  style: AppTextStyles.bodyText.copyWith(
+                    color: AppColors.textGrey,
+                  ),
                 ),
               ),
               TextButton(
@@ -1258,12 +1281,6 @@ String _statusBucket(String status) {
 String _formatUsd(num value) =>
     NumberFormat.currency(symbol: '\$', decimalDigits: 2).format(value);
 
-/// API numbers can be int (15) or float (12.5); keep decimals only when present.
-String _trimDecimals(num value) {
-  final isWhole = value == value.truncate();
-  return value.toStringAsFixed(isWhole ? 0 : 2);
-}
-
 String _formatCreatedDate(String raw) {
   final parsed = DateTime.tryParse(raw);
   if (parsed == null) return '—';
@@ -1286,8 +1303,10 @@ class _PlansSummaryStrip extends StatelessWidget {
     final pendingCount =
         plans.where((p) => _statusBucket(p.status) == 'pending').length;
     final totalAum = plans.fold<num>(0, (sum, p) => sum + p.totalCapital);
-    final totalCopiers =
-        plans.fold<int>(0, (sum, p) => sum + p.activeCopiersCount);
+    final totalCopiers = plans.fold<int>(
+      0,
+      (sum, p) => sum + p.activeCopiersCount,
+    );
 
     final counts = [
       _SummaryTile(
@@ -1448,9 +1467,10 @@ class _StatusFilterChips extends StatelessWidget {
     ('inactive', 'wallet_inactive'),
   ];
 
-  int _countFor(String bucket) => bucket == 'all'
-      ? plans.length
-      : plans.where((p) => _statusBucket(p.status) == bucket).length;
+  int _countFor(String bucket) =>
+      bucket == 'all'
+          ? plans.length
+          : plans.where((p) => _statusBucket(p.status) == bucket).length;
 
   @override
   Widget build(BuildContext context) {

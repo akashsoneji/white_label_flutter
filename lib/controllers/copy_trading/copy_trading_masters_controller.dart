@@ -226,7 +226,6 @@ class CopyTradingMastersController extends GetxController {
   /// Plans after the tab, search, risk chip and sort chip are applied.
   List<CopyTradingMasterListItem> get visibleMasters {
     final tab = selectedFilter.value;
-    final q = search.value.trim().toLowerCase();
     final risk = riskFilter.value;
     final pickedCode = selectedMaster.value?.code;
     final pickedPlanId = selectedPlan.value?.planId;
@@ -238,11 +237,7 @@ class CopyTradingMastersController extends GetxController {
           if (!_matchesRisk(m.riskScore ?? 0, risk)) return false;
           if (pickedPlanId != null) return m.planId == pickedPlanId;
           if (pickedCode != null) return m.masterCode == pickedCode;
-          if (q.isEmpty) return true;
-          return m.nickname.toLowerCase().contains(q) ||
-              m.name.toLowerCase().contains(q) ||
-              m.planName.toLowerCase().contains(q) ||
-              m.masterCode.toLowerCase().contains(q);
+          return true;
         }).toList();
 
     final num Function(CopyTradingMasterListItem) sortKey = switch (sortBy
@@ -279,6 +274,22 @@ class CopyTradingMastersController extends GetxController {
       _fetchMasterSuggestions,
       time: const Duration(milliseconds: 400),
     );
+    debounce<String>(
+      search,
+      _reloadForQuery,
+      time: const Duration(milliseconds: 400),
+    );
+  }
+
+  /// Search text the list was last loaded with (`GET copytrading/plans?q=`).
+  String listQuery = '';
+
+  void _reloadForQuery(String rawQuery) {
+    if (_hasPickedSuggestion) return;
+    final query = rawQuery.trim();
+    if (query == listQuery) return;
+    listQuery = query;
+    loadMasters(showLoading: true);
   }
 
   /// Picks a dropdown suggestion: the box shows its name and the list is
@@ -369,6 +380,7 @@ class CopyTradingMastersController extends GetxController {
     try {
       final qp = <String, dynamic>{};
       if (sort.value.trim().isNotEmpty) qp['sort'] = sort.value.trim();
+      if (listQuery.isNotEmpty) qp['q'] = listQuery;
       final timeframe = timeframeForFilter(timeFilter.value);
       if (timeframe != null) qp['timeframe'] = timeframe;
 

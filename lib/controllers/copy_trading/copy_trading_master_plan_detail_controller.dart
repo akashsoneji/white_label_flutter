@@ -41,6 +41,15 @@ class CopyTradingMasterPlanDetail {
   final bool copyingPaused;
   final String copyingPausedAt;
 
+  /// Who paused copying (empty or master = the master; admin/broker/system
+  /// pauses can only be lifted by the broker).
+  final String copyingPausedBy;
+
+  bool get canMasterResume {
+    final by = copyingPausedBy.toLowerCase();
+    return by.isEmpty || by == 'master' || by == 'user' || by == 'client';
+  }
+
   final String initialEquitySnapshot;
   final String initialEquityCapturedAt;
   final String approvedAt;
@@ -90,6 +99,7 @@ class CopyTradingMasterPlanDetail {
     required this.stopLossPips,
     required this.copyingPaused,
     required this.copyingPausedAt,
+    this.copyingPausedBy = '',
     required this.tradeHistory,
     required this.commissionHistory,
     required this.copiers,
@@ -113,12 +123,17 @@ class CopyTradingMasterPlanDetail {
   });
 
   factory CopyTradingMasterPlanDetail.fromJson(Map<String, dynamic> json) {
-    num toNum(dynamic v) => v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
-    int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+    num toNum(dynamic v) =>
+        v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    int toInt(dynamic v) =>
+        v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
 
     List<Map<String, dynamic>> toMapList(dynamic v) {
       if (v is List) {
-        return v.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+        return v
+            .whereType<Map>()
+            .map((e) => e.cast<String, dynamic>())
+            .toList();
       }
       return const <Map<String, dynamic>>[];
     }
@@ -152,27 +167,53 @@ class CopyTradingMasterPlanDetail {
       stopLossPips: toNum(json['stop_loss_pips']),
       copyingPaused: json['copying_paused'] == true,
       copyingPausedAt: (json['copying_paused_at'] ?? '').toString(),
-      tradeHistory: toMapList(json['trade_history']).map(CopyTradingMasterTradeHistoryItem.fromJson).toList(),
-      commissionHistory: toMapList(json['commission_history']).map(CopyTradingMasterCommissionHistoryItem.fromJson).toList(),
+      copyingPausedBy: (json['copying_paused_by'] ?? '').toString(),
+      tradeHistory:
+          toMapList(
+            json['trade_history'],
+          ).map(CopyTradingMasterTradeHistoryItem.fromJson).toList(),
+      commissionHistory:
+          toMapList(
+            json['commission_history'],
+          ).map(CopyTradingMasterCommissionHistoryItem.fromJson).toList(),
       copiers: toMapList(json['copiers']).map(PlanCopierItem.fromJson).toList(),
-      openPositionsDetail: toMapList(json['open_positions_detail']).map(PlanOpenPositionItem.fromJson).toList(),
-      commissionSummary: json['commission_summary'] is Map
-          ? CopyTradingPlanCommissionSummary.fromJson(
-              (json['commission_summary'] as Map).cast<String, dynamic>())
-          : const CopyTradingPlanCommissionSummary.empty(),
-      settlement: json['settlement'] is Map
-          ? CopyTradingPlanSettlement.fromJson(
-              (json['settlement'] as Map).cast<String, dynamic>())
-          : const CopyTradingPlanSettlement.empty(),
-      performance: json['performance'] is Map
-          ? CopyTradingPlanPerformance.fromJson(
-              (json['performance'] as Map).cast<String, dynamic>())
-          : const CopyTradingPlanPerformance.empty(),
-      equityCurve: toMapList(json['equity_curve']).map(CopyTradingPlanEquityCurvePoint.fromJson).toList(),
-      activityFeed: toMapList(json['activity_feed']).map(CopyTradingPlanActivityFeedItem.fromJson).toList(),
-      timeline: toMapList(json['timeline']).map(CopyTradingPlanTimelineItem.fromJson).toList(),
+      openPositionsDetail:
+          toMapList(
+            json['open_positions_detail'],
+          ).map(PlanOpenPositionItem.fromJson).toList(),
+      commissionSummary:
+          json['commission_summary'] is Map
+              ? CopyTradingPlanCommissionSummary.fromJson(
+                (json['commission_summary'] as Map).cast<String, dynamic>(),
+              )
+              : const CopyTradingPlanCommissionSummary.empty(),
+      settlement:
+          json['settlement'] is Map
+              ? CopyTradingPlanSettlement.fromJson(
+                (json['settlement'] as Map).cast<String, dynamic>(),
+              )
+              : const CopyTradingPlanSettlement.empty(),
+      performance:
+          json['performance'] is Map
+              ? CopyTradingPlanPerformance.fromJson(
+                (json['performance'] as Map).cast<String, dynamic>(),
+              )
+              : const CopyTradingPlanPerformance.empty(),
+      equityCurve:
+          toMapList(
+            json['equity_curve'],
+          ).map(CopyTradingPlanEquityCurvePoint.fromJson).toList(),
+      activityFeed:
+          toMapList(
+            json['activity_feed'],
+          ).map(CopyTradingPlanActivityFeedItem.fromJson).toList(),
+      timeline:
+          toMapList(
+            json['timeline'],
+          ).map(CopyTradingPlanTimelineItem.fromJson).toList(),
       initialEquitySnapshot: (json['initial_equity_snapshot'] ?? '').toString(),
-      initialEquityCapturedAt: (json['initial_equity_captured_at'] ?? '').toString(),
+      initialEquityCapturedAt:
+          (json['initial_equity_captured_at'] ?? '').toString(),
       approvedAt: (json['approved_at'] ?? '').toString(),
       approvedBy: (json['approved_by'] ?? '').toString(),
       rejectionReason: (json['rejection_reason'] ?? '').toString(),
@@ -226,9 +267,13 @@ class CopyTradingMasterTradeHistoryItem {
     required this.distributionStatus,
   });
 
-  factory CopyTradingMasterTradeHistoryItem.fromJson(Map<String, dynamic> json) {
-    num toNum(dynamic v) => v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
-    int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+  factory CopyTradingMasterTradeHistoryItem.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    num toNum(dynamic v) =>
+        v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    int toInt(dynamic v) =>
+        v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
     return CopyTradingMasterTradeHistoryItem(
       id: toInt(json['id']),
       symbol: (json['symbol'] ?? '').toString(),
@@ -289,9 +334,13 @@ class CopyTradingMasterCommissionHistoryItem {
     required this.status,
   });
 
-  factory CopyTradingMasterCommissionHistoryItem.fromJson(Map<String, dynamic> json) {
-    num toNum(dynamic v) => v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
-    int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+  factory CopyTradingMasterCommissionHistoryItem.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    num toNum(dynamic v) =>
+        v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    int toInt(dynamic v) =>
+        v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
     bool toBool(dynamic v) {
       if (v is bool) return v;
       final s = (v ?? '').toString().toLowerCase().trim();
@@ -353,8 +402,10 @@ class PlanCopierItem {
   });
 
   factory PlanCopierItem.fromJson(Map<String, dynamic> json) {
-    num toNum(dynamic v) => v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
-    int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+    num toNum(dynamic v) =>
+        v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    int toInt(dynamic v) =>
+        v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
     return PlanCopierItem(
       id: toInt(json['id']),
       userName: (json['user_name'] ?? '').toString(),
@@ -402,8 +453,10 @@ class PlanOpenPositionItem {
   });
 
   factory PlanOpenPositionItem.fromJson(Map<String, dynamic> json) {
-    num toNum(dynamic v) => v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
-    int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+    num toNum(dynamic v) =>
+        v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    int toInt(dynamic v) =>
+        v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
     return PlanOpenPositionItem(
       id: toInt(json['id']),
       symbol: (json['symbol'] ?? '').toString(),
@@ -438,15 +491,16 @@ class CopyTradingPlanCommissionSummary {
   });
 
   const CopyTradingPlanCommissionSummary.empty()
-      : lifetime = 0,
-        thisMonth = 0,
-        pending = 0,
-        pendingSource = '',
-        settled = 0,
-        currency = 'USD';
+    : lifetime = 0,
+      thisMonth = 0,
+      pending = 0,
+      pendingSource = '',
+      settled = 0,
+      currency = 'USD';
 
   factory CopyTradingPlanCommissionSummary.fromJson(Map<String, dynamic> json) {
-    num toNum(dynamic v) => v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    num toNum(dynamic v) =>
+        v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
     return CopyTradingPlanCommissionSummary(
       lifetime: toNum(json['lifetime']),
       thisMonth: toNum(json['this_month']),
@@ -472,10 +526,10 @@ class CopyTradingPlanSettlement {
   });
 
   const CopyTradingPlanSettlement.empty()
-      : cycle = '',
-        lastSettledAt = '',
-        nextPayoutAt = '',
-        isDue = false;
+    : cycle = '',
+      lastSettledAt = '',
+      nextPayoutAt = '',
+      isDue = false;
 
   factory CopyTradingPlanSettlement.fromJson(Map<String, dynamic> json) {
     bool toBool(dynamic v) {
@@ -484,10 +538,19 @@ class CopyTradingPlanSettlement {
       return s == 'true' || s == '1' || s == 'yes';
     }
 
+    final schedule = json['schedule'];
+    final scheduledAt =
+        schedule is Map
+            ? (schedule['next_settlement_at'] ?? '').toString()
+            : '';
+
     return CopyTradingPlanSettlement(
       cycle: (json['cycle'] ?? '').toString(),
       lastSettledAt: (json['last_settled_at'] ?? '').toString(),
-      nextPayoutAt: (json['next_payout_at'] ?? '').toString(),
+      nextPayoutAt:
+          scheduledAt.isNotEmpty
+              ? scheduledAt
+              : (json['next_payout_at'] ?? '').toString(),
       isDue: toBool(json['is_due']),
     );
   }
@@ -525,23 +588,25 @@ class CopyTradingPlanPerformance {
   });
 
   const CopyTradingPlanPerformance.empty()
-      : closedTrades = 0,
-        wins = 0,
-        losses = 0,
-        breakeven = 0,
-        winRate = 0,
-        avgWin = 0,
-        avgLoss = 0,
-        profitFactor = 0,
-        expectancy = 0,
-        netPnl = 0,
-        maxDrawdown = 0,
-        grossProfit = 0,
-        grossLoss = 0;
+    : closedTrades = 0,
+      wins = 0,
+      losses = 0,
+      breakeven = 0,
+      winRate = 0,
+      avgWin = 0,
+      avgLoss = 0,
+      profitFactor = 0,
+      expectancy = 0,
+      netPnl = 0,
+      maxDrawdown = 0,
+      grossProfit = 0,
+      grossLoss = 0;
 
   factory CopyTradingPlanPerformance.fromJson(Map<String, dynamic> json) {
-    num toNum(dynamic v) => v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
-    int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+    num toNum(dynamic v) =>
+        v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    int toInt(dynamic v) =>
+        v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
     return CopyTradingPlanPerformance(
       closedTrades: toInt(json['closed_trades']),
       wins: toInt(json['wins']),
@@ -570,7 +635,8 @@ class CopyTradingPlanEquityCurvePoint {
   });
 
   factory CopyTradingPlanEquityCurvePoint.fromJson(Map<String, dynamic> json) {
-    num toNum(dynamic v) => v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    num toNum(dynamic v) =>
+        v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
     return CopyTradingPlanEquityCurvePoint(
       date: (json['date'] ?? '').toString(),
       equity: toNum(json['equity']),
@@ -595,9 +661,10 @@ class CopyTradingPlanActivityFeedItem {
 
   factory CopyTradingPlanActivityFeedItem.fromJson(Map<String, dynamic> json) {
     final metaRaw = json['meta'];
-    final metaMap = metaRaw is Map
-        ? metaRaw.cast<String, dynamic>()
-        : const <String, dynamic>{};
+    final metaMap =
+        metaRaw is Map
+            ? metaRaw.cast<String, dynamic>()
+            : const <String, dynamic>{};
     return CopyTradingPlanActivityFeedItem(
       type: (json['type'] ?? '').toString(),
       at: (json['at'] ?? '').toString(),
@@ -636,7 +703,8 @@ class CopyTradingMasterPlanDetailController extends GetxController {
 
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
-  final Rxn<CopyTradingMasterPlanDetail> detail = Rxn<CopyTradingMasterPlanDetail>();
+  final Rxn<CopyTradingMasterPlanDetail> detail =
+      Rxn<CopyTradingMasterPlanDetail>();
 
   CopyTradingMasterPlanDetailController({required this.planId});
 
@@ -652,11 +720,17 @@ class CopyTradingMasterPlanDetailController extends GetxController {
     errorMessage.value = '';
     try {
       final endpoint = '${ApiConstants.copyTradingMasterPlans}/$planId';
-      final res = await ApiService.get(endpoint: endpoint, queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch.toString()});
+      final res = await ApiService.get(
+        endpoint: endpoint,
+        queryParameters: {
+          '_t': DateTime.now().millisecondsSinceEpoch.toString(),
+        },
+      );
       if (!res.success || res.data == null) {
         detail.value = null;
-      errorMessage.value = res.message ??
-          TranslationUtils.tr('copy_trading_failed_to_load_plan_detail');
+        errorMessage.value =
+            res.message ??
+            TranslationUtils.tr('copy_trading_failed_to_load_plan_detail');
         update();
         return;
       }
@@ -664,12 +738,16 @@ class CopyTradingMasterPlanDetailController extends GetxController {
       final data = res.data?['data'];
       if (data is! Map) {
         detail.value = null;
-      errorMessage.value = TranslationUtils.tr('copy_trading_invalid_response');
+        errorMessage.value = TranslationUtils.tr(
+          'copy_trading_invalid_response',
+        );
         update();
         return;
       }
 
-      detail.value = CopyTradingMasterPlanDetail.fromJson(data.cast<String, dynamic>());
+      detail.value = CopyTradingMasterPlanDetail.fromJson(
+        data.cast<String, dynamic>(),
+      );
       update();
     } catch (e) {
       detail.value = null;
@@ -689,7 +767,10 @@ class CopyTradingMasterPlanDetailController extends GetxController {
     errorMessage.value = '';
     try {
       final endpoint = '${ApiConstants.copyTradingMasterPlans}/$planId/pause';
-      final res = await ApiService.post(endpoint: endpoint, data: <String, dynamic>{});
+      final res = await ApiService.post(
+        endpoint: endpoint,
+        data: <String, dynamic>{},
+      );
       if (res.success) {
         await loadPlanDetail(showLoading: false);
       } else {
@@ -715,7 +796,10 @@ class CopyTradingMasterPlanDetailController extends GetxController {
     errorMessage.value = '';
     try {
       final endpoint = '${ApiConstants.copyTradingMasterPlans}/$planId/resume';
-      final res = await ApiService.post(endpoint: endpoint, data: <String, dynamic>{});
+      final res = await ApiService.post(
+        endpoint: endpoint,
+        data: <String, dynamic>{},
+      );
       if (res.success) {
         await loadPlanDetail(showLoading: false);
       } else {
@@ -766,8 +850,12 @@ class CopyTradingMasterPlanDetailController extends GetxController {
     update();
     errorMessage.value = '';
     try {
-      final endpoint = '${ApiConstants.copyTradingMasterPlans}/$planId/inactivate';
-      final res = await ApiService.post(endpoint: endpoint, data: <String, dynamic>{});
+      final endpoint =
+          '${ApiConstants.copyTradingMasterPlans}/$planId/inactivate';
+      final res = await ApiService.post(
+        endpoint: endpoint,
+        data: <String, dynamic>{},
+      );
       if (res.success) {
         await loadPlanDetail(showLoading: false);
       } else {

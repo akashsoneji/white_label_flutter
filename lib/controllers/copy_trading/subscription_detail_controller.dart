@@ -31,6 +31,15 @@ class SubscriptionDetail {
   final String activeSince;
   final String stoppedAt;
   final num lotMultiplier;
+  final String statusState;
+  final String statusCode;
+  final String statusLabel;
+  final String statusReason;
+  final bool planCopyingPaused;
+  final bool pausedByMasterInactive;
+  final String nextSettlementAt;
+  final String settlementCycleLabel;
+  final String noFeeUntil;
 
   const SubscriptionDetail({
     required this.id,
@@ -57,7 +66,41 @@ class SubscriptionDetail {
     required this.activeSince,
     required this.stoppedAt,
     required this.lotMultiplier,
+    this.statusState = '',
+    this.statusCode = '',
+    this.statusLabel = '',
+    this.statusReason = '',
+    this.planCopyingPaused = false,
+    this.pausedByMasterInactive = false,
+    this.nextSettlementAt = '',
+    this.settlementCycleLabel = '',
+    this.noFeeUntil = '',
   });
+
+  bool get _isPausedState =>
+      statusState.isNotEmpty
+          ? statusState.toLowerCase() == 'paused'
+          : status.toLowerCase() == 'paused';
+
+  bool get _isPausedByMaster => planCopyingPaused || pausedByMasterInactive;
+
+  bool get canPause =>
+      status.toLowerCase() == 'active' && !_isPausedState && !_isPausedByMaster;
+
+  /// Only a pause the copier made can be resumed by the copier.
+  bool get canResume {
+    if (!_isPausedState || _isPausedByMaster) return false;
+    final code = statusCode.toLowerCase();
+    return code.isEmpty ||
+        code == 'client' ||
+        code == 'copier' ||
+        code == 'user';
+  }
+
+  bool get canStop {
+    final s = status.toLowerCase();
+    return s == 'active' || s == 'paused';
+  }
 
   static num _n(dynamic v) {
     if (v == null) return 0;
@@ -72,7 +115,15 @@ class SubscriptionDetail {
     return int.tryParse(v.toString()) ?? 0;
   }
 
+  static bool _b(dynamic v) =>
+      v == true ||
+      v == 1 ||
+      v?.toString().toLowerCase() == 'true' ||
+      v?.toString() == '1';
+
   factory SubscriptionDetail.fromJson(Map<String, dynamic> json) {
+    final rawStatus = json['status_info'];
+    final statusInfo = rawStatus is Map ? rawStatus : const {};
     return SubscriptionDetail(
       id: _i(json['id']),
       planId: _i(json['plan_id']),
@@ -98,6 +149,15 @@ class SubscriptionDetail {
       activeSince: (json['active_since'] ?? '').toString(),
       stoppedAt: (json['stopped_at'] ?? '').toString(),
       lotMultiplier: _n(json['lot_multiplier']),
+      statusState: (statusInfo['state'] ?? '').toString(),
+      statusCode: (statusInfo['code'] ?? '').toString(),
+      statusLabel: (statusInfo['label'] ?? '').toString(),
+      statusReason: (statusInfo['reason'] ?? '').toString(),
+      planCopyingPaused: _b(json['plan_copying_paused']),
+      pausedByMasterInactive: _b(json['paused_by_master_inactive']),
+      nextSettlementAt: (json['next_settlement_at'] ?? '').toString(),
+      settlementCycleLabel: (json['settlement_cycle_label'] ?? '').toString(),
+      noFeeUntil: (json['no_fee_until'] ?? '').toString(),
     );
   }
 }
@@ -276,10 +336,13 @@ class SubscriptionDetailController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxString errorMessage = ''.obs;
 
-  final Rx<SubscriptionDetail?> subscriptionDetail = Rx<SubscriptionDetail?>(null);
+  final Rx<SubscriptionDetail?> subscriptionDetail = Rx<SubscriptionDetail?>(
+    null,
+  );
   final RxList<PnlHistoryItem> pnlHistory = <PnlHistoryItem>[].obs;
   final RxList<TradeDetail> trades = <TradeDetail>[].obs;
-  final RxList<CommissionHistoryItem> commissionHistory = <CommissionHistoryItem>[].obs;
+  final RxList<CommissionHistoryItem> commissionHistory =
+      <CommissionHistoryItem>[].obs;
 
   // Pagination
   int _currentTradesPage = 1;
@@ -292,6 +355,8 @@ class SubscriptionDetailController extends GetxController {
 
   final RxBool isLoadingMoreTrades = false.obs;
   final RxBool isLoadingMoreCommission = false.obs;
+
+  String get accountCurrency => subscriptionDetail.value?.accountCurrency ?? '';
 
   @override
   void onInit() {
@@ -320,7 +385,9 @@ class SubscriptionDetailController extends GetxController {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final res = await ApiService.get(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionDetail(subscriptionId),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionDetail(
+          subscriptionId,
+        ),
         queryParameters: {'_t': timestamp.toString()},
       );
 
@@ -335,7 +402,9 @@ class SubscriptionDetailController extends GetxController {
             pnlHistory.assignAll(
               pnlList
                   .whereType<Map>()
-                  .map((e) => PnlHistoryItem.fromJson(e.cast<String, dynamic>()))
+                  .map(
+                    (e) => PnlHistoryItem.fromJson(e.cast<String, dynamic>()),
+                  )
                   .toList(),
             );
           }
@@ -363,10 +432,11 @@ class SubscriptionDetailController extends GetxController {
         final tradesList = nestedData is Map ? nestedData['data'] : null;
 
         if (tradesList is List) {
-          final parsedTrades = tradesList
-              .whereType<Map>()
-              .map((e) => TradeDetail.fromJson(e.cast<String, dynamic>()))
-              .toList();
+          final parsedTrades =
+              tradesList
+                  .whereType<Map>()
+                  .map((e) => TradeDetail.fromJson(e.cast<String, dynamic>()))
+                  .toList();
 
           if (page == 1) {
             trades.assignAll(parsedTrades);
@@ -374,7 +444,8 @@ class SubscriptionDetailController extends GetxController {
             trades.addAll(parsedTrades);
           }
 
-          _totalTradesPages = int.tryParse(nestedData?['total_pages']?.toString() ?? '1') ?? 1;
+          _totalTradesPages =
+              int.tryParse(nestedData?['total_pages']?.toString() ?? '1') ?? 1;
           _currentTradesPage = page;
         }
       }
@@ -387,7 +458,8 @@ class SubscriptionDetailController extends GetxController {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final res = await ApiService.get(
-        endpoint: '${ApiConstants.ajax}copytrading/copier/subscriptions/$subscriptionId/commission-history',
+        endpoint:
+            '${ApiConstants.ajax}copytrading/copier/subscriptions/$subscriptionId/commission-history',
         queryParameters: {
           'per_page': '100',
           'page': page.toString(),
@@ -400,10 +472,15 @@ class SubscriptionDetailController extends GetxController {
         final commList = nestedData is Map ? nestedData['data'] : null;
 
         if (commList is List) {
-          final parsedComm = commList
-              .whereType<Map>()
-              .map((e) => CommissionHistoryItem.fromJson(e.cast<String, dynamic>()))
-              .toList();
+          final parsedComm =
+              commList
+                  .whereType<Map>()
+                  .map(
+                    (e) => CommissionHistoryItem.fromJson(
+                      e.cast<String, dynamic>(),
+                    ),
+                  )
+                  .toList();
 
           if (page == 1) {
             commissionHistory.assignAll(parsedComm);
@@ -411,7 +488,8 @@ class SubscriptionDetailController extends GetxController {
             commissionHistory.addAll(parsedComm);
           }
 
-          _totalCommissionPages = int.tryParse(nestedData?['total_pages']?.toString() ?? '1') ?? 1;
+          _totalCommissionPages =
+              int.tryParse(nestedData?['total_pages']?.toString() ?? '1') ?? 1;
           _currentCommissionPage = page;
         }
       }
@@ -449,10 +527,13 @@ class SubscriptionDetailController extends GetxController {
   Future<bool> pauseSubscription() async {
     try {
       final res = await ApiService.post(
-        endpoint: '${ApiConstants.ajax}copytrading/copier/subscriptions/$subscriptionId/pause',
+        endpoint:
+            '${ApiConstants.ajax}copytrading/copier/subscriptions/$subscriptionId/pause',
       );
       if (res.success) {
-        subscriptionDetail.value = subscriptionDetail.value?.copyWith(status: 'paused');
+        subscriptionDetail.value = subscriptionDetail.value?.copyWith(
+          status: 'paused',
+        );
         return true;
       }
       errorMessage.value = res.message ?? 'Failed to pause subscription';
@@ -466,10 +547,13 @@ class SubscriptionDetailController extends GetxController {
   Future<bool> resumeSubscription() async {
     try {
       final res = await ApiService.post(
-        endpoint: '${ApiConstants.ajax}copytrading/copier/subscriptions/$subscriptionId/resume',
+        endpoint:
+            '${ApiConstants.ajax}copytrading/copier/subscriptions/$subscriptionId/resume',
       );
       if (res.success) {
-        subscriptionDetail.value = subscriptionDetail.value?.copyWith(status: 'active');
+        subscriptionDetail.value = subscriptionDetail.value?.copyWith(
+          status: 'active',
+        );
         return true;
       }
       errorMessage.value = res.message ?? 'Failed to resume subscription';
@@ -483,10 +567,13 @@ class SubscriptionDetailController extends GetxController {
   Future<bool> stopSubscription() async {
     try {
       final res = await ApiService.post(
-        endpoint: '${ApiConstants.ajax}copytrading/copier/subscriptions/$subscriptionId/stop',
+        endpoint:
+            '${ApiConstants.ajax}copytrading/copier/subscriptions/$subscriptionId/stop',
       );
       if (res.success) {
-        subscriptionDetail.value = subscriptionDetail.value?.copyWith(status: 'stopped');
+        subscriptionDetail.value = subscriptionDetail.value?.copyWith(
+          status: 'stopped',
+        );
         return true;
       }
       errorMessage.value = res.message ?? 'Failed to stop subscription';

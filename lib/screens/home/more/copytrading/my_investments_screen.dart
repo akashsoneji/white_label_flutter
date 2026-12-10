@@ -15,6 +15,7 @@ import 'package:crm_app/controllers/copy_trading/copy_trading_master_details_con
 import 'package:crm_app/controllers/copy_trading/copy_trading_hub_controller.dart';
 import 'package:crm_app/screens/home/trading_main_screen.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:crm_app/utils/copy_trading_format.dart';
 import 'package:crm_app/widgets/addon_purchase_line.dart';
 import 'package:crm_app/widgets/app_svg_back_button.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
@@ -154,8 +155,8 @@ class _MyInvestmentsScreenState extends State<MyInvestmentsScreen>
         return RefreshIndicator(
           // The lists live inside TabBarView's PageView (depth 1), so the
           // default depth-0 predicate never fires; accept any vertical scroll.
-          notificationPredicate: (notification) =>
-              notification.metrics.axis == Axis.vertical,
+          notificationPredicate:
+              (notification) => notification.metrics.axis == Axis.vertical,
           onRefresh: () async {
             await Future.wait([
               controller.load(showLoading: false),
@@ -446,7 +447,9 @@ class _SummarySection extends StatelessWidget {
                       ),
                       SizedBox(width: 8.w),
                       Text(
-                        TranslationUtils.tr('my_investments_screen_my_investments'),
+                        TranslationUtils.tr(
+                          'my_investments_screen_my_investments',
+                        ),
                         style: AppTextStyles.labelOnChartPendingOrderBold,
                       ),
                       const Spacer(),
@@ -479,8 +482,10 @@ class _SummarySection extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _SummaryMetricTile(
-                          label: TranslationUtils.tr('copy_trading_total_invested'),
-                          value: '\$${totalCapital.toStringAsFixed(2)}',
+                          label: TranslationUtils.tr(
+                            'copy_trading_total_invested',
+                          ),
+                          value: CopyTradingFormat.money(totalCapital),
                           icon: Icons.account_balance_wallet_outlined,
                           iconColor: AppColors.primary,
                         ),
@@ -489,7 +494,7 @@ class _SummarySection extends StatelessWidget {
                       Expanded(
                         child: _SummaryMetricTile(
                           label: TranslationUtils.tr('copy_trading_total_pnl'),
-                          value: '\$${totalPnl.toStringAsFixed(2)}',
+                          value: CopyTradingFormat.money(totalPnl),
                           icon: Icons.trending_up,
                           iconColor:
                               totalPnl >= 0 ? AppColors.green : AppColors.error,
@@ -504,7 +509,9 @@ class _SummarySection extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _SummaryMetricTile(
-                          label: TranslationUtils.tr('copy_trading_active_investments'),
+                          label: TranslationUtils.tr(
+                            'copy_trading_active_investments',
+                          ),
                           value: '$active',
                           icon: Icons.check_circle_outline,
                           iconColor: AppColors.green,
@@ -513,9 +520,13 @@ class _SummarySection extends StatelessWidget {
                       SizedBox(width: 10.w),
                       Expanded(
                         child: _SummaryMetricTile(
-                          label: TranslationUtils.tr('copy_trading_commissions_paid'),
+                          label: TranslationUtils.tr(
+                            'copy_trading_commissions_paid',
+                          ),
                           value:
-                              '-\$${totalCommission.abs().toStringAsFixed(2)}',
+                              totalCommission == 0
+                                  ? CopyTradingFormat.money(0)
+                                  : '-${CopyTradingFormat.money(totalCommission.abs())}',
                           icon: Icons.payments_outlined,
                           iconColor: AppColors.error,
                           valueColor: AppColors.error,
@@ -695,13 +706,21 @@ class _InvestmentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = item.status.toLowerCase();
-    final statusLabel = _isPausedByMaster
-        ? TranslationUtils.tr('master_plan_detail_screen_copying_paused')
-        : _formatStatus(status);
-    final canPause = status == 'active';
-    final canResume = status == 'paused';
-    final canStop = status == 'active' || status == 'paused';
-    final canEdit = canPause || canResume;
+    final statusLabel =
+        item.statusLabel.isNotEmpty
+            ? item.statusLabel
+            : _isPausedByMaster
+            ? TranslationUtils.tr('master_plan_detail_screen_copying_paused')
+            : _formatStatus(status);
+    final canPause = item.canPause;
+    final canResume = item.canResume;
+    final canStop = item.canStop;
+    final canEdit = canStop;
+    final showReason =
+        item.statusReason.isNotEmpty &&
+        item.statusState.toLowerCase() != 'copying';
+    String money(num v) =>
+        CopyTradingFormat.money(v, currency: item.accountCurrency);
 
     return Container(
       margin: EdgeInsets.only(bottom: 10.h),
@@ -793,8 +812,9 @@ class _InvestmentRow extends StatelessWidget {
                                         ),
                                         decoration: BoxDecoration(
                                           color: _statusColor.withOpacity(0.12),
-                                          borderRadius:
-                                              BorderRadius.circular(999),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
                                         ),
                                         child: Text(
                                           statusLabel,
@@ -811,7 +831,7 @@ class _InvestmentRow extends StatelessWidget {
                                 ),
                                 SizedBox(width: 8.w),
                                 Text(
-                                  '\$${item.totalPnl.toStringAsFixed(2)}',
+                                  money(item.totalPnl),
                                   style: AppTextStyles.black16600.copyWith(
                                     fontWeight: FontWeight.w600,
                                     color:
@@ -877,7 +897,9 @@ class _InvestmentRow extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _FieldChip(
-                        label: TranslationUtils.tr('transaction_history_account_label'),
+                        label: TranslationUtils.tr(
+                          'transaction_history_account_label',
+                        ),
                         value: item.accountNumber,
                       ),
                     ),
@@ -885,15 +907,14 @@ class _InvestmentRow extends StatelessWidget {
                     Expanded(
                       child: _FieldChip(
                         label: TranslationUtils.tr('copy_trading_capital'),
-                        value: '\$${item.capitalAmount.toStringAsFixed(2)}',
+                        value: money(item.capitalAmount),
                       ),
                     ),
                     SizedBox(width: 8.w),
                     Expanded(
                       child: _FieldChip(
                         label: TranslationUtils.tr('copy_trading_comm_short'),
-                        value:
-                            '\$${item.totalCommissionPaid.toStringAsFixed(2)}',
+                        value: money(item.totalCommissionPaid),
                       ),
                     ),
                     SizedBox(width: 8.w),
@@ -905,6 +926,13 @@ class _InvestmentRow extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (showReason) ...[
+                  SizedBox(height: 10.h),
+                  Text(
+                    item.statusReason,
+                    style: AppTextStyles.caption.copyWith(color: _statusColor),
+                  ),
+                ],
                 if (item.hasAddon) ...[
                   SizedBox(height: 10.h),
                   AddonPurchaseLine(
@@ -1096,7 +1124,9 @@ class _TradeHistoryTab extends StatelessWidget {
                 Icon(Icons.error_outline, size: 40.r, color: AppColors.error),
                 SizedBox(height: 12.h),
                 Text(
-                  TranslationUtils.tr('my_investments_screen_failed_to_load_trades'),
+                  TranslationUtils.tr(
+                    'my_investments_screen_failed_to_load_trades',
+                  ),
                   style: AppTextStyles.black16600,
                 ),
                 SizedBox(height: 4.h),
@@ -1134,12 +1164,16 @@ class _TradeHistoryTab extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
               Text(
-                TranslationUtils.tr('master_dashboard_overview_tab_no_trades_yet'),
+                TranslationUtils.tr(
+                  'master_dashboard_overview_tab_no_trades_yet',
+                ),
                 style: AppTextStyles.black16600,
               ),
               SizedBox(height: 4.h),
               Text(
-                TranslationUtils.tr('my_investments_screen_your_trade_history_will_appear_here'),
+                TranslationUtils.tr(
+                  'my_investments_screen_your_trade_history_will_appear_here',
+                ),
                 style: AppTextStyles.caption,
               ),
             ],
@@ -1456,7 +1490,9 @@ class _EmptyInvestmentsState extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             Text(
-              TranslationUtils.tr('copy_trading_you_havent_copied_any_master_traders'),
+              TranslationUtils.tr(
+                'copy_trading_you_havent_copied_any_master_traders',
+              ),
               style: AppTextStyles.caption,
               textAlign: TextAlign.center,
             ),
@@ -1473,13 +1509,17 @@ class _EmptyInvestmentsState extends StatelessWidget {
                   Get.to(() => const ExploreMastersScreen());
                 }
               },
-              icon: Icon(Icons.explore_outlined, size: 16.r,color: AppColors.whiteColor,),
+              icon: Icon(
+                Icons.explore_outlined,
+                size: 16.r,
+                color: AppColors.whiteColor,
+              ),
               label: Text(
                 TranslationUtils.tr('explore_masters_screen_explore_masters'),
                 style: AppTextStyles.bodyText.copyWith(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.whiteColor
+                  color: AppColors.whiteColor,
                 ),
               ),
               style: ElevatedButton.styleFrom(

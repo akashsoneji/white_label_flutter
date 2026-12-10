@@ -12,6 +12,11 @@ class EligibleCopyAccount {
   final num equity;
   final bool isEnrolled;
   final List<Map<String, dynamic>> subscriptions;
+  final String currency;
+  final bool isCentAccount;
+  final bool isEligible;
+  final String ineligibilityReason;
+  final String ineligibilityLabel;
 
   const EligibleCopyAccount({
     required this.id,
@@ -21,11 +26,24 @@ class EligibleCopyAccount {
     required this.equity,
     required this.isEnrolled,
     required this.subscriptions,
+    this.currency = 'USD',
+    this.isCentAccount = false,
+    this.isEligible = true,
+    this.ineligibilityReason = '',
+    this.ineligibilityLabel = '',
   });
 
   factory EligibleCopyAccount.fromJson(Map<String, dynamic> json) {
     final subsRaw = json['subscriptions'];
-    final subs = subsRaw is List ? subsRaw.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList() : <Map<String, dynamic>>[];
+    final subs =
+        subsRaw is List
+            ? subsRaw
+                .whereType<Map>()
+                .map((e) => e.cast<String, dynamic>())
+                .toList()
+            : <Map<String, dynamic>>[];
+    final isCent = json['is_cent_account'] == true;
+    final currency = (json['currency'] ?? '').toString();
     return EligibleCopyAccount(
       id: (json['id'] ?? 0) is num ? (json['id'] as num).toInt() : 0,
       metaAccountNumber: (json['meta_account_number'] ?? '').toString(),
@@ -34,6 +52,12 @@ class EligibleCopyAccount {
       equity: (json['equity'] ?? 0) as num? ?? 0,
       isEnrolled: json['is_enrolled'] == true,
       subscriptions: subs,
+      currency: currency.isNotEmpty ? currency : (isCent ? 'USC' : 'USD'),
+      isCentAccount: isCent,
+      // Older servers don't send is_eligible; treat those accounts as usable.
+      isEligible: json['is_eligible'] != false,
+      ineligibilityReason: (json['ineligibility_reason'] ?? '').toString(),
+      ineligibilityLabel: (json['ineligibility_label'] ?? '').toString(),
     );
   }
 }
@@ -80,8 +104,10 @@ class CopierSafetySettings {
   static const none = CopierSafetySettings();
 
   factory CopierSafetySettings.fromJson(Map<String, dynamic> json) {
-    double n(dynamic v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
-    Map<String, dynamic> m(dynamic v) => v is Map ? v.cast<String, dynamic>() : const {};
+    double n(dynamic v) =>
+        v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
+    Map<String, dynamic> m(dynamic v) =>
+        v is Map ? v.cast<String, dynamic>() : const {};
     final defaults = m(json['defaults']);
     final caps = m(json['caps']);
     return CopierSafetySettings(
@@ -101,10 +127,12 @@ class CopierSafetySettings {
       double.parse((investment * pct / 100).toStringAsFixed(2));
 
   /// Minimum equity floor in USD for [investment]; 0 = no minimum.
-  double equityFloorMinUsd(num investment) => _pctOf(equityFloorPctMin, investment);
+  double equityFloorMinUsd(num investment) =>
+      _pctOf(equityFloorPctMin, investment);
 
   /// Broker default equity floor in USD for [investment]; 0 = none.
-  double equityFloorDefaultUsd(num investment) => _pctOf(defaultEquityFloorPct, investment);
+  double equityFloorDefaultUsd(num investment) =>
+      _pctOf(defaultEquityFloorPct, investment);
 
   /// Same checks the web drawer makes before sending. A null value means
   /// "broker default" and is always valid. Pass [investment] null to skip the
@@ -118,27 +146,48 @@ class CopierSafetySettings {
   }) {
     if (maxDrawdownPct != null) {
       if (maxDrawdownPct <= 0 || maxDrawdownPct > 100) {
-        return const LossLimitIssue(LossLimitField.maxDrawdown, LossLimitProblem.outOfRange);
+        return const LossLimitIssue(
+          LossLimitField.maxDrawdown,
+          LossLimitProblem.outOfRange,
+        );
       }
       if (maxDrawdownPctMax > 0 && maxDrawdownPct > maxDrawdownPctMax) {
-        return LossLimitIssue(LossLimitField.maxDrawdown, LossLimitProblem.aboveMax, maxDrawdownPctMax);
+        return LossLimitIssue(
+          LossLimitField.maxDrawdown,
+          LossLimitProblem.aboveMax,
+          maxDrawdownPctMax,
+        );
       }
     }
     if (dailyLossPct != null) {
       if (dailyLossPct <= 0 || dailyLossPct > 100) {
-        return const LossLimitIssue(LossLimitField.dailyLoss, LossLimitProblem.outOfRange);
+        return const LossLimitIssue(
+          LossLimitField.dailyLoss,
+          LossLimitProblem.outOfRange,
+        );
       }
       if (dailyLossPctMax > 0 && dailyLossPct > dailyLossPctMax) {
-        return LossLimitIssue(LossLimitField.dailyLoss, LossLimitProblem.aboveMax, dailyLossPctMax);
+        return LossLimitIssue(
+          LossLimitField.dailyLoss,
+          LossLimitProblem.aboveMax,
+          dailyLossPctMax,
+        );
       }
     }
     if (equityFloor != null) {
       if (equityFloor < 0) {
-        return const LossLimitIssue(LossLimitField.equityFloor, LossLimitProblem.outOfRange);
+        return const LossLimitIssue(
+          LossLimitField.equityFloor,
+          LossLimitProblem.outOfRange,
+        );
       }
       final min = investment == null ? 0.0 : equityFloorMinUsd(investment);
       if (min > 0 && equityFloor < min) {
-        return LossLimitIssue(LossLimitField.equityFloor, LossLimitProblem.belowMin, min);
+        return LossLimitIssue(
+          LossLimitField.equityFloor,
+          LossLimitProblem.belowMin,
+          min,
+        );
       }
     }
     return null;
@@ -158,7 +207,8 @@ class CopyTradingSubscribeController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
 
-  final RxList<EligibleCopyAccount> eligibleAccounts = <EligibleCopyAccount>[].obs;
+  final RxList<EligibleCopyAccount> eligibleAccounts =
+      <EligibleCopyAccount>[].obs;
   final Rxn<EligibleCopyAccount> selectedAccount = Rxn<EligibleCopyAccount>();
 
   // subscribe params
@@ -185,7 +235,8 @@ class CopyTradingSubscribeController extends GetxController {
 
   /// percentage_risk
   final RxDouble percentageRisk = 2.0.obs; // %
-  final RxDouble percentageRiskSlPips = 50.0.obs; // used for auto lot calc on web
+  final RxDouble percentageRiskSlPips =
+      50.0.obs; // used for auto lot calc on web
 
   /// reverse
   final RxBool isReverse = true.obs;
@@ -200,6 +251,7 @@ class CopyTradingSubscribeController extends GetxController {
 
   /// TP/SL override settings
   final RxBool overridesSlTp = false.obs;
+
   /// sl_tp_mode: "pip" | "dollar" (only if overridesSlTp == true)
   final RxString slTpMode = 'pip'.obs;
   final RxDouble takeProfitPips = 0.0.obs;
@@ -242,17 +294,23 @@ class CopyTradingSubscribeController extends GetxController {
     try {
       final res = await ApiService.get(
         endpoint: ApiConstants.copyTradingCopierSafetySettings,
-        queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch.toString()},
+        queryParameters: {
+          '_t': DateTime.now().millisecondsSinceEpoch.toString(),
+        },
       );
       final data = res.data is Map ? (res.data as Map)['data'] : null;
       if (res.success && data is Map) {
-        safety.value = CopierSafetySettings.fromJson(data.cast<String, dynamic>());
+        safety.value = CopierSafetySettings.fromJson(
+          data.cast<String, dynamic>(),
+        );
       } else {
         safetyError.value =
-            res.message ?? TranslationUtils.tr('copy_trading_loss_limits_load_failed');
+            res.message ??
+            TranslationUtils.tr('copy_trading_loss_limits_load_failed');
       }
     } catch (e) {
-      safetyError.value = '${TranslationUtils.tr('copy_trading_loss_limits_load_failed')}: $e';
+      safetyError.value =
+          '${TranslationUtils.tr('copy_trading_loss_limits_load_failed')}: $e';
     } finally {
       safetyLoading.value = false;
     }
@@ -264,8 +322,10 @@ class CopyTradingSubscribeController extends GetxController {
     final out = <String, dynamic>{};
     final s = safety.value;
     if (s.lossLimitsAllowed) {
-      if (maxDrawdownPct.value != null) out['max_drawdown_pct'] = maxDrawdownPct.value;
-      if (dailyLossPct.value != null) out['daily_loss_pct'] = dailyLossPct.value;
+      if (maxDrawdownPct.value != null)
+        out['max_drawdown_pct'] = maxDrawdownPct.value;
+      if (dailyLossPct.value != null)
+        out['daily_loss_pct'] = dailyLossPct.value;
       if (equityFloor.value != null) out['equity_floor'] = equityFloor.value;
     }
     if (s.termsRequired) out['terms_accepted'] = termsAccepted.value;
@@ -283,8 +343,8 @@ class CopyTradingSubscribeController extends GetxController {
     };
   }
 
-  PmamPurchaseOption? get selectedAddon =>
-      addons.value.options.firstWhereOrNull((o) => o.id == selectedAddonId.value);
+  PmamPurchaseOption? get selectedAddon => addons.value.options
+      .firstWhereOrNull((o) => o.id == selectedAddonId.value);
 
   /// Amount the wallet is short for the picked add-on (0 when it is enough).
   double get addonShortage {
@@ -309,11 +369,15 @@ class CopyTradingSubscribeController extends GetxController {
     try {
       final res = await ApiService.get(
         endpoint: ApiConstants.copyTradingCopierPurchaseOptions,
-        queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch.toString()},
+        queryParameters: {
+          '_t': DateTime.now().millisecondsSinceEpoch.toString(),
+        },
       );
       final data = res.data is Map ? (res.data as Map)['data'] : null;
       if (res.success && data is Map) {
-        addons.value = PmamPurchaseOptions.fromJson(data.cast<String, dynamic>());
+        addons.value = PmamPurchaseOptions.fromJson(
+          data.cast<String, dynamic>(),
+        );
       }
     } catch (_) {
       // Keep the previous options.
@@ -343,26 +407,42 @@ class CopyTradingSubscribeController extends GetxController {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final res = await ApiService.get(
         endpoint: ApiConstants.copyTradingCopierEligibleAccounts,
-        queryParameters: {'plan_id': planId.toString(), '_t': timestamp.toString()},
+        queryParameters: {
+          'plan_id': planId.toString(),
+          '_t': timestamp.toString(),
+        },
       );
       if (!res.success || res.data == null) {
         eligibleAccounts.clear();
-        errorMessage.value = res.message ??
-            TranslationUtils.tr('copy_trading_failed_to_load_eligible_accounts');
+        errorMessage.value =
+            res.message ??
+            TranslationUtils.tr(
+              'copy_trading_failed_to_load_eligible_accounts',
+            );
         return;
       }
       final data = res.data?['data'];
       if (data is! List) {
         eligibleAccounts.clear();
-        errorMessage.value = TranslationUtils.tr('copy_trading_invalid_response');
+        errorMessage.value = TranslationUtils.tr(
+          'copy_trading_invalid_response',
+        );
         return;
       }
       final list =
-          data.whereType<Map>().map((e) => EligibleCopyAccount.fromJson(e.cast<String, dynamic>())).toList();
+          data
+              .whereType<Map>()
+              .map(
+                (e) => EligibleCopyAccount.fromJson(e.cast<String, dynamic>()),
+              )
+              .toList();
       eligibleAccounts.assignAll(list);
-      final onlyOneChoice = list.length == 1;
-      if ((autoSelectFirstAccount || onlyOneChoice) && selectedAccount.value == null && list.isNotEmpty) {
-        selectedAccount.value = list.first;
+      final usable = list.where((a) => a.isEligible).toList();
+      final onlyOneChoice = usable.length == 1;
+      if ((autoSelectFirstAccount || onlyOneChoice) &&
+          selectedAccount.value == null &&
+          usable.isNotEmpty) {
+        selectedAccount.value = usable.first;
       }
     } catch (e) {
       eligibleAccounts.clear();
@@ -379,7 +459,9 @@ class CopyTradingSubscribeController extends GetxController {
     try {
       final acc = selectedAccount.value;
       if (acc == null || acc.id <= 0) {
-        errorMessage.value = TranslationUtils.tr('copy_trading_select_an_account');
+        errorMessage.value = TranslationUtils.tr(
+          'copy_trading_select_an_account',
+        );
         return ApiResponse.error(errorMessage.value);
       }
 
@@ -410,14 +492,24 @@ class CopyTradingSubscribeController extends GetxController {
           break;
         case 'dynamic_lot':
           payload['dynamic_lot_rules'] = <String, dynamic>{
-            'drawdown_threshold_pct': dynamicDrawdownThreshold.value > 0 ? dynamicDrawdownThreshold.value : null,
-            'multiplier': dynamicReductionRatio.value > 0 ? dynamicReductionRatio.value : null,
+            'drawdown_threshold_pct':
+                dynamicDrawdownThreshold.value > 0
+                    ? dynamicDrawdownThreshold.value
+                    : null,
+            'multiplier':
+                dynamicReductionRatio.value > 0
+                    ? dynamicReductionRatio.value
+                    : null,
           };
           break;
         case 'fixed_ratio':
           payload['fixed_ratio_rules'] = <String, dynamic>{
-            'profit_step': fixedRatioProfitStep.value > 0 ? fixedRatioProfitStep.value : null,
-            'lot_step': fixedRatioLotStep.value > 0 ? fixedRatioLotStep.value : null,
+            'profit_step':
+                fixedRatioProfitStep.value > 0
+                    ? fixedRatioProfitStep.value
+                    : null,
+            'lot_step':
+                fixedRatioLotStep.value > 0 ? fixedRatioLotStep.value : null,
           };
           break;
         // proportional_equity / proportional_balance / multiplier_only etc:
@@ -449,26 +541,33 @@ class CopyTradingSubscribeController extends GetxController {
       }
 
       lastPurchase = null;
-      final res = await ApiService.post(endpoint: ApiConstants.copyTradingCopierSubscribe, data: payload);
+      final res = await ApiService.post(
+        endpoint: ApiConstants.copyTradingCopierSubscribe,
+        data: payload,
+      );
       if (res.success) {
         final data = res.data is Map ? (res.data as Map)['data'] : null;
         // `purchase` is "" (not null) when no add-on was bought.
         final purchase = data is Map ? data['purchase'] : null;
-        lastPurchase = purchase is Map ? purchase.cast<String, dynamic>() : null;
+        lastPurchase =
+            purchase is Map ? purchase.cast<String, dynamic>() : null;
         return res;
       }
       var message =
-          res.message ?? TranslationUtils.tr('copy_trading_failed_to_subscribe');
+          res.message ??
+          TranslationUtils.tr('copy_trading_failed_to_subscribe');
       final err = _errorData(res.data);
       final code = err?['code'];
       if (code == 'insufficient_wallet') {
-        serverShortage.value = double.tryParse('${err!['shortage'] ?? ''}') ?? 0;
+        serverShortage.value =
+            double.tryParse('${err!['shortage'] ?? ''}') ?? 0;
       } else if (addon != null) {
         // Fee changed or option disabled meanwhile: show the fresh list.
         await loadPurchaseOptions();
         if (code == 'purchase_option_changed') {
           final refreshed = selectedAddon;
-          final newFee = double.tryParse('${err!['fee'] ?? ''}') ??
+          final newFee =
+              double.tryParse('${err!['fee'] ?? ''}') ??
               (refreshed?.id == addon.id ? refreshed!.feeInUsd : null);
           // Without a known new fee, the server's own text is more honest
           // than repeating the old price.
@@ -480,10 +579,9 @@ class CopyTradingSubscribeController extends GetxController {
           }
         } else if (code == 'purchase_option_unavailable') {
           selectedAddonId.value = 0;
-          message = TranslationUtils.trArgs(
-            'copy_trading_addon_unavailable',
-            {'name': addon.name},
-          );
+          message = TranslationUtils.trArgs('copy_trading_addon_unavailable', {
+            'name': addon.name,
+          });
         }
       }
       errorMessage.value = message;
@@ -522,8 +620,14 @@ class CopyTradingSubscribeController extends GetxController {
       case 'dynamic_lot':
         lotMult = lotMultiplier.value;
         dynRules = <String, dynamic>{
-          'drawdown_threshold_pct': dynamicDrawdownThreshold.value > 0 ? dynamicDrawdownThreshold.value : null,
-          'multiplier': dynamicReductionRatio.value > 0 ? dynamicReductionRatio.value : null,
+          'drawdown_threshold_pct':
+              dynamicDrawdownThreshold.value > 0
+                  ? dynamicDrawdownThreshold.value
+                  : null,
+          'multiplier':
+              dynamicReductionRatio.value > 0
+                  ? dynamicReductionRatio.value
+                  : null,
         };
         break;
       case 'mirror_ratio':
@@ -537,8 +641,12 @@ class CopyTradingSubscribeController extends GetxController {
         break;
       case 'fixed_ratio':
         fixedRatioRules = <String, dynamic>{
-          'profit_step': fixedRatioProfitStep.value > 0 ? fixedRatioProfitStep.value : null,
-          'lot_step': fixedRatioLotStep.value > 0 ? fixedRatioLotStep.value : null,
+          'profit_step':
+              fixedRatioProfitStep.value > 0
+                  ? fixedRatioProfitStep.value
+                  : null,
+          'lot_step':
+              fixedRatioLotStep.value > 0 ? fixedRatioLotStep.value : null,
         };
         break;
       default:
@@ -588,7 +696,9 @@ class CopyTradingSubscribeController extends GetxController {
     try {
       final payload = buildUpdateSettingsPayload();
       final res = await ApiService.put(
-        endpoint: ApiConstants.copyTradingCopierSubscriptionUpdate(subscriptionId),
+        endpoint: ApiConstants.copyTradingCopierSubscriptionUpdate(
+          subscriptionId,
+        ),
         data: payload,
       );
       if (!res.success) {
@@ -678,8 +788,8 @@ class CopyTradingSubscribeController extends GetxController {
         equityFloor.value = n(own['equity_floor'])?.toDouble();
       }
       final effective = safetyJson['effective'];
-      effectiveLimits = effective is Map ? effective.cast<String, dynamic>() : null;
+      effectiveLimits =
+          effective is Map ? effective.cast<String, dynamic>() : null;
     }
   }
 }
-

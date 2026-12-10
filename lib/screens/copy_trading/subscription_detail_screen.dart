@@ -2,6 +2,7 @@ import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/controllers/copy_trading/subscription_detail_controller.dart';
 import 'package:crm_app/services/language_service.dart';
+import 'package:crm_app/utils/copy_trading_format.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -199,6 +200,15 @@ class _SubscriptionHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final statusKey =
+        detail.statusState.isNotEmpty ? detail.statusState : detail.status;
+    final statusText =
+        detail.statusLabel.isNotEmpty
+            ? detail.statusLabel
+            : detail.status.toUpperCase();
+    final showReason =
+        detail.statusReason.isNotEmpty && statusKey.toLowerCase() != 'copying';
+    final nextPayout = DateTime.tryParse(detail.nextSettlementAt)?.toLocal();
     return Container(
       margin: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 10.h),
       padding: EdgeInsets.all(12.r),
@@ -239,20 +249,30 @@ class _SubscriptionHeaderCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: _statusColor(detail.status).withOpacity(0.12),
+                  color: _statusColor(statusKey).withOpacity(0.12),
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(
-                  detail.status.toUpperCase(),
+                  statusText,
                   style: AppTextStyles.bodyText.copyWith(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w600,
-                    color: _statusColor(detail.status),
+                    color: _statusColor(statusKey),
                   ),
                 ),
               ),
             ],
           ),
+          if (showReason) ...[
+            SizedBox(height: 8.h),
+            Text(
+              detail.statusReason,
+              style: AppTextStyles.bodyText.copyWith(
+                fontSize: 11.sp,
+                color: _statusColor(statusKey),
+              ),
+            ),
+          ],
           SizedBox(height: 12.h),
 
           // Row 1: Capital, P&L, Commission
@@ -261,14 +281,14 @@ class _SubscriptionHeaderCard extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   label: TranslationUtils.tr('copy_trading_capital'),
-                  value: '\$${detail.capitalAmount.toStringAsFixed(2)}',
+                  value: _money(detail.capitalAmount, detail.accountCurrency),
                 ),
               ),
               SizedBox(width: 10.w),
               Expanded(
                 child: _MetricTile(
                   label: TranslationUtils.tr('copy_trading_total_pnl'),
-                  value: '\$${detail.totalPnl.toStringAsFixed(2)}',
+                  value: _money(detail.totalPnl, detail.accountCurrency),
                   valueColor:
                       detail.totalPnl >= 0 ? AppColors.green : AppColors.error,
                 ),
@@ -277,7 +297,10 @@ class _SubscriptionHeaderCard extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   label: TranslationUtils.tr('general_commission'),
-                  value: '\$${detail.totalCommissionPaid.toStringAsFixed(2)}',
+                  value: _money(
+                    detail.totalCommissionPaid,
+                    detail.accountCurrency,
+                  ),
                   valueColor: AppColors.error,
                 ),
               ),
@@ -316,6 +339,30 @@ class _SubscriptionHeaderCard extends StatelessWidget {
               ),
             ],
           ),
+          if (nextPayout != null && detail.canStop) ...[
+            SizedBox(height: 10.h),
+            Row(
+              children: [
+                Expanded(
+                  child: _MetricTile(
+                    label: TranslationUtils.tr('copy_trading_next_payout'),
+                    value: DateFormat('dd MMM yyyy, HH:mm').format(nextPayout),
+                  ),
+                ),
+                if (detail.settlementCycleLabel.isNotEmpty) ...[
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    child: _MetricTile(
+                      label: TranslationUtils.tr(
+                        'master_plan_detail_screen_settlement_cycle',
+                      ),
+                      value: detail.settlementCycleLabel,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -324,6 +371,7 @@ class _SubscriptionHeaderCard extends StatelessWidget {
   Color _statusColor(String status) {
     switch (status.toLowerCase()) {
       case 'active':
+      case 'copying':
         return AppColors.green;
       case 'paused':
         return AppColors.warning;
@@ -409,10 +457,9 @@ class _SubscriptionActionButtonsState
 
   @override
   Widget build(BuildContext context) {
-    final status = widget.detail.status.toLowerCase();
-    final canPause = status == 'active';
-    final canResume = status == 'paused';
-    final canStop = canPause || canResume;
+    final canPause = widget.detail.canPause;
+    final canResume = widget.detail.canResume;
+    final canStop = widget.detail.canStop;
 
     if (!canStop) return const SizedBox.shrink();
 
@@ -593,7 +640,10 @@ class _PnlHistoryTab extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
         itemCount: items.length,
         itemBuilder: (context, index) {
-          return _PnlHistoryRow(item: items[index]);
+          return _PnlHistoryRow(
+            item: items[index],
+            currency: controller.accountCurrency,
+          );
         },
       );
     });
@@ -602,8 +652,9 @@ class _PnlHistoryTab extends StatelessWidget {
 
 class _PnlHistoryRow extends StatelessWidget {
   final PnlHistoryItem item;
+  final String currency;
 
-  const _PnlHistoryRow({required this.item});
+  const _PnlHistoryRow({required this.item, required this.currency});
 
   @override
   Widget build(BuildContext context) {
@@ -614,18 +665,17 @@ class _PnlHistoryRow extends StatelessWidget {
       symbol: item.symbol,
       badgeLabel: item.status.toUpperCase(),
       badgeColor: statusColor,
-      amount: _signedUsd(item.grossProfitShare),
+      amount: _signedMoney(item.grossProfitShare, currency),
       amountColor: statusColor,
       details: [
         _TradeFieldRow(
           left: _TradeField(
             label: TranslationUtils.tr('general_commission'),
-            value:
-                '\$${item.commissionAccruedDisplay.toDouble().toStringAsFixed(2)}',
+            value: _money(item.commissionAccruedDisplay, currency),
           ),
           right: _TradeField(
             label: TranslationUtils.tr('copy_trading_net_credited'),
-            value: '\$${item.netCredited.toDouble().toStringAsFixed(2)}',
+            value: _money(item.netCredited, currency),
           ),
         ),
         _TradeFieldRow(
@@ -700,7 +750,10 @@ class _TradesTab extends StatelessWidget {
               );
             }
 
-            return _SubscriptionTradeRow(item: items[index]);
+            return _SubscriptionTradeRow(
+              item: items[index],
+              currency: controller.accountCurrency,
+            );
           },
         ),
       );
@@ -708,10 +761,11 @@ class _TradesTab extends StatelessWidget {
   }
 }
 
-String _signedUsd(num value) {
-  final sign = value >= 0 ? '+' : '-';
-  return '$sign\$${value.abs().toDouble().toStringAsFixed(2)}';
-}
+String _money(num value, String currency) =>
+    CopyTradingFormat.money(value, currency: currency);
+
+String _signedMoney(num value, String currency) =>
+    CopyTradingFormat.signedMoney(value, currency: currency);
 
 String _formatDateTime(DateTime dt) =>
     DateFormat('dd/MM/yyyy HH:mm').format(dt);
@@ -724,8 +778,9 @@ String _formatDateString(String raw) {
 
 class _SubscriptionTradeRow extends StatelessWidget {
   final TradeDetail item;
+  final String currency;
 
-  const _SubscriptionTradeRow({required this.item});
+  const _SubscriptionTradeRow({required this.item, required this.currency});
 
   static bool _isXau(String symbol) {
     final upper = symbol.toUpperCase();
@@ -742,17 +797,17 @@ class _SubscriptionTradeRow extends StatelessWidget {
       volume: item.copierVolume,
       badgeLabel: item.tradeType.toUpperCase(),
       badgeColor: isBuy ? AppColors.green : AppColors.error,
-      amount: _signedUsd(item.copierProfit),
+      amount: _signedMoney(item.copierProfit, currency),
       amountColor: item.copierProfit >= 0 ? AppColors.green : AppColors.error,
       details: [
         _TradeFieldRow(
           left: _TradeField(
             label: TranslationUtils.tr('general_commission'),
-            value: '\$${item.commissionCharged.toDouble().toStringAsFixed(2)}',
+            value: _money(item.commissionCharged, currency),
           ),
           right: _TradeField(
             label: TranslationUtils.tr('copy_trading_net_credited'),
-            value: '\$${item.netCredited.toDouble().toStringAsFixed(2)}',
+            value: _money(item.netCredited, currency),
           ),
         ),
         _TradeFieldRow(
@@ -1029,7 +1084,10 @@ class _CommissionTab extends StatelessWidget {
               );
             }
 
-            return _CommissionRow(item: items[index]);
+            return _CommissionRow(
+              item: items[index],
+              currency: controller.accountCurrency,
+            );
           },
         ),
       );
@@ -1039,8 +1097,9 @@ class _CommissionTab extends StatelessWidget {
 
 class _CommissionRow extends StatelessWidget {
   final CommissionHistoryItem item;
+  final String currency;
 
-  const _CommissionRow({required this.item});
+  const _CommissionRow({required this.item, required this.currency});
 
   @override
   Widget build(BuildContext context) {
@@ -1055,25 +1114,25 @@ class _CommissionRow extends StatelessWidget {
       volume: item.copierVolume,
       badgeLabel: item.tradeType.toUpperCase(),
       badgeColor: isBuy ? AppColors.green : AppColors.error,
-      amount: '-\$${item.commissionAccruedDisplay.abs().toStringAsFixed(2)}',
+      amount: _money(-item.commissionAccruedDisplay.abs(), currency),
       amountColor: AppColors.error,
       details: [
         _TradeFieldRow(
           left: _TradeField(
             label: TranslationUtils.tr('general_profit'),
-            value: _signedUsd(item.copierProfit),
+            value: _signedMoney(item.copierProfit, currency),
             valueColor:
                 item.copierProfit >= 0 ? AppColors.green : AppColors.error,
           ),
           right: _TradeField(
             label: TranslationUtils.tr('copy_trading_net_credited'),
-            value: '\$${item.netCredited.toDouble().toStringAsFixed(2)}',
+            value: _money(item.netCredited, currency),
           ),
         ),
         _TradeFieldRow(
           left: _TradeField(
             label: TranslationUtils.tr('subscription_detail_rate'),
-            value: '${item.commissionPercentage.toStringAsFixed(0)}%',
+            value: CopyTradingFormat.pct(item.commissionPercentage),
           ),
           right: _TradeField(
             label: TranslationUtils.tr('common_status'),

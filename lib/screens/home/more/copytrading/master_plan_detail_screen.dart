@@ -3,6 +3,7 @@ import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/controllers/copy_trading/copy_trading_master_plan_detail_controller.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/services/theme_service.dart';
+import 'package:crm_app/utils/copy_trading_format.dart';
 import 'package:crm_app/widgets/app_svg_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -41,19 +42,13 @@ class MasterPlanDetailScreen extends StatelessWidget {
           ),
         ),
         body: Obx(() {
-          if (controller.isLoading.value &&
-              controller.detail.value == null) {
-            return Center(
-              child: CircularProgressIndicator(color: t.brandBlue),
-            );
+          if (controller.isLoading.value && controller.detail.value == null) {
+            return Center(child: CircularProgressIndicator(color: t.brandBlue));
           }
 
           final plan = controller.detail.value;
           if (plan == null) {
-            return _EmptyState(
-              onRetry: controller.loadPlanDetail,
-              tokens: t,
-            );
+            return _EmptyState(onRetry: controller.loadPlanDetail, tokens: t);
           }
 
           return RefreshIndicator(
@@ -84,7 +79,9 @@ class MasterPlanDetailScreen extends StatelessWidget {
 
                 // Equity curve
                 _SectionCard(
-                  title: TranslationUtils.tr('master_plan_detail_screen_equity_curve_last_90_days'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_equity_curve_last_90_days',
+                  ),
                   tokens: t,
                   accentColor: t.success,
                   child: _EquityCurve(equity: plan.equityCurve, tokens: t),
@@ -92,14 +89,23 @@ class MasterPlanDetailScreen extends StatelessWidget {
                 SizedBox(height: 12),
 
                 _CollapsibleSection(
-                  title: TranslationUtils.tr('master_plan_detail_screen_copiers'),
-                  count: plan.copiersTotal > 0 ? plan.copiersTotal : plan.copiers.length,
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_copiers',
+                  ),
+                  count:
+                      plan.copiersTotal > 0
+                          ? plan.copiersTotal
+                          : plan.copiers.length,
                   tokens: t,
                   child: _PlanItemList(
                     itemCount: plan.copiers.length,
-                    emptyText: TranslationUtils.tr('master_plan_detail_screen_no_copiers'),
+                    emptyText: TranslationUtils.tr(
+                      'master_plan_detail_screen_no_copiers',
+                    ),
                     tokens: t,
-                    itemBuilder: (_, i) => _PlanCopierRow(copier: plan.copiers[i], tokens: t),
+                    itemBuilder:
+                        (_, i) =>
+                            _PlanCopierRow(copier: plan.copiers[i], tokens: t),
                   ),
                 ),
                 SizedBox(height: 12),
@@ -110,31 +116,46 @@ class MasterPlanDetailScreen extends StatelessWidget {
                   tokens: t,
                   child: _PlanItemList(
                     itemCount: plan.openPositionsDetail.length,
-                    emptyText: TranslationUtils.tr('master_plan_detail_screen_no_open_positions'),
+                    emptyText: TranslationUtils.tr(
+                      'master_plan_detail_screen_no_open_positions',
+                    ),
                     tokens: t,
-                    itemBuilder: (_, i) =>
-                        _OpenPositionRow(position: plan.openPositionsDetail[i], tokens: t),
+                    itemBuilder:
+                        (_, i) => _OpenPositionRow(
+                          position: plan.openPositionsDetail[i],
+                          tokens: t,
+                        ),
                   ),
                 ),
                 SizedBox(height: 12),
 
                 _CollapsibleSection(
-                  title: TranslationUtils.tr('master_plan_detail_screen_trade_history'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_trade_history',
+                  ),
                   count: plan.tradeHistory.length,
                   tokens: t,
                   accentColor: t.success,
                   child: _PlanItemList(
                     itemCount: plan.tradeHistory.length,
-                    emptyText: TranslationUtils.tr('master_plan_detail_screen_no_trades'),
+                    emptyText: TranslationUtils.tr(
+                      'master_plan_detail_screen_no_trades',
+                    ),
                     tokens: t,
-                    itemBuilder: (_, i) => _TradeHistoryRow(trade: plan.tradeHistory[i], tokens: t),
+                    itemBuilder:
+                        (_, i) => _TradeHistoryRow(
+                          trade: plan.tradeHistory[i],
+                          tokens: t,
+                        ),
                   ),
                 ),
                 SizedBox(height: 12),
 
                 // Commission summary
                 _SectionCard(
-                  title: TranslationUtils.tr('master_plan_detail_screen_commission_summary'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_commission_summary',
+                  ),
                   tokens: t,
                   accentColor: t.warning,
                   child: _CommissionSummary(
@@ -145,23 +166,32 @@ class MasterPlanDetailScreen extends StatelessWidget {
                 SizedBox(height: 12),
 
                 _CollapsibleSection(
-                  title: TranslationUtils.tr('master_plan_detail_screen_commission_history'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_commission_history',
+                  ),
                   count: plan.commissionHistory.length,
                   tokens: t,
                   accentColor: t.warning,
                   child: _PlanItemList(
                     itemCount: plan.commissionHistory.length,
-                    emptyText: TranslationUtils.tr('master_plan_detail_screen_no_commission_history'),
+                    emptyText: TranslationUtils.tr(
+                      'master_plan_detail_screen_no_commission_history',
+                    ),
                     tokens: t,
-                    itemBuilder: (_, i) =>
-                        _CommissionHistoryRow(entry: plan.commissionHistory[i], tokens: t),
+                    itemBuilder:
+                        (_, i) => _CommissionHistoryRow(
+                          entry: plan.commissionHistory[i],
+                          tokens: t,
+                        ),
                   ),
                 ),
                 SizedBox(height: 12),
 
                 // Settlement cycle
                 _SectionCard(
-                  title: TranslationUtils.tr('master_plan_detail_screen_settlement_cycle'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_settlement_cycle',
+                  ),
                   tokens: t,
                   accentColor: t.warning,
                   child: _SettlementCycle(settle: plan.settlement, tokens: t),
@@ -170,7 +200,9 @@ class MasterPlanDetailScreen extends StatelessWidget {
 
                 // Commission & fees
                 _SectionCard(
-                  title: TranslationUtils.tr('master_plan_detail_screen_commission_fees'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_commission_fees',
+                  ),
                   tokens: t,
                   accentColor: t.warning,
                   child: _CommissionFees(plan: plan, tokens: t),
@@ -179,7 +211,9 @@ class MasterPlanDetailScreen extends StatelessWidget {
 
                 // Copier rules
                 _SectionCard(
-                  title: TranslationUtils.tr('master_plan_detail_screen_copier_rules'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_copier_rules',
+                  ),
                   tokens: t,
                   child: _CopierRules(plan: plan, tokens: t),
                 ),
@@ -187,7 +221,9 @@ class MasterPlanDetailScreen extends StatelessWidget {
 
                 // Strategy & risk disclosure
                 _SectionCard(
-                  title: TranslationUtils.tr('master_details_screen_strategy_risk_disclosure'),
+                  title: TranslationUtils.tr(
+                    'master_details_screen_strategy_risk_disclosure',
+                  ),
                   tokens: t,
                   child: _StrategyDisclosure(plan: plan, tokens: t),
                 ),
@@ -195,29 +231,39 @@ class MasterPlanDetailScreen extends StatelessWidget {
 
                 // Account & system
                 _SectionCard(
-                  title: TranslationUtils.tr('master_plan_detail_screen_account_system'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_account_system',
+                  ),
                   tokens: t,
                   child: _AccountSystem(plan: plan, tokens: t),
                 ),
                 SizedBox(height: 12),
 
                 _CollapsibleSection(
-                  title: TranslationUtils.tr('master_plan_detail_screen_activity'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_activity',
+                  ),
                   count: plan.activityFeed.length,
                   tokens: t,
                   accentColor: t.brandBlue,
                   child: _PlanItemList(
                     itemCount: plan.activityFeed.length,
-                    emptyText: TranslationUtils.tr('master_plan_detail_screen_no_activity'),
+                    emptyText: TranslationUtils.tr(
+                      'master_plan_detail_screen_no_activity',
+                    ),
                     tokens: t,
-                    itemBuilder: (_, i) => _ActivityRow(item: plan.activityFeed[i], tokens: t),
+                    itemBuilder:
+                        (_, i) =>
+                            _ActivityRow(item: plan.activityFeed[i], tokens: t),
                   ),
                 ),
                 SizedBox(height: 12),
 
                 // Plan timeline
                 _SectionCard(
-                  title: TranslationUtils.tr('master_plan_detail_screen_plan_timeline'),
+                  title: TranslationUtils.tr(
+                    'master_plan_detail_screen_plan_timeline',
+                  ),
                   tokens: t,
                   accentColor: t.brandBlue,
                   child: _PlanTimeline(plan: plan, tokens: t),
@@ -301,15 +347,13 @@ class PlanTokens {
   Color get warningText => _warningText;
 
   BoxDecoration get cardDecoration => BoxDecoration(
-        color: card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: border),
-      );
+    color: card,
+    borderRadius: BorderRadius.circular(12),
+    border: Border.all(color: border),
+  );
 
-  BoxDecoration get chipDecoration => BoxDecoration(
-        color: muted,
-        borderRadius: BorderRadius.circular(10),
-      );
+  BoxDecoration get chipDecoration =>
+      BoxDecoration(color: muted, borderRadius: BorderRadius.circular(10));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -350,7 +394,6 @@ class _EmptyState extends StatelessWidget {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Plan header
-
 
 class _PlanHeaderCard extends StatelessWidget {
   final CopyTradingMasterPlanDetail plan;
@@ -417,7 +460,8 @@ class _PlanHeaderCard extends StatelessWidget {
     // Pause/resume sets `copying_paused`; `status` stays "approved".
     final isPaused =
         plan.copyingPaused || plan.status.toLowerCase() == 'paused';
-    final isInactive = plan.status.toLowerCase() == 'inactive' ||
+    final isInactive =
+        plan.status.toLowerCase() == 'inactive' ||
         plan.status.toLowerCase() == 'inactivated';
     final isCopyingOn = !plan.copyingPaused;
 
@@ -470,16 +514,14 @@ class _PlanHeaderCard extends StatelessWidget {
                           tokens: tokens,
                         ),
                         _GrayPill(
-                          label: plan.commissionLabel.isNotEmpty
-                              ? plan.commissionLabel
-                              : TranslationUtils.tr('general_commission'),
+                          label:
+                              plan.commissionLabel.isNotEmpty
+                                  ? plan.commissionLabel
+                                  : TranslationUtils.tr('general_commission'),
                           tokens: tokens,
                         ),
                         // Compact "copying" indicator merged with a tiny dot
-                        _CopyingDotPill(
-                          on: isCopyingOn,
-                          tokens: tokens,
-                        ),
+                        _CopyingDotPill(on: isCopyingOn, tokens: tokens),
                       ],
                     ),
                   ],
@@ -502,15 +544,15 @@ class _PlanHeaderCard extends StatelessWidget {
               SizedBox(width: 8),
               Expanded(
                 child: _HeaderAction(
-                  icon: isPaused
-                      ? Icons.play_arrow_rounded
-                      : Icons.pause_rounded,
-                  label: isPaused
-                      ? TranslationUtils.tr('my_plans_tab_resume')
-                      : TranslationUtils.tr('my_plans_tab_pause'),
-                  onTap: isPaused
-                      ? controller.resumePlan
-                      : controller.pausePlan,
+                  icon:
+                      isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                  label:
+                      isPaused
+                          ? TranslationUtils.tr('my_plans_tab_resume')
+                          : TranslationUtils.tr('my_plans_tab_pause'),
+                  onTap:
+                      isPaused ? controller.resumePlan : controller.pausePlan,
+                  disabled: isPaused && !plan.canMasterResume,
                   color: tokens.warning,
                   tokens: tokens,
                 ),
@@ -608,10 +650,7 @@ class _CopyingDotPill extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           SizedBox(width: 5),
           Text(
@@ -668,8 +707,7 @@ class _HeaderAction extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon,
-                size: 14, color: disabled ? tokens.mutedText : c),
+            Icon(icon, size: 14, color: disabled ? tokens.mutedText : c),
             SizedBox(width: 4),
             Text(
               label,
@@ -707,7 +745,7 @@ class _KpiGrid extends StatelessWidget {
               child: _KpiHeroCard(
                 icon: Icons.account_balance_wallet_outlined,
                 label: TranslationUtils.tr('copy_trading_plan_aum'),
-                value: '\$${plan.totalCapital.toStringAsFixed(2)}',
+                value: CopyTradingFormat.money(plan.totalCapital),
                 accent: tokens.brandBlue,
                 tokens: tokens,
               ),
@@ -717,10 +755,11 @@ class _KpiGrid extends StatelessWidget {
               child: _KpiHeroCard(
                 icon: Icons.trending_up_rounded,
                 label: TranslationUtils.tr('pmam_net_pnl'),
-                value: '\$${plan.performance.netPnl.toStringAsFixed(2)}',
-                accent: plan.performance.netPnl >= 0
-                    ? tokens.success
-                    : tokens.danger,
+                value: CopyTradingFormat.money(plan.performance.netPnl),
+                accent:
+                    plan.performance.netPnl >= 0
+                        ? tokens.success
+                        : tokens.danger,
                 tokens: tokens,
                 trailing: Text(
                   TranslationUtils.tr('master_plan_detail_screen_after_fees'),
@@ -762,8 +801,7 @@ class _KpiGrid extends StatelessWidget {
               _KpiPill(
                 icon: Icons.percent_rounded,
                 label: TranslationUtils.tr('copy_trading_floating_comm'),
-                value:
-                    '\$${plan.commissionSummary.pending.toStringAsFixed(2)}',
+                value: '\$${plan.commissionSummary.pending.toStringAsFixed(2)}',
                 accent: tokens.warning,
                 tokens: tokens,
               ),
@@ -771,8 +809,7 @@ class _KpiGrid extends StatelessWidget {
               _KpiPill(
                 icon: Icons.payments_outlined,
                 label: TranslationUtils.tr('ibm_earned'),
-                value:
-                    '\$${plan.totalCommissionEarned.toStringAsFixed(2)}',
+                value: '\$${plan.totalCommissionEarned.toStringAsFixed(2)}',
                 accent: tokens.success,
                 tokens: tokens,
               ),
@@ -908,7 +945,11 @@ class _KpiHeroCard extends StatelessWidget {
                   color: accent,
                   borderRadius: BorderRadius.circular(7),
                 ),
-                child: Icon(icon, color: AppColors.onColoredBackground, size: 15),
+                child: Icon(
+                  icon,
+                  color: AppColors.onColoredBackground,
+                  size: 15,
+                ),
               ),
               SizedBox(width: 8),
               Expanded(
@@ -941,10 +982,7 @@ class _KpiHeroCard extends StatelessWidget {
               maxLines: 1,
             ),
           ),
-          if (trailing != null) ...[
-            SizedBox(height: 4),
-            trailing!,
-          ],
+          if (trailing != null) ...[SizedBox(height: 4), trailing!],
         ],
       ),
     );
@@ -1095,8 +1133,7 @@ class _PerformanceRow extends StatelessWidget {
               child: _PerfCell(
                 label: TranslationUtils.tr('pmam_net_pnl'),
                 value: '\$${perf.netPnl.toStringAsFixed(2)}',
-                valueColor:
-                    perf.netPnl >= 0 ? tokens.success : tokens.danger,
+                valueColor: perf.netPnl >= 0 ? tokens.success : tokens.danger,
                 tokens: tokens,
               ),
             ),
@@ -1125,7 +1162,9 @@ class _PerformanceRow extends StatelessWidget {
             SizedBox(width: 8),
             Expanded(
               child: _PerfCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_breakeven'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_breakeven',
+                ),
                 value: '${perf.breakeven}',
                 tokens: tokens,
               ),
@@ -1137,7 +1176,9 @@ class _PerformanceRow extends StatelessWidget {
           children: [
             Expanded(
               child: _PerfCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_gross_profit'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_gross_profit',
+                ),
                 value: _planMoney(perf.grossProfit),
                 valueColor: tokens.success,
                 tokens: tokens,
@@ -1146,7 +1187,9 @@ class _PerformanceRow extends StatelessWidget {
             SizedBox(width: 8),
             Expanded(
               child: _PerfCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_gross_loss'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_gross_loss',
+                ),
                 value: _planMoney(perf.grossLoss),
                 valueColor: tokens.danger,
                 tokens: tokens,
@@ -1274,10 +1317,8 @@ class _EquityCurve extends StatelessWidget {
       for (int i = 0; i < pts.length; i++) FlSpot(i.toDouble(), pts[i].value),
     ];
 
-    final minY =
-        pts.map((e) => e.value).reduce((a, b) => a < b ? a : b);
-    final maxY =
-        pts.map((e) => e.value).reduce((a, b) => a > b ? a : b);
+    final minY = pts.map((e) => e.value).reduce((a, b) => a < b ? a : b);
+    final maxY = pts.map((e) => e.value).reduce((a, b) => a > b ? a : b);
     final range = (maxY - minY).abs();
     final padY = range * 0.15 + 1;
     final chartMin = minY - padY;
@@ -1295,16 +1336,16 @@ class _EquityCurve extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             horizontalInterval: yInterval,
-            getDrawingHorizontalLine: (_) => FlLine(
-              color: tokens.dividerLine,
-              strokeWidth: 1,
-            ),
+            getDrawingHorizontalLine:
+                (_) => FlLine(color: tokens.dividerLine, strokeWidth: 1),
           ),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(
-                sideTitles: SideTitles(showTitles: false)),
+              sideTitles: SideTitles(showTitles: false),
+            ),
             rightTitles: const AxisTitles(
-                sideTitles: SideTitles(showTitles: false)),
+              sideTitles: SideTitles(showTitles: false),
+            ),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -1338,8 +1379,7 @@ class _EquityCurve extends StatelessWidget {
                   return Padding(
                     padding: EdgeInsets.only(right: 6),
                     child: Text(
-                      NumberFormat.compactCurrency(symbol: '\$')
-                          .format(value),
+                      NumberFormat.compactCurrency(symbol: '\$').format(value),
                       style: AppTextStyles.bodyText.copyWith(
                         fontSize: 9,
                         color: tokens.mutedText,
@@ -1381,9 +1421,10 @@ class _EquityPt {
 // Collapsible list sections (copiers, positions, trades, commission, activity)
 // ─────────────────────────────────────────────────────────────────────────────
 
-String _planMoney(num value) => value < 0
-    ? '-\$${value.abs().toStringAsFixed(2)}'
-    : '\$${value.toStringAsFixed(2)}';
+String _planMoney(num value) =>
+    value < 0
+        ? '-\$${value.abs().toStringAsFixed(2)}'
+        : '\$${value.toStringAsFixed(2)}';
 
 String _planDateTime(String iso) {
   if (iso.isEmpty) return '—';
@@ -1660,9 +1701,10 @@ class _PlanCopierRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = [copier.accountNumber, copier.userEmail]
-        .where((part) => part.isNotEmpty)
-        .join(' · ');
+    final subtitle = [
+      copier.accountNumber,
+      copier.userEmail,
+    ].where((part) => part.isNotEmpty).join(' · ');
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -1677,7 +1719,8 @@ class _PlanCopierRow extends StatelessWidget {
               tokens: tokens,
             ),
           ),
-          if (subtitle.isNotEmpty) _ItemSubtitle(text: subtitle, tokens: tokens),
+          if (subtitle.isNotEmpty)
+            _ItemSubtitle(text: subtitle, tokens: tokens),
           _ItemStats(
             tokens: tokens,
             cells: [
@@ -1693,12 +1736,16 @@ class _PlanCopierRow extends StatelessWidget {
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_commission_paid'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_commission_paid',
+                ),
                 value: _planMoney(copier.totalCommissionPaid),
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_pending_commission'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_pending_commission',
+                ),
                 value: _planMoney(copier.pendingCommission),
                 valueColor: tokens.warning,
                 tokens: tokens,
@@ -1706,7 +1753,8 @@ class _PlanCopierRow extends StatelessWidget {
             ],
           ),
           _ItemSubtitle(
-            text: '${TranslationUtils.tr('master_plan_detail_screen_joined')}: '
+            text:
+                '${TranslationUtils.tr('master_plan_detail_screen_joined')}: '
                 '${_planDateTime(copier.joinedAt)} · '
                 '${TranslationUtils.tr('master_plan_detail_screen_open_trades')}: '
                 '${copier.openTradesCount}',
@@ -1756,22 +1804,30 @@ class _OpenPositionRow extends StatelessWidget {
             tokens: tokens,
             cells: [
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_master_volume'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_master_volume',
+                ),
                 value: '${position.masterVolume}',
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_copier_volume'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_copier_volume',
+                ),
                 value: '${position.copierVolume}',
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_open_price'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_open_price',
+                ),
                 value: '${position.openPrice}',
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_current_price'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_current_price',
+                ),
                 value: '${position.currentPrice}',
                 tokens: tokens,
               ),
@@ -1807,24 +1863,29 @@ class _TradeHistoryRow extends StatelessWidget {
               if (trade.direction.isNotEmpty)
                 _DirectionPill(direction: trade.direction, tokens: tokens),
             ],
-            trailing: trade.distributionStatus.isEmpty
-                ? null
-                : _GrayPill(
-                    label: _capitalize(trade.distributionStatus),
-                    tokens: tokens,
-                  ),
+            trailing:
+                trade.distributionStatus.isEmpty
+                    ? null
+                    : _GrayPill(
+                      label: _capitalize(trade.distributionStatus),
+                      tokens: tokens,
+                    ),
           ),
           _ItemSubtitle(text: subtitle, tokens: tokens),
           _ItemStats(
             tokens: tokens,
             cells: [
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_master_volume'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_master_volume',
+                ),
                 value: '${trade.masterVolume}',
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_copier_volume'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_copier_volume',
+                ),
                 value: '${trade.copierVolume}',
                 tokens: tokens,
               ),
@@ -1839,19 +1900,25 @@ class _TradeHistoryRow extends StatelessWidget {
             tokens: tokens,
             cells: [
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_master_pnl'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_master_pnl',
+                ),
                 value: _planMoney(trade.masterProfit),
                 valueColor: _pnlColor(trade.masterProfit, tokens),
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_copier_pnl'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_copier_pnl',
+                ),
                 value: _planMoney(trade.copierProfit),
                 valueColor: _pnlColor(trade.copierProfit, tokens),
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_commission_accrued'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_commission_accrued',
+                ),
                 value: _planMoney(trade.commissionAccruedDisplay),
                 valueColor: tokens.warning,
                 tokens: tokens,
@@ -1889,38 +1956,52 @@ class _CommissionHistoryRow extends StatelessWidget {
                 _DirectionPill(direction: entry.direction, tokens: tokens),
               if (entry.inGracePeriod)
                 _StatusPill(
-                  label: TranslationUtils.tr('master_plan_detail_screen_grace_period'),
+                  label: TranslationUtils.tr(
+                    'master_plan_detail_screen_grace_period',
+                  ),
                   color: tokens.warning,
                   tokens: tokens,
                 ),
             ],
-            trailing: entry.status.isEmpty
-                ? null
-                : _GrayPill(label: _capitalize(entry.status), tokens: tokens),
+            trailing:
+                entry.status.isEmpty
+                    ? null
+                    : _GrayPill(
+                      label: _capitalize(entry.status),
+                      tokens: tokens,
+                    ),
           ),
           _ItemSubtitle(text: subtitle, tokens: tokens),
           _ItemStats(
             tokens: tokens,
             cells: [
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_gross_share'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_gross_share',
+                ),
                 value: _planMoney(entry.grossProfitShare),
                 valueColor: _pnlColor(entry.grossProfitShare, tokens),
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_commission_accrued'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_commission_accrued',
+                ),
                 value: _planMoney(entry.commissionAccruedDisplay),
                 valueColor: tokens.warning,
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_commission_preview'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_commission_preview',
+                ),
                 value: _planMoney(entry.commissionPreview),
                 tokens: tokens,
               ),
               _SummaryCell(
-                label: TranslationUtils.tr('master_plan_detail_screen_commission_credited'),
+                label: TranslationUtils.tr(
+                  'master_plan_detail_screen_commission_credited',
+                ),
                 value: _planMoney(entry.masterCommissionCredited),
                 tokens: tokens,
               ),
@@ -2121,7 +2202,7 @@ class _SettlementCycle extends StatelessWidget {
   String _fmtDate(String iso) {
     if (iso.isEmpty) return '—';
     try {
-      final d = DateTime.parse(iso);
+      final d = DateTime.parse(iso).toLocal();
       return DateFormat('d MMM yyyy, HH:mm').format(d);
     } catch (_) {
       return iso;
@@ -2141,15 +2222,23 @@ class _SettlementCycle extends StatelessWidget {
         _Divider(tokens: tokens),
         _KeyValueRow(
           label: TranslationUtils.tr('copy_trading_last_settled'),
-          description: TranslationUtils.tr('copy_trading_last_settled_description'),
-          value: settle.lastSettledAt.isEmpty ? '—' : _fmtDate(settle.lastSettledAt),
+          description: TranslationUtils.tr(
+            'copy_trading_last_settled_description',
+          ),
+          value:
+              settle.lastSettledAt.isEmpty
+                  ? '—'
+                  : _fmtDate(settle.lastSettledAt),
           tokens: tokens,
         ),
         _Divider(tokens: tokens),
         _KeyValueRow(
           label: TranslationUtils.tr('copy_trading_next_payout'),
-          description: TranslationUtils.tr('copy_trading_next_payout_description'),
-          value: settle.nextPayoutAt.isEmpty ? '—' : _fmtDate(settle.nextPayoutAt),
+          description: TranslationUtils.tr(
+            'copy_trading_next_payout_description',
+          ),
+          value:
+              settle.nextPayoutAt.isEmpty ? '—' : _fmtDate(settle.nextPayoutAt),
           trailingWidget: settle.isDue ? _DueBadge(tokens: tokens) : null,
           tokens: tokens,
         ),
@@ -2202,19 +2291,24 @@ class _CommissionFees extends StatelessWidget {
       children: [
         _KeyValueRow(
           label: TranslationUtils.tr('general_commission'),
-          description: TranslationUtils.tr('copy_trading_commission_description'),
-          value: plan.commissionLabel.isNotEmpty
-              ? plan.commissionLabel
-              : '${plan.commissionPercentage}%',
+          description: TranslationUtils.tr(
+            'copy_trading_commission_description',
+          ),
+          value:
+              plan.commissionLabel.isNotEmpty
+                  ? plan.commissionLabel
+                  : CopyTradingFormat.pct(plan.commissionPercentage),
           tokens: tokens,
         ),
         _Divider(tokens: tokens),
         _KeyValueRow(
           label: TranslationUtils.tr('copy_trading_commission_type_label'),
-          description: TranslationUtils.tr('copy_trading_commission_type_description'),
-          value: _capitalize(plan.commissionType.isEmpty
-              ? 'per_trade'
-              : plan.commissionType),
+          description: TranslationUtils.tr(
+            'copy_trading_commission_type_description',
+          ),
+          value: _capitalize(
+            plan.commissionType.isEmpty ? 'per_trade' : plan.commissionType,
+          ),
           tokens: tokens,
         ),
       ],
@@ -2233,33 +2327,40 @@ class _CopierRules extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cap = plan.maxCopiers == 0
-        ? '∞'
-        : '${plan.activeCopiers} / ${plan.maxCopiers}';
+    final cap =
+        plan.maxCopiers == 0
+            ? '∞'
+            : '${plan.activeCopiers} / ${plan.maxCopiers}';
     return Column(
       children: [
         _KeyValueRow(
           label: TranslationUtils.tr('copy_trading_minimum_capital'),
-          description: TranslationUtils.tr('copy_trading_minimum_capital_description'),
+          description: TranslationUtils.tr(
+            'copy_trading_minimum_capital_description',
+          ),
           value: '\$${plan.minimumCapital.toStringAsFixed(2)}',
           tokens: tokens,
         ),
         _Divider(tokens: tokens),
         _KeyValueRow(
           label: TranslationUtils.tr('copy_trading_active_cap'),
-          description: TranslationUtils.tr('copy_trading_active_cap_description'),
+          description: TranslationUtils.tr(
+            'copy_trading_active_cap_description',
+          ),
           value: cap,
           tokens: tokens,
         ),
         _Divider(tokens: tokens),
         _KeyValueRow(
           label: TranslationUtils.tr('copy_trading_plan_full'),
-          description: TranslationUtils.tr('copy_trading_plan_full_description'),
-          value: plan.isFull
-              ? TranslationUtils.tr('general_yes')
-              : TranslationUtils.tr('general_no'),
-          valueColor:
-              plan.isFull ? tokens.danger : tokens.textPrimary,
+          description: TranslationUtils.tr(
+            'copy_trading_plan_full_description',
+          ),
+          value:
+              plan.isFull
+                  ? TranslationUtils.tr('general_yes')
+                  : TranslationUtils.tr('general_no'),
+          valueColor: plan.isFull ? tokens.danger : tokens.textPrimary,
           tokens: tokens,
         ),
       ],
@@ -2294,7 +2395,9 @@ class _StrategyDisclosure extends StatelessWidget {
         Text(
           plan.strategyDescription.isNotEmpty
               ? plan.strategyDescription
-              : TranslationUtils.tr('copy_trading_not_provided_add_description'),
+              : TranslationUtils.tr(
+                'copy_trading_not_provided_add_description',
+              ),
           style: AppTextStyles.bodyText.copyWith(
             fontSize: 13,
             color: tokens.bodyText,
@@ -2383,9 +2486,7 @@ class _AccountSystem extends StatelessWidget {
           label: TranslationUtils.tr('copy_trading_copying'),
           description: TranslationUtils.tr('copy_trading_copying_description'),
           value: _copyingLabel(),
-          valueColor: plan.copyingPaused
-              ? tokens.warning
-              : tokens.success,
+          valueColor: plan.copyingPaused ? tokens.warning : tokens.success,
           tokens: tokens,
         ),
         _Divider(tokens: tokens),
@@ -2398,19 +2499,22 @@ class _AccountSystem extends StatelessWidget {
         _Divider(tokens: tokens),
         _KeyValueRow(
           label: TranslationUtils.tr('copy_trading_edit_plan_trading_account'),
-          description: TranslationUtils.tr('copy_trading_trading_account_description'),
-          value: plan.tradingAccountNumber.isEmpty
-              ? '—'
-              : plan.tradingAccountNumber,
+          description: TranslationUtils.tr(
+            'copy_trading_trading_account_description',
+          ),
+          value:
+              plan.tradingAccountNumber.isEmpty
+                  ? '—'
+                  : plan.tradingAccountNumber,
           tokens: tokens,
         ),
         _Divider(tokens: tokens),
         _KeyValueRow(
           label: TranslationUtils.tr('copy_trading_initial_equity_snapshot'),
-          description: TranslationUtils.tr('copy_trading_initial_equity_snapshot_description'),
-          value: _initialEquity() == null
-              ? '—'
-              : '\$${_initialEquity()}',
+          description: TranslationUtils.tr(
+            'copy_trading_initial_equity_snapshot_description',
+          ),
+          value: _initialEquity() == null ? '—' : '\$${_initialEquity()}',
           tokens: tokens,
         ),
         _Divider(tokens: tokens),
@@ -2439,47 +2543,68 @@ class _PlanTimeline extends StatelessWidget {
     final events = <_TimelineRowVM>[];
 
     if (plan.createdAt.isNotEmpty) {
-      events.add(_TimelineRowVM(
-        title: TranslationUtils.tr('master_plan_detail_screen_plan_created'),
-        description: TranslationUtils.tr('copy_trading_submitted_for_review'),
-        date: plan.createdAt,
-        kind: 'created',
-        tokens: tokens,
-      ));
+      events.add(
+        _TimelineRowVM(
+          title: TranslationUtils.tr('master_plan_detail_screen_plan_created'),
+          description: TranslationUtils.tr('copy_trading_submitted_for_review'),
+          date: plan.createdAt,
+          kind: 'created',
+          tokens: tokens,
+        ),
+      );
     }
     if (plan.approvedAt.isNotEmpty) {
-      events.add(_TimelineRowVM(
-        title: TranslationUtils.tr('master_plan_detail_screen_plan_approved'),
-        description: TranslationUtils.tr('copy_trading_live_for_copiers_to_subscribe'),
-        date: plan.approvedAt,
-        kind: 'approved',
-        tokens: tokens,
-      ));
+      events.add(
+        _TimelineRowVM(
+          title: TranslationUtils.tr('master_plan_detail_screen_plan_approved'),
+          description: TranslationUtils.tr(
+            'copy_trading_live_for_copiers_to_subscribe',
+          ),
+          date: plan.approvedAt,
+          kind: 'approved',
+          tokens: tokens,
+        ),
+      );
     }
     if (plan.copyingPaused && plan.copyingPausedAt.isNotEmpty) {
-      events.add(_TimelineRowVM(
-        title: TranslationUtils.tr('master_plan_detail_screen_copying_paused'),
-        description: TranslationUtils.tr('copy_trading_no_new_master_trades_replicated'),
-        date: plan.copyingPausedAt,
-        kind: 'paused',
-        tokens: tokens,
-      ));
+      events.add(
+        _TimelineRowVM(
+          title: TranslationUtils.tr(
+            'master_plan_detail_screen_copying_paused',
+          ),
+          description: TranslationUtils.tr(
+            'copy_trading_no_new_master_trades_replicated',
+          ),
+          date: plan.copyingPausedAt,
+          kind: 'paused',
+          tokens: tokens,
+        ),
+      );
     }
     if (plan.status.toLowerCase() == 'inactive' ||
         plan.status.toLowerCase() == 'inactivated') {
-      events.add(_TimelineRowVM(
-        title: TranslationUtils.tr('master_plan_detail_screen_plan_inactivated'),
-        description: TranslationUtils.tr('copy_trading_no_longer_accepting_copiers'),
-        date: plan.updatedAt,
-        kind: 'inactive',
-        tokens: tokens,
-      ));
+      events.add(
+        _TimelineRowVM(
+          title: TranslationUtils.tr(
+            'master_plan_detail_screen_plan_inactivated',
+          ),
+          description: TranslationUtils.tr(
+            'copy_trading_no_longer_accepting_copiers',
+          ),
+          date: plan.updatedAt,
+          kind: 'inactive',
+          tokens: tokens,
+        ),
+      );
     }
 
     if (events.isEmpty) {
       return Text(
         TranslationUtils.tr('master_plan_detail_screen_no_timeline_events'),
-        style: AppTextStyles.bodyText.copyWith(color: tokens.mutedText, fontSize: 13),
+        style: AppTextStyles.bodyText.copyWith(
+          color: tokens.mutedText,
+          fontSize: 13,
+        ),
       );
     }
 
@@ -2564,12 +2689,7 @@ class _TimelineRowWidget extends StatelessWidget {
                 ),
               ),
               if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: tokens.border,
-                  ),
-                ),
+                Expanded(child: Container(width: 2, color: tokens.border)),
             ],
           ),
           SizedBox(width: 12),

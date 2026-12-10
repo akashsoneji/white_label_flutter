@@ -9,6 +9,7 @@ import 'package:crm_app/widgets/common_loading_widget.dart';
 import 'package:crm_app/widgets/custom_toast.dart';
 import 'package:crm_app/utils/currency_format.dart';
 import 'package:crm_app/models/mt5_account.dart';
+import 'package:crm_app/screens/home/more/copytrading/widgets/settlement_schedule_preview.dart';
 import 'package:crm_app/screens/trading/view_models/account_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -44,6 +45,21 @@ class _CopyTradingCreatePlanScreenState
   void initState() {
     super.initState();
     _controller.loadEligibleAccountsForCreatePlan();
+    _loadCycles();
+  }
+
+  List<SettlementCycleOption> get _cycleChoices =>
+      SettlementCycleOption.choices(_controller.allowedSettlementCycles);
+
+  Future<void> _loadCycles() async {
+    await _controller.loadAllowedSettlementCycles();
+    if (!mounted) return;
+    final choices = _cycleChoices;
+    setState(() {
+      if (!choices.any((c) => c.value == _settlementCycle)) {
+        _settlementCycle = choices.first.value;
+      }
+    });
   }
 
   @override
@@ -214,6 +230,14 @@ class _CopyTradingCreatePlanScreenState
                       ),
                       SizedBox(height: 14.h),
                       _buildCommissionSection(),
+                      SizedBox(height: 8.h),
+                      Obx(
+                        () => SettlementSchedulePreview(
+                          cycle: _settlementCycle,
+                          schedule:
+                              _controller.settlementSchedules[_settlementCycle],
+                        ),
+                      ),
                       SizedBox(height: 14.h),
                       _buildGraceAndCapitalRow(),
                       SizedBox(height: 14.h),
@@ -343,18 +367,8 @@ class _CopyTradingCreatePlanScreenState
                 'master_plan_detail_screen_settlement_cycle',
               ),
               options: [
-                AppSelectOption(
-                  value: 'daily',
-                  title: TranslationUtils.tr('dc_range_daily'),
-                ),
-                AppSelectOption(
-                  value: 'weekly',
-                  title: TranslationUtils.tr('dc_range_weekly'),
-                ),
-                AppSelectOption(
-                  value: 'monthly',
-                  title: TranslationUtils.tr('dc_range_monthly'),
-                ),
+                for (final c in _cycleChoices)
+                  AppSelectOption(value: c.value, title: c.displayLabel),
               ],
               onChanged:
                   (v) =>

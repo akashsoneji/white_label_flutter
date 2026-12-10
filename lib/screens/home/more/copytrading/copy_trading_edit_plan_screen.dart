@@ -1,6 +1,7 @@
 import 'package:crm_app/constants/color.dart';
 import 'package:crm_app/constants/text_styles.dart';
 import 'package:crm_app/controllers/copy_trading/copy_trading_master_dashboard_controller.dart';
+import 'package:crm_app/screens/home/more/copytrading/widgets/settlement_schedule_preview.dart';
 import 'package:crm_app/services/language_service.dart';
 import 'package:crm_app/utils/app_logger.dart';
 import 'package:crm_app/widgets/app_select_field.dart';
@@ -39,9 +40,10 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
   late final TextEditingController _maxCopiersCtrl;
   late String _settlementCycle;
 
-  static const List<String> _settlementCycles = ['daily', 'weekly', 'monthly'];
-
   CopyTradingMasterDashboardController get _controller => widget.controller;
+
+  /// Copiers joined on these terms, so pricing and sizing can't change.
+  bool get _locked => widget.plan.activeCopiersCount > 0;
   Color get _mutedText => AppColors.textGrey;
 
   @override
@@ -82,9 +84,11 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
     );
     _strategyCtrl = TextEditingController(text: p.strategyDescription);
     _riskCtrl = TextEditingController(text: p.riskInformation);
-    final planCycle = p.settlementCycle.toLowerCase();
-    _settlementCycle =
-        _settlementCycles.contains(planCycle) ? planCycle : 'monthly';
+    final planCycle = p.settlementCycle.trim().toLowerCase();
+    _settlementCycle = planCycle.isNotEmpty ? planCycle : 'monthly';
+    _controller.loadAllowedSettlementCycles().then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -235,6 +239,14 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
 
                       // Commission % & Settlement cycle
                       _buildCommissionSection(),
+                      SizedBox(height: 8.h),
+                      Obx(
+                        () => SettlementSchedulePreview(
+                          cycle: _settlementCycle,
+                          schedule:
+                              _controller.settlementSchedules[_settlementCycle],
+                        ),
+                      ),
                       SizedBox(height: 14.h),
 
                       // Grace period & Min Capital Row
@@ -332,6 +344,7 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
             SizedBox(height: 6.h),
             TextFormField(
               controller: _commissionCtrl,
+              enabled: !_locked,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -372,18 +385,11 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
                 'master_plan_detail_screen_settlement_cycle',
               ),
               options: [
-                AppSelectOption(
-                  value: 'daily',
-                  title: TranslationUtils.tr('dc_range_daily'),
-                ),
-                AppSelectOption(
-                  value: 'weekly',
-                  title: TranslationUtils.tr('dc_range_weekly'),
-                ),
-                AppSelectOption(
-                  value: 'monthly',
-                  title: TranslationUtils.tr('dc_range_monthly'),
-                ),
+                for (final c in SettlementCycleOption.choices(
+                  _controller.allowedSettlementCycles,
+                  current: widget.plan.settlementCycle,
+                ))
+                  AppSelectOption(value: c.value, title: c.displayLabel),
               ],
               onChanged:
                   (v) =>
@@ -461,6 +467,7 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
             SizedBox(height: 6.h),
             TextFormField(
               controller: _minCapitalCtrl,
+              enabled: !_locked,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -513,6 +520,7 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
             SizedBox(height: 6.h),
             TextFormField(
               controller: _copyRatioCtrl,
+              enabled: !_locked,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -545,6 +553,7 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
             SizedBox(height: 6.h),
             TextFormField(
               controller: _maxCopiersCtrl,
+              enabled: !_locked,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 hintText: TranslationUtils.tr(
@@ -669,18 +678,14 @@ class _CopyTradingEditPlanScreenState extends State<CopyTradingEditPlanScreen> {
 
     // Copiers already joined on these terms; the API returns 422 "prohibited"
     // for pricing/sizing fields once a plan has active copiers.
-    final hasActiveCopiers = widget.plan.activeCopiersCount > 0;
+    final hasActiveCopiers = _locked;
     if (!hasActiveCopiers) {
       body['min_capital'] = minCap;
       body['commission_value'] = commissionValue;
       body['copy_ratio'] = num.tryParse(_copyRatioCtrl.text.trim()) ?? 1;
-    }
-
-    final maxCopiersText = _maxCopiersCtrl.text.trim();
-    if (maxCopiersText.isNotEmpty) {
-      body['max_copiers'] = int.tryParse(maxCopiersText);
-    } else {
-      body['max_copiers'] = null;
+      final maxCopiersText = _maxCopiersCtrl.text.trim();
+      body['max_copiers'] =
+          maxCopiersText.isEmpty ? null : int.tryParse(maxCopiersText);
     }
 
     AppLogger.debug('Update plan payload: $body');
